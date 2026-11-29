@@ -1,4 +1,4 @@
-package com.example.demo;
+package kh.evion;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
