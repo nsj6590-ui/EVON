@@ -1,17 +1,47 @@
 package kh.evion.member.controller;
 
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import kh.evion.member.model.service.MemberService;
+import kh.evion.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequiredArgsConstructor
 @RequestMapping("/member")
 public class MemberController {
+	
+	private final MemberService mService;
+	private final BCryptPasswordEncoder bcrypt; 
+	
 	@GetMapping("/enroll")
 	public String enroll() {
 		return "views/member/enroll";
+	}
+	
+	@PostMapping("/enroll")
+	public String insertMember(@ModelAttribute Member m, @RequestParam("emailID") String emailId, @RequestParam("emailDomain") String emailDomain,
+								RedirectAttributes ra) {
+		if(!emailId.trim().equals("")) {
+			m.setEmail(emailId + "@" + emailDomain); 
+		}
+		
+		m.setPwd(bcrypt.encode(m.getPwd()));
+		
+		int result = mService.insertMember(m);
+		if(result > 0) {
+			ra.addFlashAttribute("msg", "회원가입이 완료되었습니다.");
+			return "redirect:/member/login";			
+		} else {
+			ra.addFlashAttribute("msg", "회원가입에 실패했습니다. 다시 시도해주세요.");
+			return "redirect:/member/enroll";			
+		}
 	}
 }
