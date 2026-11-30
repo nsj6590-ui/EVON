@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>EV-ON MAP</title>
+
+    <!-- 네이버 지도 API 연결 -->
+    <script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=50fw4xn09z"></script>
+</head>
+<body>
+
+    <h2>EV-ON 충전소 지도</h2>
+
+    <div id="map" style="width:800px; height:600px;"></div>
+
+    <script>
+        const map = new naver.maps.Map('map', {
+            center: new naver.maps.LatLng(37.5665, 126.9780),
+            zoom: 15
+        });
+    </script>
+
+</body>
+</html>
