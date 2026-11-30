@@ -6,6 +6,7 @@
 <title>EVI-ON | 충전은 가깝게, 선택은 똑똑하게</title>
 <meta name="description" content="EVI-ON 전기차 충전 정보 플랫폼." />
 </head>
+<body>
 <style>
 :root{--forest:#0a4329;--deep:#075b35;--green:#158249;--mint:#eaf6ed;--pale:#f5faf6;--line:#e3ede6;--text:#17271c;--sub:#66776b;--shadow:0 8px 32px rgba(17,67,37,.055);--radius:18px}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fbfdfb;color:var(--text);font:15px/1.55 'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.44;cursor:not-allowed}a{text-decoration:none;color:inherit}.hidden{display:none!important}.icon{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.icon.sm{width:17px;height:17px}.icon.lg{width:28px;height:28px}.muted{color:var(--sub)}.tiny{font-size:12px}.small{font-size:13px}.green{color:var(--green)}.strong{font-weight:800}.wrap{width:min(1280px,calc(100% - 68px));margin:auto}
@@ -397,13 +398,18 @@
 <header class="header"><div class="header-in">
   <button class="logo" data-page="home" aria-label="EVI-ON 홈"><span class="logo-symbol"><svg class="icon lg"><use href="#i-leaf"/></svg></span>EVI-ON</button>
   <div class="header-right"><nav class="nav" id="nav" aria-label="서비스 메뉴"></nav>
-  <div class="header-actions"><button class="btn white sm login-btn" data-action="login"><svg class="icon sm"><use href="#i-user"/></svg><span id="user-label">로그인</span></button><button class="btn ghost iconbtn menu-toggle" data-action="menu" aria-label="메뉴 열기" aria-expanded="false"><svg class="icon"><use href="#i-list"/></svg></button></div></div>
+  <div class="header-actions">
+  <a class="btn white sm login-btn" href="/member/enroll" th:href="@{/member/enroll}">
+    <svg class="icon sm"><use href="#i-user"/></svg>
+    <span id="user-label">로그인</span>
+	</a>
+	<button class="btn ghost iconbtn menu-toggle" data-action="menu" aria-label="메뉴 열기" aria-expanded="false"><svg class="icon"><use href="#i-list"/></svg></button></div></div>
 </div></header>
 <div id="transition-line" aria-hidden="true"></div>
 <main id="app" class="main"></main>
-<footer class="footer"><div class="footer-in wrap"><div><b style="color:var(--forest);font-size:18px;letter-spacing:-.7px">EVI-ON</b><br><small>전기차 충전, 더 쉽고 스마트하게 · UI / 기능 시연용 프로토타입</small></div><div class="footer-actions"><button data-page="about">서비스 소개</button><button data-page="admin">관리자 데모</button><button data-action="reset">시연 데이터 초기화</button></div></div></footer>
+<footer class="footer"><div class="footer-in wrap"><div><b style="color:var(--forest);font-size:18px;letter-spacing:-.7px">EVI-ON</b><br><small>© EVi-on. 함께 만드는 편리한 전기차 충전 생활.</small></div><div class="footer-actions"><button data-page="about">서비스 소개</button><button data-page="admin">관리자 데모</button><button data-action="reset">시연 데이터 초기화</button></div></div></footer>
 <div id="modal-root"></div><div class="toast" id="toast" role="status"></div><div class="demo-ribbon">DEMO · 충전소 / 후기 / 서버 수치는 가상 데이터</div>
-<script>
+<script th:inline="none">
 (()=>{'use strict';
 const $=s=>document.querySelector(s);
 const icon=(n,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${n}"></use></svg>`;
