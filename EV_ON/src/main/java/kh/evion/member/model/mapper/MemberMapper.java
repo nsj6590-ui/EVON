@@ -1,5 +1,7 @@
 package kh.evion.member.model.mapper;
 
+import java.util.HashMap;
+
 import org.apache.ibatis.annotations.Mapper;
 
 import kh.evion.member.model.vo.Member;
@@ -8,4 +10,6 @@ import kh.evion.member.model.vo.Member;
 public interface MemberMapper {
 
 	int insertMember(Member m);
+
+	int checkValue(HashMap<String, String> map);
 }

@@ -8,4 +8,9 @@
 				'Y', #{nickName}, #{connectorType})
 	</insert>
 
+	<select id="checkValue">
+		select count(*)
+		from member
+		where ${column} = #{value}
+	</select>
 </mapper>

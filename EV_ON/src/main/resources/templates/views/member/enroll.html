@@ -49,6 +49,8 @@ input[type=radio], input[type=checkbox] { accent-color: #0b985b; margin-right: 5
 .bottom-login a { color: #07884e; font-weight: 700; text-decoration: none; }
 footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px 30px; }
 @media (max-width: 620px) { .page-wrap { padding: 0 12px; margin-top: 14px; } .enroll-card { padding: 25px 18px; } .fields { grid-template-columns: 1fr; gap: 15px; } .section-heading span { text-align: right; } .email-group .btn { padding: 8px; font-size: 12px; } .email-group .form-select { padding-left: 7px; } }
+.birth-group {display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px;}
+.birth-group select {flex: 1; width: 0; min-width: 0; height: 37px; padding: 6px 12px; border-radius: 6px; box-sizing: border-box;}
 </style>
 </head>
 <body>
@@ -84,7 +86,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	                            아이디 <span class="required">*</span>
 	                        </label>
 	                        <div class="input-group">
-	                            <input type="text" class="form-control" id="id" name="id" placeholder="사용할 아이디를 입력해 주세요" required>
+	                            <input type="text" minlength="8" maxlength="20" class="form-control" id="id" name="id" placeholder="사용할 아이디를 입력해 주세요" required>
 	                        </div>
 	                        <span class="help" id="idCheckResult">
 	                            아이디 중복 여부를 확인해 주세요.
@@ -96,7 +98,8 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	                        <label for="pwd" class="form-label">
 	                            비밀번호 <span class="required">*</span>
 	                        </label>
-	                        <input type="password" class="form-control" id="pwd" name="pwd" placeholder="비밀번호 입력" required>
+	                        <input type="password" minlength="8" class="form-control" id="pwd" name="pwd" placeholder="비밀번호 입력" required>
+	                        <span class="help" id="pwdLengthCheck"></span>
 	                    </div>
 	
 	                    <!-- 비밀번호 확인 -->
@@ -104,8 +107,10 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	                        <label for="pwdConfirm" class="form-label">
 	                            비밀번호 확인 <span class="required">*</span>
 	                        </label>
-	
-	                        <input type="password" class="form-control" id="pwdConfirm" placeholder="비밀번호 다시 입력" required>
+	                        <input type="password" class="form-control" id="pwdConfirm" placeholder="비밀번호 확인" required>
+	                        <span class="help" id="pwdCheckResult">
+	                            비밀번호를 확인해 주세요.
+	                        </span>
 	                    </div>
 	                </div>
 	            </section>
@@ -130,7 +135,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	                            닉네임 <span class="required">*</span>
 	                        </label>
 	                        <div class="input-group">
-	                            <input type="text" class="form-control" id="nickName" name="nickName" placeholder="닉네임 입력" required>
+	                            <input type="text" maxlength="10" class="form-control" id="nickName" name="nickName" placeholder="닉네임 입력" required>
 	                        </div>
 	                        <span class="help" id="nickNameCheckResult">
 	                            닉네임 중복 여부를 확인해 주세요.
@@ -139,17 +144,30 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	                    <!-- 전화번호 -->
 	                    <div>
 	                        <label for="phone" class="form-label">
-	                            전화번호 <span class="required">*</span>
+	                            전화번호 <span class="required">*</span>	
 	                        </label>
-	                        <input type="tel" class="form-control" id="phone" name="phone" placeholder="010-1234-5678" required>
+	                        <input type="tel" pattern="010[0-9]{8}" maxlength="11" minlength="11" class="form-control" id="phone" name="phone" placeholder="휴대전화 번호 (- 제외하고 입력)" required>
 	                    </div>
 	                    <!-- 생년월일 -->
 	                    <div>
-	                        <label for="birthDate" class="form-label">
-	                            생년월일 <span class="required">*</span>
+	                    	<label for="birthDate" class="form-label">
+	                           	생년월일 <span class="required">*</span>	
 	                        </label>
-	                        <input type="date" class="form-control" id="birthDate" name="birthDate" required>
-	                    </div>
+		                	<div class="input-group birth-group">
+							    <select class="form-select" id="birthYear" required>
+							        <option value="">년도</option>
+							    </select>
+							
+							    <select class="form-select" id="birthMonth" required>
+							        <option value="">월</option>
+							    </select>
+							
+							    <select class="form-select" id="birthDay" required>
+							        <option value="">일</option>
+							    </select>
+							</div>
+						</div>
+						<input type="hidden" id="birthDate" name="birthDate">
 	                    <!-- 성별 -->
 	                    <div class="full">
 	                        <span class="form-label" id="genderLabel">
@@ -234,7 +252,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	            </div>
 	
 	            <!-- 회원가입 버튼 -->
-	            <button type="submit" class="w-100 btn signup-btn" id="enrollBtn">
+	            <button type="button" class="w-100 btn signup-btn" id="enrollBtn">
 	                회원가입
 	            </button>
 	
@@ -255,22 +273,146 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 			if(obj.value.trim() == ''){
 				checkResult.innerText = (obj.id == 'id' ? '아이디' : '닉네임') + ' 중복 여부를 확인해 주세요.';
 				checkResult.style.color = '#718078';
+			} else if(obj.id === 'id' && obj.value.trim().length < obj.minLength){
+				checkResult.innerText = '아이디는 8자 이상 입력하셔야 합니다.';
+				checkResult.style.color = 'red';
 			} else{
 				fetch(`/member/idNickname?column=${obj.id}&value=${obj.value.trim()}`)
 				.then(res => res.json())
 				.then(data => {
-					console.log(data);
+					if(data == 0){
+						checkResult.innerText = '사용 가능한 ' + (obj.id == 'id' ? '아이디' : '닉네임') + '입니다.';
+						checkResult.style.color = 'green';
+					} else {
+						checkResult.innerText = '사용 불가능한 ' + (obj.id == 'id' ? '아이디' : '닉네임') + '입니다.';
+						checkResult.style.color = 'red';
+					}
 				})
 				.catch(err => console.log(err));
 			}
 		}
-	
 		window.onload = () => {
-			document.getElementById('id').addEventListener('change', (e) => {
+			const idCheckResult = document.getElementById('idCheckResult');
+			const nickNameCheckResult = document.getElementById('nickNameCheckResult');
+			const id = document.getElementById('id');
+			const pwdLengthCheck = document.getElementById('pwdLengthCheck');
+			const pwd = document.getElementById('pwd');
+			const pwdCheckResult = document.getElementById('pwdCheckResult');
+			const phone = document.getElementById('phone');
+			
+			id.addEventListener('input', (e) => {
+			    e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+			});
+			
+			id.addEventListener('change', (e) => {
 				checkValue(e.target);
 			});
 			document.getElementById('nickName').addEventListener('change', (e) => {
 				checkValue(e.target);
+			});
+			
+			pwd.addEventListener('input', (e) => {
+			    e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+			});
+			
+			pwd.addEventListener('change', (e) => {
+				if(e.target.value.trim().length < e.target.minLength){
+					pwdLengthCheck.innerText = '비밀번호는 8자 이상 입력하셔야 합니다.';
+					pwdLengthCheck.style.color = 'red';
+				} else{
+					pwdLengthCheck.innerText = '';
+					pwdLengthCheck.style.color = '';
+				}
+			});
+			
+			document.getElementById('pwdConfirm').addEventListener('change', (e) => {
+				if(e.target.value.trim() == ''){
+					pwdCheckResult.innerText = '비밀번호를 확인해주세요.';
+					pwdCheckResult.style.color = '#718078';
+				}else if(pwd.value == e.target.value){
+					pwdCheckResult.innerText = '비밀번호가 일치합니다.';
+					pwdCheckResult.style.color = 'green';
+				} else {
+					pwdCheckResult.innerText = '비밀번호가 일치하지 않습니다.';
+					pwdCheckResult.style.color = 'red';
+				}
+			});
+			
+			phone.addEventListener('input', (e) => {
+				e.target.value = e.target.value.replace(/\D/g, '');
+			});
+			
+			const birthYear = document.getElementById('birthYear');
+			const birthMonth = document.getElementById('birthMonth');
+			const birthDay = document.getElementById('birthDay');
+		    const currentYear = new Date().getFullYear();
+
+		    for(let i = currentYear; i >= 1900; i--) {
+		        birthYear.add(new Option(i + '년', i));
+		    }
+		    
+		    for(let i = 1; i <= 12; i++) {
+		        birthMonth.add(new Option(i + '월', i));
+		    }
+		    
+		    for(let i = 1; i <= 31; i++) {
+		        birthDay.add(new Option(i + '일', i));
+		    }
+		    
+		    birthYear.addEventListener('change', updateDay);
+		    birthMonth.addEventListener('change', updateDay);
+
+		    function updateDay() {
+		        if(birthYear.value === '' || birthMonth.value === '') return;
+
+		        const lastDay = new Date(birthYear.value, birthMonth.value, 0).getDate();
+
+		        birthDay.innerHTML = '<option value="">일</option>';
+
+		        for(let i = 1; i <= lastDay; i++) {
+		            birthDay.add(new Option(i + '일', i));
+		        }
+		    }
+		    
+		    const birthDate = document.getElementById('birthDate');
+
+		    function setBirthDate() {
+		        if(birthYear.value && birthMonth.value && birthDay.value) {
+		            birthDate.value = birthYear.value
+		                            + birthMonth.value.padStart(2, '0')
+		                            + birthDay.value.padStart(2, '0');
+		        } else {
+		            birthDate.value = '';
+		        }
+		    }
+
+		    birthYear.addEventListener('change', setBirthDate);
+		    birthMonth.addEventListener('change', setBirthDate);
+		    birthDay.addEventListener('change', setBirthDate);
+			
+			document.getElementById('enrollBtn').addEventListener('click', (e) => {
+				if(id.value.length < id.minLength){
+					e.preventDefault();
+					alert('아이디는 8자 이상 입력하셔야 합니다');
+					id.focus();
+				} else if(idCheckResult.innerText == '사용 불가능한 아이디입니다.'){
+					e.preventDefault();
+					alert('아이디 중복 여부를 확인해 주세요');
+					idCheckResult.focus();
+				} else if(pwdLengthCheck.style.color == 'red'){
+					e.preventDefault();
+					alert('비밀번호는 8자 이상 입력하셔야 합니다');
+					pwdLengthCheck.focus();
+				} else if(nickNameCheckResult.style.color == 'red'){
+					e.preventDefault();
+					alert('닉네임 중복 여부를 확인해 주세요');
+					nickNameCheckResult.focus();
+				} else if(phone.value.length < phone.maxLength){
+					e.preventDefault();
+					alert('전화번호를 입력해 주세요');
+					phone.focus();
+				}
+				e.target.type = 'submit';
 			});
 		}
 	</script>
