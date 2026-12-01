@@ -249,6 +249,30 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	    © EVi-on. 함께 만드는 편리한 전기차 충전 생활.
 	</footer>
 	<script>
+		const checkValue = (obj) => {
+			const checkObj = obj.id + 'CheckResult';
+			const checkResult = document.getElementById(checkObj);
+			if(obj.value.trim() == ''){
+				checkResult.innerText = (obj.id == 'id' ? '아이디' : '닉네임') + ' 중복 여부를 확인해 주세요.';
+				checkResult.style.color = '#718078';
+			} else{
+				fetch(`/member/idNickname?column=${obj.id}&value=${obj.value.trim()}`)
+				.then(res => res.json())
+				.then(data => {
+					console.log(data);
+				})
+				.catch(err => console.log(err));
+			}
+		}
+	
+		window.onload = () => {
+			document.getElementById('id').addEventListener('change', (e) => {
+				checkValue(e.target);
+			});
+			document.getElementById('nickName').addEventListener('change', (e) => {
+				checkValue(e.target);
+			});
+		}
 	</script>
 </body>
 </html>
