@@ -27,7 +27,7 @@ public class MemberController {
 	}
 	
 	@PostMapping("/enroll")
-	public String insertMember(@ModelAttribute Member m, @RequestParam("emailID") String emailId, @RequestParam("emailDomain") String emailDomain,
+	public String insertMember(@ModelAttribute Member m, @RequestParam("emailId") String emailId, @RequestParam("emailDomain") String emailDomain,
 								RedirectAttributes ra) {
 		if(!emailId.trim().equals("")) {
 			m.setEmail(emailId + "@" + emailDomain); 

@@ -1,5 +1,7 @@
 package kh.evion.member.model.service;
 
+import java.util.HashMap;
+
 import org.springframework.stereotype.Service;
 
 import kh.evion.member.model.mapper.MemberMapper;
@@ -15,6 +17,9 @@ public class MemberService {
 	public int insertMember(Member m) {
 		return mapper.insertMember(m);
 	}
-	
+
+	public int checkValue(HashMap<String, String> map) {
+		return mapper.checkValue(map);
+	}
 	
 }
