@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import jakarta.servlet.http.HttpSession;
 import kh.evion.member.model.service.MemberService;
 import kh.evion.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
@@ -28,12 +29,18 @@ public class MemberController {
 	
 	@PostMapping("/enroll")
 	public String insertMember(@ModelAttribute Member m, @RequestParam("emailId") String emailId, @RequestParam("emailDomain") String emailDomain,
-								RedirectAttributes ra) {
+								RedirectAttributes ra, HttpSession session) {
 		if(!emailId.trim().equals("")) {
 			m.setEmail(emailId + "@" + emailDomain); 
 		}
 		
 		m.setPwd(bcrypt.encode(m.getPwd()));
+		
+		String verifiedEmail = (String)session.getAttribute("verifiedEmail");
+		if(verifiedEmail == null || !verifiedEmail.equals(m.getEmail())) {
+			ra.addFlashAttribute("msg", "이메일 인증을 진행해주세요");
+			return "redirect:/member/enroll";
+		}
 		
 		int result = mService.insertMember(m);
 		if(result > 0) {

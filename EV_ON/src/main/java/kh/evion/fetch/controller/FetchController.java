@@ -1,5 +1,6 @@
 package kh.evion.fetch.controller;
 
+import java.io.UnsupportedEncodingException;
 import java.util.HashMap;
 
 import org.springframework.mail.javamail.JavaMailSender;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.servlet.http.HttpSession;
 import kh.evion.member.model.service.MemberService;
 import lombok.RequiredArgsConstructor;
 
@@ -30,7 +32,7 @@ public class FetchController {
 	}
 	
 	@PostMapping("email")
-	public boolean checkEmail(@RequestParam("email") String email) {
+	public boolean checkEmail(@RequestParam("email") String email, HttpSession session) {
 		MimeMessage mimeMessage = mailSender.createMimeMessage();
 		
 		String random = "";
@@ -106,15 +108,37 @@ public class FetchController {
 		
 		MimeMessageHelper mimeMessageHepler = new MimeMessageHelper(mimeMessage);
 		try {
-			mimeMessageHepler.setFrom("howooram131@gmail.com"); // 보내는 사람의 이메일
-			mimeMessageHepler.setTo(email); // 받는 사람의 이메일
+			mimeMessageHepler.setFrom("howooram131@gmail.com", "EVI-ON");
+			mimeMessageHepler.setTo(email);
 			mimeMessageHepler.setSubject("[EVi-on] 이메일 인증번호 안내");
 			mimeMessageHepler.setText(body, true);
 		} catch (MessagingException e) {
 			e.printStackTrace();
+		} catch (UnsupportedEncodingException e) {
+			e.printStackTrace();
 		}
 		
 		mailSender.send(mimeMessage);
+		
+		session.removeAttribute("verifiedEmail");
+
+		session.setAttribute("emailAuthCode", random);
+		session.setAttribute("emailAuthAddress", email);
+		session.setAttribute("emailAuthTime", System.currentTimeMillis() + 300000);
 		return true;
+	}
+	
+	@PostMapping("emailConfirm")
+	public boolean checkEmailVerifyNum(@RequestParam("verifyNum") String verifyNum, HttpSession session) {
+		String emailAuthCode = (String)session.getAttribute("emailAuthCode");
+		if(emailAuthCode.equals(verifyNum)) {
+			session.setAttribute("verifiedEmail", session.getAttribute("emailAuthAddress"));
+
+			session.removeAttribute("emailAuthCode");
+			session.removeAttribute("emailAuthTime");
+			session.removeAttribute("emailAuthAddress");
+			return true;
+		} 
+		return false;
 	}
 }

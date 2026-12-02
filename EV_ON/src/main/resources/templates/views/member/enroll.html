@@ -51,7 +51,12 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 @media (max-width: 620px) { .page-wrap { padding: 0 12px; margin-top: 14px; } .enroll-card { padding: 25px 18px; } .fields { grid-template-columns: 1fr; gap: 15px; } .section-heading span { text-align: right; } .email-group .btn { padding: 8px; font-size: 12px; } .email-group .form-select { padding-left: 7px; } }
 .birth-group {display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px;}
 .birth-group select {flex: 1; width: 0; min-width: 0; height: 37px; padding: 6px 12px; border-radius: 6px; box-sizing: border-box;}
+.email-input-wrap {position: relative; flex: 1; min-width: 0;}
+.email-input-wrap input {width: 100%; padding-right: 65px; box-sizing: border-box;}
+#emailTimer {position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #dc3545; font-size: 14px; font-weight: bold; z-index: 5; pointer-events: none}
+#verifyNum {width: 100%; height: 100%; padding-right: 85px; border-top-right-radius: 0; border-bottom-right-radius: 0;}
 </style>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 <body>
 	<main class="page-wrap">
@@ -206,11 +211,16 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	                    <!-- 이메일 인증번호 -->
 	                    <div class="full" id="emailConfirmDiv" style="display:none;">
 	                        <div class="input-group">
-	                            <input type="text" class="form-control" id="verifyNum" placeholder="인증번호 입력">
+	                        	<div class="email-input-wrap">
+		                            <input type="text" class="form-control" id="verifyNum" placeholder="인증번호 입력" required>
+		                            <span id="emailTimer">05:00</span>
+	                        	</div>
+	                            
 	                            <button type="button" class="btn btn-outline-success" id="verifyBtn">
 	                                인증번호 확인
 	                            </button>
 	                        </div>
+	                        <span class="help" id="checkVerifyNum"></span>
 	                    </div>
 	                </div>
 	            </section>
@@ -297,6 +307,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 			const id = document.getElementById('id');
 			const pwdLengthCheck = document.getElementById('pwdLengthCheck');
 			const pwd = document.getElementById('pwd');
+			const pwdConfirm = document.getElementById('pwdConfirm');
 			const pwdCheckResult = document.getElementById('pwdCheckResult');
 			const phone = document.getElementById('phone');
 			
@@ -321,7 +332,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 					pwdLengthCheck.style.color = 'red';
 				} else{
 					pwdLengthCheck.innerText = '';
-					pwdLengthCheck.style.color = '';
+					pwdLengthCheck.style.color = 'none';
 				}
 			});
 			
@@ -410,33 +421,112 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 		    				alert('성공적으로 메일이 발송되었습니다.');
 		    				const emailConfirmDiv = document.getElementById('emailConfirmDiv');
 		    				$(emailConfirmDiv).slideDown();
+		    				startEmailTimer();
 		    			}
 		    		})
 		    		.catch(err => console.log(err));
 		    	}
 		    });
+		    
+		    let verifiedEmail = '';
+		    const checkVerifyNum = document.getElementById('checkVerifyNum');
+		    document.getElementById('verifyBtn').addEventListener('click', () => {
+		    	const verifyNum = document.getElementById('verifyNum').value;
+		    	checkVerifyNum.innerText = '';
+		    	checkVerifyNum.style.color = 'none';
+		    	fetch('/member/emailConfirm', {
+		    		method: 'post',
+		    	    headers: {'content-type': 'application/x-www-form-urlencoded'},
+		    	    body: 'verifyNum=' + verifyNum
+		    	})
+		    	.then(res => res.json())
+		    	.then(data => {
+		    		if(data){
+		    			verifiedEmail = email;
+		    			checkVerifyNum.innerText = '이메일 인증이 완료되었습니다.';
+		    			checkVerifyNum.style.color = 'green';
+		    		} else{
+		    			checkVerifyNum.innerText = '인증번호가 일치하지 않거나 만료되었습니다.';
+		    			checkVerifyNum.style.color = 'red';
+		    		}
+		    	})
+		    	.catch(err => console.log(err));
+		    });
+		    
+		    let emailTimerInterval;
+		    let emailExpireTime;
+
+		    function startEmailTimer() {
+
+		        clearInterval(emailTimerInterval);
+
+		        emailExpireTime = Date.now() + 1000 * 60 * 5;
+
+		        const emailTimer = document.getElementById('emailTimer');
+
+		        emailTimer.innerText = '05:00';
+
+		        emailTimerInterval = setInterval(() => {
+
+		            const remainingTime = Math.max(0,
+		                Math.ceil((emailExpireTime - Date.now()) / 1000));
+
+		            const min = Math.floor(remainingTime / 60);
+		            const sec = remainingTime % 60;
+
+		            emailTimer.innerText =
+		                String(min).padStart(2, '0') + ':' +
+		                String(sec).padStart(2, '0');
+
+		            if(remainingTime <= 0) {
+
+		                clearInterval(emailTimerInterval);
+
+		                emailTimer.innerText = '00:00';
+
+		                alert('인증시간이 만료되었습니다. 인증번호를 다시 발송해주세요.');
+		            }
+
+		        }, 1000);
+		    }
 			
 			document.getElementById('enrollBtn').addEventListener('click', (e) => {
 				if(id.value.length < id.minLength){
 					e.preventDefault();
-					alert('아이디는 8자 이상 입력하셔야 합니다');
+					alert('아이디는 8자 이상 입력하셔야 합니다.');
 					id.focus();
 				} else if(idCheckResult.innerText == '사용 불가능한 아이디입니다.'){
 					e.preventDefault();
-					alert('아이디 중복 여부를 확인해 주세요');
+					alert('아이디 중복 여부를 확인해 주세요.');
 					idCheckResult.focus();
 				} else if(pwdLengthCheck.style.color == 'red'){
 					e.preventDefault();
-					alert('비밀번호는 8자 이상 입력하셔야 합니다');
-					pwdLengthCheck.focus();
-				} else if(nickNameCheckResult.style.color == 'red'){
+					alert('비밀번호는 8자 이상 입력하셔야 합니다.');
+					pwd.focus();
+				} else if(pwdCheckResult.style.color == 'red'){
 					e.preventDefault();
-					alert('닉네임 중복 여부를 확인해 주세요');
+					alert('비밀번호가 일치하지 않습니다. 비밀번호를 다시 한번 확인해주세요.');
+					pwdConfirm.focus();
+				} else if(nickNameCheckResult.style.color != 'green'){
+					e.preventDefault();
+					alert('닉네임 중복 여부를 확인해 주세요.');
 					nickNameCheckResult.focus();
 				} else if(phone.value.length < phone.maxLength){
 					e.preventDefault();
-					alert('전화번호를 입력해 주세요');
+					alert('전화번호를 입력해 주세요.');
 					phone.focus();
+				} else if(checkVerifyNum.style.color != 'green'){
+					e.preventDefault();
+					alert('이메일 인증을 완료해주세요.');
+					checkVerifyNum.focus();
+				} else if(verifiedEmail != email){
+					e.preventDefault();
+					alert('인증받은 이메일과 입력한 이메일이 다릅니다. 다시 이메일 인증을 진행해주세요.');
+					document.getElementById('emailId').focus();
+				} else if(verifiedEmail == ''){
+					e.preventDefault();
+					alert('이메일 인증을 진행해주세요.');
+					document.getElementById('emailId').focus();
 				}
 				e.target.type = 'submit';
 			});
