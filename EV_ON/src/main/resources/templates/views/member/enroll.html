@@ -389,6 +389,32 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 		    birthYear.addEventListener('change', setBirthDate);
 		    birthMonth.addEventListener('change', setBirthDate);
 		    birthDay.addEventListener('change', setBirthDate);
+		    
+		    let emailId;
+		    let email;
+		    document.getElementById('sendEmail').addEventListener('click', () => {
+		    	emailId = document.getElementById('emailId').value.trim();
+		    	if(emailId == ''){
+		    		alert('이메일을 입력해주세요');
+		    		document.getElementById('emailId').focus();
+		    	} else{
+		    		email = emailId + '@' + document.getElementById('emailDomain').value;
+		    		fetch('/member/email', {
+		    			method: 'post',
+		    			headers: {'content-type':'application/x-www-form-urlencoded'},
+		    			body: 'email=' + email
+		    		})
+		    		.then(res => res.json())
+		    		.then(data => {
+		    			if(data == true){
+		    				alert('성공적으로 메일이 발송되었습니다.');
+		    				const emailConfirmDiv = document.getElementById('emailConfirmDiv');
+		    				$(emailConfirmDiv).slideDown();
+		    			}
+		    		})
+		    		.catch(err => console.log(err));
+		    	}
+		    });
 			
 			document.getElementById('enrollBtn').addEventListener('click', (e) => {
 				if(id.value.length < id.minLength){
