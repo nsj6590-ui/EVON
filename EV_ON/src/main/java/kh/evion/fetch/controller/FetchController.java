@@ -1,12 +1,19 @@
 package kh.evion.fetch.controller;
 
+import java.io.UnsupportedEncodingException;
 import java.util.HashMap;
 
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
+import jakarta.servlet.http.HttpSession;
 import kh.evion.member.model.service.MemberService;
 import lombok.RequiredArgsConstructor;
 
@@ -16,10 +23,122 @@ import lombok.RequiredArgsConstructor;
 public class FetchController {
 	
 	private final MemberService mService;
+	private final JavaMailSender mailSender;
 	
 	@GetMapping("idNickname")
 	public int checkValue(@RequestParam HashMap<String, String> map) {
 		int result = mService.checkValue(map);
 		return result;
+	}
+	
+	@PostMapping("email")
+	public boolean checkEmail(@RequestParam("email") String email, HttpSession session) {
+		MimeMessage mimeMessage = mailSender.createMimeMessage();
+		
+		String random = "";
+
+		for(int i = 0; i < 6; i++) {
+		    random += (int)(Math.random() * 10);
+		}
+
+		String body = "<div style='background-color:#f3f7f5; padding:40px 15px; "
+		            + "font-family:Arial, sans-serif;'>";
+
+		body += "<div style='max-width:560px; margin:0 auto; "
+		      + "background-color:white; border:1px solid #dce8e1; "
+		      + "border-radius:16px; overflow:hidden;'>";
+
+		body += "<div style='text-align:center; padding:30px 20px; "
+		      + "border-bottom:4px solid #198754;'>";
+
+		body += "<h1 style='color:#198754; font-size:36px; margin:0;'>"
+		      + "&#9889; EVI-ON</h1>";
+
+		body += "<p style='color:#73857a; font-size:13px; margin:8px 0 0;'>"
+		      + "전기차 충전의 새로운 시작</p>";
+
+		body += "</div>";
+
+		body += "<div style='padding:35px 25px; text-align:center;'>";
+
+		body += "<h2 style='color:#20372a; margin-top:0;'>"
+		      + "이메일 인증 안내</h2>";
+
+		body += "<p style='color:#47564d; font-size:15px; line-height:1.8;'>"
+		      + "안녕하세요. <b>EVI-ON</b>입니다.<br>"
+		      + "회원가입을 위한 이메일 인증번호를 안내드립니다.<br>"
+		      + "아래 인증번호를 인증번호 입력란에 입력해주세요."
+		      + "</p>";
+
+		body += "<div style='background-color:#eff8f2; "
+		      + "border:1px solid #c6e5d1; border-radius:12px; "
+		      + "padding:25px 15px; margin:25px 0;'>";
+
+		body += "<p style='color:#198754; font-size:14px; "
+		      + "font-weight:bold; margin:0 0 12px;'>"
+		      + "이메일 인증번호</p>";
+
+		body += "<span style='color:#198754; font-size:36px; "
+		      + "font-weight:bold; letter-spacing:10px;'>"
+		      + random + "</span>";
+
+		body += "</div>";
+
+		body += "<p style='color:#dc5959; font-size:14px; font-weight:bold;'>"
+		      + "인증번호 유효시간은 발송 후 5분입니다."
+		      + "</p>";
+
+		body += "<p style='color:#849087; font-size:12px; "
+		      + "line-height:1.8; margin-top:25px;'>"
+		      + "본인이 요청하지 않은 인증 메일이라면<br>"
+		      + "해당 메일을 무시하셔도 됩니다.</p>";
+
+		body += "</div>";
+
+		body += "<div style='background-color:#f8faf9; padding:20px; "
+		      + "text-align:center; border-top:1px solid #dce8e1;'>";
+
+		body += "<b style='color:#198754; font-size:16px;'>EVI-ON</b>";
+
+		body += "<p style='color:#89958d; font-size:12px; line-height:1.8;'>"
+		      + "본 메일은 발신 전용 메일입니다.<br>"
+		      + "Copyright &copy; EVI-ON. All rights reserved.</p>";
+
+		body += "</div></div></div>";
+		
+		MimeMessageHelper mimeMessageHepler = new MimeMessageHelper(mimeMessage);
+		try {
+			mimeMessageHepler.setFrom("howooram131@gmail.com", "EVI-ON");
+			mimeMessageHepler.setTo(email);
+			mimeMessageHepler.setSubject("[EVi-on] 이메일 인증번호 안내");
+			mimeMessageHepler.setText(body, true);
+		} catch (MessagingException e) {
+			e.printStackTrace();
+		} catch (UnsupportedEncodingException e) {
+			e.printStackTrace();
+		}
+		
+		mailSender.send(mimeMessage);
+		
+		session.removeAttribute("verifiedEmail");
+
+		session.setAttribute("emailAuthCode", random);
+		session.setAttribute("emailAuthAddress", email);
+		session.setAttribute("emailAuthTime", System.currentTimeMillis() + 300000);
+		return true;
+	}
+	
+	@PostMapping("emailConfirm")
+	public boolean checkEmailVerifyNum(@RequestParam("verifyNum") String verifyNum, HttpSession session) {
+		String emailAuthCode = (String)session.getAttribute("emailAuthCode");
+		if(emailAuthCode.equals(verifyNum)) {
+			session.setAttribute("verifiedEmail", session.getAttribute("emailAuthAddress"));
+
+			session.removeAttribute("emailAuthCode");
+			session.removeAttribute("emailAuthTime");
+			session.removeAttribute("emailAuthAddress");
+			return true;
+		} 
+		return false;
 	}
 }
