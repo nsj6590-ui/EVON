@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>회원가입 | EVi-on</title>
+<title>회원가입 | EVI-ON</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-Zenh87qX5JnK2Jl0vWa8Ck2rdkQ2Bzep5IDxbcnCeuOxjzrPF/et3URy9Bv1WTRi" crossorigin="anonymous">
 <style>
 * { box-sizing: border-box; }
@@ -55,9 +55,11 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 #emailTimer {position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #dc3545; font-size: 14px; font-weight: bold; z-index: 5; pointer-events: none}
 #verifyNum {width: 100%; height: 100%; padding-right: 85px; border-top-right-radius: 0; border-bottom-right-radius: 0;}
 </style>
+<style th:replace="~{views/common/navbar :: navbarStyles}"></style>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 <body>
+    <th:block th:replace="~{views/common/navbar}"></th:block>
 	<main class="page-wrap">
 	    <div class="breadcrumb-text">
 	        홈 &nbsp;›&nbsp; <strong>회원가입</strong>
@@ -66,7 +68,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	    <div class="enroll-card">
 	
 	        <div class="page-title">
-	            <span class="eyebrow">EVi-on MEMBERSHIP</span>
+	            <span class="eyebrow">EVI-ON MEMBERSHIP</span>
 	            <h1>회원가입</h1>
 	            <p>이브이온과 함께 편리한 전기차 충전 생활을 시작하세요.</p>
 	            <p><span class="required">*</span> 표시는 필수 입력 항목입니다.</p>
