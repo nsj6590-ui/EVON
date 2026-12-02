@@ -66,7 +66,7 @@
 		font-weight:900;font-size:29px;
 		white-space:nowrap;
 	}
-	.logo-symbol{width:35px;height:35px;
+	.header .logo-symbol{width:35px;height:35px;
 		display:grid;
 		place-items:center;
 		border-radius:12px 4px 12px 4px;
@@ -74,9 +74,9 @@
 		color:white;
 		transform:rotate(-9deg);
 	}
-	.logo-symbol .icon{transform:rotate(9deg)}
+	.header .logo-symbol .icon{transform:rotate(9deg)}
 	
-	.nav{display:flex;gap:8px;
+	.header .nav{display:flex;gap:8px;
 		align-items:stretch;
 		height:100%}.nav-link{font-weight:750;
 		font-size:15px;
@@ -84,11 +84,11 @@
 		border:0;background:transparent;
 		color:#303b33;position:relative
 	}
-	.nav-link:hover{color:var(--green);}
+	.header .nav-link:hover{color:var(--green);}
 	
-	.nav-link.active{color:var(--green);}
+	.header .nav-link.active{color:var(--green);}
 	
-	.nav-link.active::after{
+	.header .nav-link.active::after{
 		content:'';height:3px;
 		background:var(--green);border-radius:10px 10px 0 0;
 		position:absolute;bottom:0;
@@ -101,7 +101,7 @@
 		align-items:center
 	}
 	
-	.btn{
+	.header .btn{
 		border:1px solid transparent;
 		display:inline-flex;
 		align-items:center;
@@ -116,29 +116,29 @@
 		white-space:nowrap;
 	}
 	
-	.btn:hover{
+	.header .btn:hover{
 		background:var(--deep);
 		box-shadow:0 5px 15px #0c6f3d22
 	}
 	
-	.btn:active{transform:translateY(1px)}
+	.header .btn:active{transform:translateY(1px)}
 	
-	.btn.white{
+	.header .btn.white{
 		background:white;color:var(--green);
 		border-color:#bbd9c4
 	}
 		
-	.btn.white:hover{background:var(--mint)}
+	.header .btn.white:hover{background:var(--mint)}
 		
-	.btn.ghost{
+	.header .btn.ghost{
 		background:var(--pale);
 		color:var(--deep);
 		border-color:#e2eee5;
 	}
-		.btn.ghost:hover{background:#e2f1e6}
-		.btn.sm{font-size:13px;padding:8px 12px;border-radius:9px}
-		.btn.iconbtn{padding:9px}
-		.menu-toggle{display:none}
+		.header .btn.ghost:hover{background:#e2f1e6}
+		.header .btn.sm{font-size:13px;padding:8px 12px;border-radius:9px}
+		.header .btn.iconbtn{padding:9px}
+		.header .menu-toggle{display:none}
 		.header-right{margin-left:auto;height:100%;display:flex;align-items:center;gap:14px}
 		.header-right .nav{height:100%;align-items:stretch;gap:2px}
 		.header-right .nav-link{padding:0 13px;font-size:14px}

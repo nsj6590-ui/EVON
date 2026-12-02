@@ -6,60 +6,60 @@
 <title>회원가입 | EVI-ON</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-Zenh87qX5JnK2Jl0vWa8Ck2rdkQ2Bzep5IDxbcnCeuOxjzrPF/et3URy9Bv1WTRi" crossorigin="anonymous">
 <style>
-* { box-sizing: border-box; }
-body { margin: 0; background: #fff; color: #20332e; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 14px; }
-.page-wrap { max-width: 820px; padding: 0 20px; margin: 24px auto 0; }
-.breadcrumb-text { color: #74817c; font-size: 12px; margin-bottom: 12px; }
-.breadcrumb-text strong { color: #07884e; }
-.enroll-card { padding: 32px 38px; background: #fff; border: 1px solid #e2eae5; border-radius: 18px; box-shadow: 0 8px 30px rgba(26, 64, 47, .06); }
-.page-title { text-align: center; margin-bottom: 29px; }
-.eyebrow { display: inline-block; background: #eaf8f0; color: #087b49; border-radius: 20px; padding: 5px 13px; font-size: 11px; font-weight: 700; letter-spacing: .6px; }
-h1 { margin: 10px 0 8px; font-size: 29px; font-weight: 800; letter-spacing: -1.2px; }
-.page-title p { margin: 4px 0; color: #68766e; font-size: 13px; }
-.required { color: #c74b45; }
-.section { margin-bottom: 24px; }
-.section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 1px solid #e1e9e4; padding-bottom: 9px; margin-bottom: 15px; }
-.section-heading h2 { font-size: 17px; margin: 0; font-weight: 800; }
-.section-heading span, .help { font-size: 12px; color: #718078; }
-.form-label { display: block; font-size: 13px; font-weight: 700; margin: 0 0 6px; }
-.form-control, .form-select { width: 100%; min-height: 41px; padding: 9px 12px; border: 1px solid #d9e1dc; border-radius: 7px; color: #243b32; background-color: #fff; font-size: 13px; }
-.form-control::placeholder { color: #929e97; }
-.form-control:focus, .form-select:focus { outline: 0; border-color: #21a46d; box-shadow: 0 0 0 3px #dff4e9; }
-.help { display: block; margin-top: 5px; line-height: 1.45; }
-.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 16px; }
-.full { grid-column: 1 / -1; }
-.input-group { display: flex; flex-wrap: nowrap; align-items: stretch; }
-.input-group > .form-control, .input-group > .form-select { flex: 1 1 0; min-width: 0; width: 1%; }
-.input-group-text { padding: 9px 10px; color: #64766b; border: 1px solid #d9e1dc; background: #f6f9f7; font-size: 13px; }
-.input-group > :not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
-.input-group > :not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
-.btn { font-family: inherit; cursor: pointer; border: 1px solid transparent; border-radius: 7px; padding: 8px 13px; font-size: 13px; font-weight: 700; white-space: nowrap; }
-.btn-outline-success { color: #07884e; border-color: #169b63; background: #f8fefa; }
-.btn-outline-success:hover { color: #fff; background: #0d9158; }
-.radio-box { border: 1px solid #d9e1dc; min-height: 41px; padding: 9px 12px; border-radius: 7px; display: flex; gap: 30px; align-items: center; }
-input[type=radio], input[type=checkbox] { accent-color: #0b985b; margin-right: 5px; vertical-align: middle; }
-.connector-note { padding: 13px 15px; background: #edf8f1; border: 1px solid #dcefe3; border-radius: 8px; color: #246446; font-size: 12px; line-height: 1.6; margin-top: 12px; }
-.connector-note strong { display: block; font-size: 13px; }
-.terms { border-top: 1px solid #e1e9e4; padding-top: 15px; margin-top: 22px; display: grid; gap: 8px; }
-.terms label { cursor: pointer; }
-.signup-btn { display: block; width: 100%; color: white; background: linear-gradient(100deg, #08ad5a, #0076b6); padding: 13px; margin-top: 20px; border: 0; font-size: 16px; font-weight: 800; }
-.signup-btn:hover { color: #fff; filter: brightness(.95); }
-.bottom-login { text-align: center; color: #738078; margin: 16px 0 0; font-size: 13px; }
-.bottom-login a { color: #07884e; font-weight: 700; text-decoration: none; }
-footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px 30px; }
-@media (max-width: 620px) { .page-wrap { padding: 0 12px; margin-top: 14px; } .enroll-card { padding: 25px 18px; } .fields { grid-template-columns: 1fr; gap: 15px; } .section-heading span { text-align: right; } .email-group .btn { padding: 8px; font-size: 12px; } .email-group .form-select { padding-left: 7px; } }
-.birth-group {display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px;}
-.birth-group select {flex: 1; width: 0; min-width: 0; height: 37px; padding: 6px 12px; border-radius: 6px; box-sizing: border-box;}
-.email-input-wrap {position: relative; flex: 1; min-width: 0;}
-.email-input-wrap input {width: 100%; padding-right: 65px; box-sizing: border-box;}
-#emailTimer {position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #dc3545; font-size: 14px; font-weight: bold; z-index: 5; pointer-events: none}
-#verifyNum {width: 100%; height: 100%; padding-right: 85px; border-top-right-radius: 0; border-bottom-right-radius: 0;}
+	* { box-sizing: border-box; }
+	body { margin: 0; background: #fff; color: #20332e; font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 14px; }
+	.page-wrap { max-width: 820px; padding: 0 20px; margin: 24px auto 0; }
+	.breadcrumb-text { color: #74817c; font-size: 12px; margin-bottom: 12px; }
+	.breadcrumb-text strong { color: #07884e; }
+	.enroll-card { padding: 32px 38px; background: #fff; border: 1px solid #e2eae5; border-radius: 18px; box-shadow: 0 8px 30px rgba(26, 64, 47, .06); }
+	.page-title { text-align: center; margin-bottom: 29px; }
+	.eyebrow { display: inline-block; background: #eaf8f0; color: #087b49; border-radius: 20px; padding: 5px 13px; font-size: 11px; font-weight: 700; letter-spacing: .6px; }
+	h1 { margin: 10px 0 8px; font-size: 29px; font-weight: 800; letter-spacing: -1.2px; }
+	.page-title p { margin: 4px 0; color: #68766e; font-size: 13px; }
+	.required { color: #c74b45; }
+	.section { margin-bottom: 24px; }
+	.section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 1px solid #e1e9e4; padding-bottom: 9px; margin-bottom: 15px; }
+	.section-heading h2 { font-size: 17px; margin: 0; font-weight: 800; }
+	.section-heading span, .help { font-size: 12px; color: #718078; }
+	.form-label { display: block; font-size: 13px; font-weight: 700; margin: 0 0 6px; }
+	.form-control, .form-select { width: 100%; min-height: 41px; padding: 9px 12px; border: 1px solid #d9e1dc; border-radius: 7px; color: #243b32; background-color: #fff; font-size: 13px; }
+	.form-control::placeholder { color: #929e97; }
+	.form-control:focus, .form-select:focus { outline: 0; border-color: #21a46d; box-shadow: 0 0 0 3px #dff4e9; }
+	.help { display: block; margin-top: 5px; line-height: 1.45; }
+	.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 16px; }
+	.full { grid-column: 1 / -1; }
+	.input-group { display: flex; flex-wrap: nowrap; align-items: stretch; }
+	.input-group > .form-control, .input-group > .form-select { flex: 1 1 0; min-width: 0; width: 1%; }
+	.input-group-text { padding: 9px 10px; color: #64766b; border: 1px solid #d9e1dc; background: #f6f9f7; font-size: 13px; }
+	.input-group > :not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
+	.input-group > :not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+	.btn { font-family: inherit; cursor: pointer; border: 1px solid transparent; border-radius: 7px; padding: 8px 13px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+	.btn-outline-success { color: #07884e; border-color: #169b63; background: #f8fefa; }
+	.btn-outline-success:hover { color: #fff; background: #0d9158; }
+	.radio-box { border: 1px solid #d9e1dc; min-height: 41px; padding: 9px 12px; border-radius: 7px; display: flex; gap: 30px; align-items: center; }
+	input[type=radio], input[type=checkbox] { accent-color: #0b985b; margin-right: 5px; vertical-align: middle; }
+	.connector-note { padding: 13px 15px; background: #edf8f1; border: 1px solid #dcefe3; border-radius: 8px; color: #246446; font-size: 12px; line-height: 1.6; margin-top: 12px; }
+	.connector-note strong { display: block; font-size: 13px; }
+	.terms { border-top: 1px solid #e1e9e4; padding-top: 15px; margin-top: 22px; display: grid; gap: 8px; }
+	.terms label { cursor: pointer; }
+	.signup-btn { display: block; width: 100%; color: white; background: linear-gradient(100deg, #08ad5a, #0076b6); padding: 13px; margin-top: 20px; border: 0; font-size: 16px; font-weight: 800; }
+	.signup-btn:hover { color: #fff; filter: brightness(.95); }
+	.bottom-login { text-align: center; color: #738078; margin: 16px 0 0; font-size: 13px; }
+	.bottom-login a { color: #07884e; font-weight: 700; text-decoration: none; }
+	footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px 30px; }
+	@media (max-width: 620px) { .page-wrap { padding: 0 12px; margin-top: 14px; } .enroll-card { padding: 25px 18px; } .fields { grid-template-columns: 1fr; gap: 15px; } .section-heading span { text-align: right; } .email-group .btn { padding: 8px; font-size: 12px; } .email-group .form-select { padding-left: 7px; } }
+	.birth-group {display: flex; flex-direction: row; flex-wrap: nowrap; gap: 8px;}
+	.birth-group select {flex: 1; width: 0; min-width: 0; height: 37px; padding: 6px 12px; border-radius: 6px; box-sizing: border-box;}
+	.email-input-wrap {position: relative; flex: 1; min-width: 0;}
+	.email-input-wrap input {width: 100%; padding-right: 65px; box-sizing: border-box;}
+	#emailTimer {position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: #dc3545; font-size: 14px; font-weight: bold; z-index: 5; pointer-events: none}
+	#verifyNum {width: 100%; height: 100%; padding-right: 85px; border-top-right-radius: 0; border-bottom-right-radius: 0;}
 </style>
 <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 </head>
 <body>
-    <th:block th:replace="~{views/common/navbar}"></th:block>
+    <header th:replace="~{views/common/navbar}"></header>
 	<main class="page-wrap">
 	    <div class="breadcrumb-text">
 	        홈 &nbsp;›&nbsp; <strong>회원가입</strong>
@@ -94,9 +94,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	                        <div class="input-group">
 	                            <input type="text" minlength="8" maxlength="20" class="form-control" id="id" name="id" placeholder="사용할 아이디를 입력해 주세요" required>
 	                        </div>
-	                        <span class="help" id="idCheckResult">
-	                            아이디 중복 여부를 확인해 주세요.
-	                        </span>
+	                        <span class="help" id="idCheckResult">아이디 중복 여부를 확인해 주세요.</span>
 	                    </div>
 	
 	                    <!-- 비밀번호 -->
@@ -114,9 +112,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	                            비밀번호 확인 <span class="required">*</span>
 	                        </label>
 	                        <input type="password" class="form-control" id="pwdConfirm" placeholder="비밀번호 확인" required>
-	                        <span class="help" id="pwdCheckResult">
-	                            비밀번호를 확인해 주세요.
-	                        </span>
+	                        <span class="help" id="pwdCheckResult">비밀번호를 확인해 주세요.</span>
 	                    </div>
 	                </div>
 	            </section>
@@ -143,9 +139,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	                        <div class="input-group">
 	                            <input type="text" maxlength="10" class="form-control" id="nickName" name="nickName" placeholder="닉네임 입력" required>
 	                        </div>
-	                        <span class="help" id="nickNameCheckResult">
-	                            닉네임 중복 여부를 확인해 주세요.
-	                        </span>
+	                        <span class="help" id="nickNameCheckResult">닉네임 중복 여부를 확인해 주세요.</span>
 	                    </div>
 	                    <!-- 전화번호 -->
 	                    <div>
@@ -204,9 +198,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	                                <option value="nate.com">nate.com</option>
 	                                <option value="hanmail.net">hanmail.net</option>
 	                            </select>
-	                            <button type="button" class="btn btn-outline-success" id="sendEmail">
-	                                인증번호 발송
-	                            </button>
+	                            <button type="button" class="btn btn-outline-success" id="sendEmail">인증번호 발송</button>
 	                        </div>
 	                    </div>
 	                    <!-- 이메일 인증번호 -->
@@ -217,9 +209,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 		                            <span id="emailTimer">05:00</span>
 	                        	</div>
 	                            
-	                            <button type="button" class="btn btn-outline-success" id="verifyBtn">
-	                                인증번호 확인
-	                            </button>
+	                            <button type="button" class="btn btn-outline-success" id="verifyBtn">인증번호 확인</button>
 	                        </div>
 	                        <span class="help" id="checkVerifyNum"></span>
 	                    </div>
@@ -228,9 +218,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	
 	            <!-- 차량 정보 -->
 	            <section class="section" aria-labelledby="car-title">
-	                <label for="connectorType" class="form-label">
-	                    내 차 커넥터 종류 (선택)
-	                </label>
+	                <label for="connectorType" class="form-label">내 차 커넥터 종류 (선택)</label>
 	                <select class="form-select" id="connectorType" name="connectorType">
 	                    <option value="">커넥터 종류 선택 (선택사항)</option>
 					    <option value="01">DC차데모</option>
@@ -263,9 +251,7 @@ footer { text-align: center; color: #8b9790; font-size: 12px; padding: 24px 12px
 	            </div>
 	
 	            <!-- 회원가입 버튼 -->
-	            <button type="button" class="w-100 btn signup-btn" id="enrollBtn">
-	                회원가입
-	            </button>
+	            <button type="button" class="w-100 btn signup-btn" id="enrollBtn">회원가입</button>
 	
 	            <p class="bottom-login">
 	                이미 회원이신가요? &nbsp;
