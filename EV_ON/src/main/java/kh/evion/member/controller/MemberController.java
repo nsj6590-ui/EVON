@@ -51,4 +51,9 @@ public class MemberController {
 			return "redirect:/member/enroll";			
 		}
 	}
+	
+	@GetMapping("/login")
+	public String login() {
+		return "views/member/login";
+	}
 }
