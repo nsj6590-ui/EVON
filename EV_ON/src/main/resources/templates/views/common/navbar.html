@@ -6,7 +6,62 @@
 </head>
 
 <body>
+<header class="header" th:fragment="navbar">
+	<div class="header-in">
+	  <button class="logo" data-page="home" aria-label="EVI-ON 홈">
+	  	<span class="logo-symbol">
+	  		<svg class="icon lg">
+	  			<use href="#i-leaf"/>
+	  		</svg>
+	  	</span>EVI-ON</button>
+	  	
+		<div class="header-right"><nav class="nav" id="nav" aria-label="서비스 메뉴"></nav>
+		 	 <div class="header-actions">
+		 	 	<a class="btn white sm login-btn" href="/member/enroll" th:href="@{/member/enroll}">
+		 	 		<span id="user-label">로그인</span>
+		 	 	</a>
+				<button class="btn ghost iconbtn menu-toggle" data-action="menu" aria-label="메뉴 열기" aria-expanded="false">
+					<svg class="icon"><use href="#i-list"/></svg>
+				</button>
+			</div>
+		</div>
+	</div>
+</header>
+<style th:fragment="navbarStyles">
+    .header {
+        --forest: #0a4329;
+        --deep: #075b35;
+        --green: #158249;
+        --mint: #eaf6ed;
+        --pale: #f5faf6;
+    }
+	.header{
+height:76px;border-bottom:1px solid #e8eee9;background:rgba(255,255,255,.97);
+position:sticky;top:0;z-index:50;backdrop-filter:blur(16px)}.header-in{max-width:1400px;
+width:calc(100% - 70px);height:100%;margin:auto;display:flex;
+align-items:center;justify-content:space-between;gap:22px}.logo{display:flex;align-items:center;gap:10px;
+border:0;background:transparent;color:var(--forest);
+padding:4px;letter-spacing:-1.6px;font-weight:900;font-size:29px;white-space:nowrap}.logo-symbol{width:35px;height:35px;
+display:grid;place-items:center;border-radius:12px 4px 12px 4px;background:linear-gradient(135deg,#86cf40,#16834b);
+color:white;transform:rotate(-9deg)}.logo-symbol .icon{transform:rotate(9deg)}.nav{display:flex;gap:8px;
+align-items:stretch;height:100%}.nav-link{font-weight:750;font-size:15px;
+white-space:nowrap;padding:0 16px;border:0;background:transparent;
+color:#303b33;position:relative}.nav-link:hover{color:var(--green)}.nav-link.active{color:var(--green)}.nav-link.active::after{content:'';height:3px;
+background:var(--green);border-radius:10px 10px 0 0;position:absolute;bottom:0;left:16px;
+right:16px}.header-actions{display:flex;gap:9px;align-items:center}.btn{border:1px solid transparent;
+display:inline-flex;align-items:center;justify-content:center;gap:7px;background:var(--green);
+color:#fff;font-weight:750;border-radius:11px;padding:11px 18px;
+transition:background .18s,transform .18s,box-shadow .18s;
+white-space:nowrap}.btn:hover{background:var(--deep);box-shadow:0 5px 15px #0c6f3d22}.btn:active{transform:translateY(1px)}.btn.white{background:white;color:var(--green);
+border-color:#bbd9c4}.btn.white:hover{background:var(--mint)}.btn.ghost{background:var(--pale);color:var(--deep);border-color:#e2eee5}.btn.ghost:hover{background:#e2f1e6}
+.btn.sm{font-size:13px;padding:8px 12px;border-radius:9px}.btn.iconbtn{padding:9px}.menu-toggle{display:none}
 
+.header-right{margin-left:auto;height:100%;display:flex;align-items:center;gap:14px}
+.header-right .nav{height:100%;align-items:stretch;gap:2px}
+.header-right .nav-link{padding:0 13px;font-size:14px}
+.header-actions .login-btn{min-width:104px}
+
+</style>
 
 </body>
 </html>
