@@ -6,7 +6,9 @@
 <title>EVI-ON | 충전은 가깝게, 선택은 똑똑하게</title>
 </head>
 <body>
-	<header th:replace="~{views/common/navbar}"></header>
+	<!-- 상단바 관련 css파일 가져오기 -->
+	<header th:replace="~{views/common/navbar :: navbar}"></header>
+	<th:block th:replace="~{views/common/navbar :: navbarStyles}"></th:block>
 	<th:block th:replace="~{views/common/adminSymbol}"></th:block>
 <style>
 :root{
@@ -28,7 +30,6 @@ body{
 	margin:0;
 	background:#fbfdfb;color:var(--text);
 	font:15px/1.55 'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif}
-	
 button,
 input,
 textarea,
@@ -55,38 +56,40 @@ a{text-decoration:none;color:inherit}
 .strong{font-weight:800}
 .wrap{width:min(1280px,calc(100% - 68px));margin:auto}
 
-
 /* 검색바 */
 .main{min-height:calc(100vh - 178px)}
-.hero{position:relative;
-overflow:hidden;
-isolation:isolate;
-background:linear-gradient(115deg,#fafffc 0%,#eff9f1 55%,#e0f1e5 100%);height:410px}
-.hero-picture{position:absolute;right:0;
-top:0;
-width:61%;
-height:100%;
-background:linear-gradient(90deg,#eef8ef 0%,rgba(238,248,239,0) 35%),url('assets/hero.webp') center center/cover no-repeat;z-index:-1}
-.hero-picture:after{content:'';position:absolute;inset:0;
-background:linear-gradient(90deg,rgba(247,253,248,.77),transparent 38%)}
-.hero-in{height:100%;display:flex;align-items:center}
-.hero-copy{max-width:670px;padding-top:3px}
+.backgroundcar{position:relative;
+	overflow:hidden;
+	isolation:isolate;
+	background:linear-gradient(115deg,#fafffc 0%,#eff9f1 55%,#e0f1e5 100%);height:410px}
+.backgroundcar-picture{position:absolute;right:0;
+	top:0;
+	width:61%;
+	height:100%;
+	background:linear-gradient(90deg,#eef8ef 0%,rgba(238,248,239,0) 35%),
+	url('/png/WinterForestChargingCar.png') center center/cover no-repeat;z-index:-1}
+.backgroundcar-picture:after{content:'';position:absolute;inset:0;
+	background:linear-gradient(90deg,rgba(247,253,248,.77),transparent 38%)}
+.backgroundcar-in{height:100%;display:flex;align-items:center}
+.backgroundcar-copy{max-width:670px;padding-top:3px}
 .eyebrow{font-size:13px;letter-spacing:2px;
-font-weight:850;color:#37875a;margin-bottom:13px}
-.hero h1{font-size:clamp(36px,4.2vw,56px);letter-spacing:-2.6px;
-line-height:1.16;margin:0 0 16px;
-color:#103f28;font-weight:900}
-.hero h1 span{color:#268a4d}
-.hero-desc{margin:0 0 24px;color:#526558;
-font-size:17px;
-line-height:1.7}
+	font-weight:850;color:#37875a;margin-bottom:13px}
+.backgroundcar h1{font-size:clamp(36px,4.2vw,56px);
+	letter-spacing:-2.6px;
+	line-height:1.16;margin:0 0 16px;
+	color:#103f28;font-weight:900}
+.backgroundcar h1 span{color:#268a4d}
+.backgroundcar-desc{margin:0 0 24px;color:#526558;
+	font-size:17px;
+	line-height:1.7}
 .search-box{display:flex;align-items:center;
-border:1.5px solid #99cdaa;background:#fff;
-border-radius:17px;
-padding:5px 5px 5px 20px;
-box-shadow:0 7px 25px #16552c13;
-height:61px;
-width:min(650px,100%)}
+	border:1.5px solid #99cdaa;
+	background:#fff;
+	border-radius:17px;
+	padding:5px 5px 5px 20px;
+	box-shadow:0 7px 25px #16552c13;
+	height:61px;
+	width:min(650px,100%)}
 .search-box:focus-within{outline:3px solid #2eaf6220}
 .search-box .icon{color:var(--green)}
 .search-box input{
@@ -98,9 +101,13 @@ width:min(650px,100%)}
 	background:transparent;
 	font-size:15px;
 	color:#142b1a}
-	.search-box input::placeholder{color:#8d9d92}
-	.search-box .btn{height:49px;min-width:96px;border-radius:12px}
-	.quick-cities{display:flex;gap:7px;align-items:center;margin-top:13px;flex-wrap:wrap}.city-chip{background:#fffdfdcc;border:1px solid #cbded1;color:#45604d;border-radius:25px;padding:6px 15px;font-size:13px;font-weight:650}.city-chip:hover{border-color:var(--green);color:var(--green);background:#eef8f0}
+.search-box input::placeholder{color:#8d9d92}
+.search-box .btn{height:49px;min-width:96px;border-radius:12px}
+.quick-cities{display:flex;gap:7px;align-items:center;margin-top:13px;flex-wrap:wrap}
+.city-chip{background:#fffdfdcc;border:1px solid #cbded1;
+	color:#45604d;border-radius:25px;padding:6px 15px;font-size:13px;font-weight:650}
+.city-chip:hover{border-color:var(--green);color:var(--green);background:#eef8f0}
+
 /* 오늘의 EVI-ON 화면*/
 .section{padding:39px 0 49px}
 .section-heading{display:flex;
@@ -198,22 +205,83 @@ justify-content:center;gap:13px;
 
 .modal-backdrop{position:fixed;inset:0;background:rgba(13,38,24,.58);z-index:120;display:flex;align-items:center;justify-content:center;padding:18px}.modal{width:min(640px,100%);max-height:90vh;overflow:auto;background:white;border-radius:21px;box-shadow:0 20px 70px #091e133c;padding:25px}.modal-head{display:flex;align-items:start;gap:15px;justify-content:space-between;margin-bottom:19px}.modal-head h2{font-size:22px;margin:0}.modal-head p{margin:5px 0 0;color:#839384;font-size:13px}.close-btn{border:0;color:#586f5c;background:#eff5f0;border-radius:9px;width:37px;height:37px;font-size:20px}.modal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.data-item{padding:11px 12px;background:#f7faf7;border-radius:10px}.data-item span{display:block;font-size:11px;color:#8c9d8f;margin-bottom:5px}.data-item b{font-size:13px}.field{display:grid;gap:6px;font-size:13px;font-weight:750;color:#4f6755;margin:11px 0}.field input,.field textarea,.field select{border:1px solid #d8e7db;background:#fff;border-radius:10px;padding:12px 13px;outline:0;width:100%;color:#233a2b}.field input:focus,.field textarea:focus{border-color:#32975d;box-shadow:0 0 0 3px #32975d20}.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.article-detail p{font-size:14px;line-height:1.9;color:#516653}.article-detail img{width:100%;height:220px;object-fit:cover;border-radius:12px;margin:7px 0 12px}.comment-line{padding:11px 2px;border-bottom:1px solid var(--line);font-size:13px}.comment-line b{color:#46644e}.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,25px);opacity:0;pointer-events:none;transition:.24s;z-index:300;background:#1c4b2b;color:white;padding:12px 20px;border-radius:11px;box-shadow:0 8px 27px #09210d3b;font-size:13px}.toast.on{opacity:1;transform:translate(-50%,0)}.demo-ribbon{position:fixed;right:16px;bottom:16px;z-index:12;font-size:11px;color:#507359;background:#ecf8efdf;border:1px solid #cbe5d2;padding:7px 10px;border-radius:99px;pointer-events:none}.admin-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:16px}.metric-card{padding:21px}.metric-card small{color:#789081}.metric-card strong{display:block;margin-top:5px;font-size:25px;color:var(--forest)}.meter{height:6px;border-radius:20px;background:#e8f1e8;margin-top:12px;overflow:hidden}.meter i{display:block;height:100%;background:#31965e;border-radius:20px}.admin-monitor{padding:24px}.admin-monitor .display-clock{font-size:40px;font-weight:850;color:var(--forest)}
 
-@media(max-width:1100px){.nav-link{padding:0 9px;font-size:13px}.header-in{width:calc(100% - 40px)}.wrap{width:calc(100% - 40px)}.home-grid{grid-template-columns:repeat(2,1fr)}.home-card:last-child{grid-column:span 2}.hero-picture{width:61%;opacity:.75}.grid-main-aside{grid-template-columns:minmax(0,1fr) 265px}.post-meta{display:none}}
-@media(max-width:760px){.header{height:auto;min-height:68px}.header-in{width:calc(100% - 32px);flex-wrap:wrap;gap:7px;padding:10px 0}.logo{font-size:25px}.nav{display:none;order:3;width:100%;height:auto;flex-direction:column;border-top:1px solid var(--line);padding:6px 0}.nav.open{display:flex}.nav-link{padding:11px;text-align:left}.nav-link.active::after{left:0;right:auto;top:8px;bottom:8px;height:auto;width:3px;border-radius:5px}.menu-toggle{display:inline-flex}.header-actions .login-btn{font-size:12px;padding:8px 11px}.wrap{width:calc(100% - 28px)}.hero{height:auto;min-height:420px}.hero-picture{width:100%;opacity:.33}.hero-picture:after{background:linear-gradient(90deg,#f8fefa99,#f9fef999)}.hero-copy{padding:47px 0 38px}.hero h1{font-size:37px}.hero-desc{font-size:14px}.home-grid,.search-layout,.grid-main-aside,.article-grid{grid-template-columns:1fr}.home-card:last-child{grid-column:auto}.value-bar{grid-template-columns:1fr;gap:15px}.value-item{border-right:0;border-bottom:1px solid #d9e8dc;padding:0 4px 13px;justify-content:flex-start}.value-item:last-child{border:0;padding-bottom:0}.search-layout{gap:14px}.map-col{grid-row:1}.mock-map{height:350px}.result-items{max-height:none}.grid-main-aside aside{order:2}.featured-article{flex-direction:column;align-items:start}.featured-article img{width:100%;height:190px}.about-features{grid-template-columns:1fr}.about-image{height:160px}.admin-metrics{grid-template-columns:1fr 1fr}.footer-in{flex-direction:column;align-items:start}.demo-ribbon{display:none}}
-@media(max-width:430px){.hero h1{font-size:32px}.search-box{padding-left:12px}.search-box .btn{min-width:65px}.feature-news img{width:104px;height:115px}.panel-header{padding:16px}.feature-news{margin:0 13px 12px}.station-photo{display:none}.modal-grid{grid-template-columns:1fr}.modal{padding:18px}.filter-select{max-width:100%}}
+/*화면 비에 따른 css변경사항*/
+@media(max-width:1100px){
+.nav-link{padding:0 9px;font-size:13px}
+.header-in{width:calc(100% - 40px)}
+.wrap{width:calc(100% - 40px)}
+.home-grid{grid-template-columns:repeat(2,1fr)}
+.home-card:last-child{grid-column:span 2}
+.backgroundcar-picture{width:61%;opacity:.75}
+.grid-main-aside{grid-template-columns:minmax(0,1fr) 265px}
+.post-meta{display:none}}
+
+@media(max-width:760px){
+.header{height:auto;min-height:68px}
+.header-in{width:calc(100% - 32px);
+	flex-wrap:wrap;gap:7px;padding:10px 0}
+.logo{font-size:25px}
+.nav{display:none;order:3;width:100%;height:auto;flex-direction:column;
+	border-top:1px solid var(--line);padding:6px 0}
+.nav.open{display:flex}
+.nav-link{padding:11px;text-align:left}
+.nav-link.active::after{left:0;right:auto;top:8px;bottom:8px;
+	height:auto;width:3px;border-radius:5px}
+.menu-toggle{display:inline-flex}
+.header-actions 
+.login-btn{font-size:12px;padding:8px 11px}
+.wrap{width:calc(100% - 28px)}
+.backgroundcar{height:auto;min-height:420px}
+.backgroundcar-picture{width:100%;opacity:.33}
+.backgroundcar-picture:after{background:linear-gradient(90deg,#f8fefa99,#f9fef999)}
+.backgroundcar-copy{padding:47px 0 38px}
+.backgroundcar h1{font-size:37px}.backgroundcar-desc{font-size:14px}
+.backgroundcar-grid,.search-layout,
+.grid-main-aside,
+.article-grid{grid-template-columns:1fr}
+.home-card:last-child{grid-column:auto}
+.value-bar{grid-template-columns:1fr;gap:15px}
+.value-item{border-right:0;border-bottom:1px solid #d9e8dc;
+	padding:0 4px 13px;justify-content:flex-start}
+.value-item:last-child{border:0;padding-bottom:0}
+.search-layout{gap:14px}
+.map-col{grid-row:1}
+.mock-map{height:350px}
+.result-items{max-height:none}
+.grid-main-aside aside{order:2}
+.featured-article{flex-direction:column;align-items:start}
+.featured-article img{width:100%;height:190px}
+.about-features{grid-template-columns:1fr}
+.about-image{height:160px}
+.admin-metrics{grid-template-columns:1fr 1fr}
+.footer-in{flex-direction:column;align-items:start}
+.demo-ribbon{display:none}}
+
+@media(max-width:430px){
+.backgroundcar h1{font-size:32px}
+.search-box{padding-left:12px}
+.search-box .btn{min-width:65px}
+.feature-news img{width:104px;height:115px}
+.panel-header{padding:16px}
+.feature-news{margin:0 13px 12px}
+.station-photo{display:none}
+.modal-grid{grid-template-columns:1fr}
+.modal{padding:18px}
+.filter-select{max-width:100%}}
 
 
-/*.hero{height:490px}
-.hero-picture{width:100%;opacity:.82;background:linear-gradient(90deg,rgba(249,254,250,.86),rgba(248,254,250,.73) 53%,rgba(248,253,249,.35)),url('assets/hero.webp') center center/cover no-repeat}
-.hero-picture:after{background:linear-gradient(0deg,rgba(255,255,255,.14),transparent 38%)}
-.hero-in{justify-content:center;text-align:center}
-.hero-copy{width:100%;max-width:1170px;padding:0;display:flex;flex-direction:column;align-items:center}
-.hero-copy .eyebrow{margin-bottom:10px}
-.hero h1{font-size:clamp(34px,4.4vw,54px);text-shadow:0 2px 20px #fff9}
-.hero-desc{margin:0 0 25px;color:#314e3c;text-shadow:0 1px 12px #fff}
-.hero .search-box{width:min(1170px,100%);max-width:none;margin:0 auto;height:67px;box-shadow:0 12px 35px #154b311c}
-.hero .search-box .btn{height:53px;min-width:117px}
-.hero .quick-cities{justify-content:center;margin-top:16px}
+
+/*.backgroundcar{height:490px}
+.backgroundcar-picture{width:100%;opacity:.82;background:linear-gradient(90deg,rgba(249,254,250,.86),rgba(248,254,250,.73) 53%,rgba(248,253,249,.35)),url('assets/hero.webp') center center/cover no-repeat}
+.backgroundcar-picture:after{background:linear-gradient(0deg,rgba(255,255,255,.14),transparent 38%)}
+.backgroundcar-in{justify-content:center;text-align:center}
+.backgroundcar-copy{width:100%;max-width:1170px;padding:0;display:flex;flex-direction:column;align-items:center}
+.backgroundcar-copy .eyebrow{margin-bottom:10px}
+.backgroundcar h1{font-size:clamp(34px,4.4vw,54px);text-shadow:0 2px 20px #fff9}
+.backgroundcar-desc{margin:0 0 25px;color:#314e3c;text-shadow:0 1px 12px #fff}
+.backgroundcar .search-box{width:min(1170px,100%);max-width:none;margin:0 auto;height:67px;box-shadow:0 12px 35px #154b311c}
+.backgroundcar .search-box .btn{height:53px;min-width:117px}
+.backgroundcar .quick-cities{justify-content:center;margin-top:16px}
 .home-grid{grid-template-columns:1.08fr 1fr 1.04fr;align-items:stretch}
 .home-card{min-height:425px}
 .home-card .list-mini{padding-bottom:13px}
@@ -230,7 +298,7 @@ justify-content:center;gap:13px;
 .main.page-enter{animation:evPageIn .36s cubic-bezier(.2,.75,.35,1) both}
 #transition-line{position:fixed;top:76px;left:0;height:3px;width:0;background:linear-gradient(90deg,#9ee4b5,#118148);z-index:55;pointer-events:none;opacity:0;border-radius:0 20px 20px 0}
 #transition-line.is-active{animation:evRouteLine .5s ease-out forwards}
-@media(max-width:1100px){.header-right{gap:8px}.header-right .nav-link{padding:0 9px;font-size:13px}.hero .search-box{width:100%}}
+@media(max-width:1100px){.header-right{gap:8px}.header-right .nav-link{padding:0 9px;font-size:13px}.backgroundcar .search-box{width:100%}}
 @media(max-width:760px){
 .header-in{position:relative;flex-wrap:nowrap}
 .header-right{margin-left:auto;flex:0 1 auto}
@@ -239,11 +307,11 @@ justify-content:center;gap:13px;
 .header-right .nav-link{padding:12px 15px;text-align:left;border-radius:8px}
 .header-right .nav-link.active{background:#eaf6ed}
 .header-right .nav-link.active::after{display:none}
-.hero{height:auto;min-height:460px}
-.hero-copy{padding:45px 0 44px}
-.hero .search-box{width:100%;height:61px}
-.hero .search-box .btn{min-width:72px;height:49px}
-.hero-picture{opacity:.64;background:linear-gradient(90deg,rgba(249,254,250,.87),rgba(249,254,250,.68)),url('assets/hero.webp') center center/cover}
+.backgroundcar{height:auto;min-height:460px}
+.backgroundcar-copy{padding:45px 0 44px}
+.backgroundcar .search-box{width:100%;height:61px}
+.backgroundcar .search-box .btn{min-width:72px;height:49px}
+.backgroundcar-picture{opacity:.64;background:linear-gradient(90deg,rgba(249,254,250,.87),rgba(249,254,250,.68)),url('/png/WInterForestChargingCar.png') center center/cover}
 .home-card{min-height:auto}
 #transition-line{top:68px}
 }
@@ -252,165 +320,159 @@ justify-content:center;gap:13px;
 
 /* EVI-ON V3 | Move the SMART EV heading/description/search as a unified unit. */
 @media(min-width:761px){
-  .hero{
+  .backgroundcar{
     --hero-search-y:clamp(282px, calc(50vh - 62px), 520px);
     height:max(484px, calc(var(--hero-search-y) + 152px));
   }
-  .hero-in{height:100%;display:flex;align-items:stretch;justify-content:center}
-  .hero-copy{height:100%;width:100%;max-width:1170px;position:relative;display:block;padding:0}
-  .hero-content-group{
+  .backgroundcar-in{height:100%;display:flex;align-items:stretch;justify-content:center}
+  .backgroundcar-copy{height:100%;width:100%;max-width:1170px;position:relative;display:block;padding:0}
+  .backgroundcar-content-group{
     position:absolute;top:var(--hero-search-y);left:0;right:0;
     display:flex;flex-direction:column;align-items:center;text-align:center;
     transform:translateY(calc(-100% + 33.5px));
   }
-  .hero-content-group .eyebrow{position:static;margin:0 0 10px}
-  .hero-content-group h1{position:static;margin:0 0 16px;font-size:clamp(34px,3.5vw,46px);line-height:1.09}
-  .hero-content-group .hero-desc{position:static;margin:0 0 24px;font-size:15px;line-height:1.48}
-  .hero-content-group .search-box{
+  .backgroundcar-content-group .eyebrow{position:static;margin:0 0 10px}
+  .backgroundcar-content-group h1{position:static;margin:0 0 16px;font-size:clamp(34px,3.5vw,46px);line-height:1.09}
+  .backgroundcar-content-group .hero-desc{position:static;margin:0 0 24px;font-size:15px;line-height:1.48}
+  .backgroundcar-content-group .search-box{
     position:static;top:auto;left:auto;transform:none;width:100%;height:67px;
   }
-  .hero .quick-cities{
+  .backgroundcar .quick-cities{
     position:absolute;top:calc(var(--hero-search-y) + 53px);left:0;right:0;
     margin:0;justify-content:center;display:flex;flex-wrap:wrap;gap:9px;
   }
 }
 @media(max-width:760px){
-  .hero{height:auto;min-height:0}
-  .hero-in{display:flex;height:auto;justify-content:center}
-  .hero-copy{position:static;height:auto;width:100%;display:flex;flex-direction:column;align-items:center;padding:36px 0 36px}
-  .hero-content-group{position:static;transform:none;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
-  .hero-content-group .eyebrow,.hero-content-group h1,.hero-content-group .hero-desc,
-  .hero-content-group .search-box{position:static;top:auto;left:auto;right:auto;transform:none}
-  .hero-content-group .eyebrow{margin:0 0 10px}
-  .hero-content-group h1{margin:0 0 15px;font-size:36px;line-height:1.13}
-  .hero-content-group .hero-desc{margin:0 0 24px;font-size:14px}
-  .hero-content-group .search-box{width:100%;height:61px;margin:0 auto}
-  .hero .quick-cities{position:static;top:auto;left:auto;right:auto;transform:none;margin:16px 0 0;justify-content:center;display:flex;flex-wrap:wrap;gap:8px}
+  .backgroundcar{height:auto;min-height:0}
+  .backgroundcar-in{display:flex;height:auto;justify-content:center}
+  .backgroundcar-copy{position:static;height:auto;width:100%;display:flex;flex-direction:column;align-items:center;padding:36px 0 36px}
+  .backgroundcar-content-group{position:static;transform:none;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .backgroundcar-content-group .eyebrow,.hero-content-group h1,.hero-content-group .hero-desc,
+  .backgroundcar-content-group .search-box{position:static;top:auto;left:auto;right:auto;transform:none}
+  .backgroundcar-content-group .eyebrow{margin:0 0 10px}
+  .backgroundcar-content-group h1{margin:0 0 15px;font-size:36px;line-height:1.13}
+  .backgroundcar-content-group .hero-desc{margin:0 0 24px;font-size:14px}
+  .backgroundcar-content-group .search-box{width:100%;height:61px;margin:0 auto}
+  .backgroundcar .quick-cities{position:static;top:auto;left:auto;right:auto;transform:none;margin:16px 0 0;justify-content:center;display:flex;flex-wrap:wrap;gap:8px}
 }
 @media(max-width:430px){
-  .hero-content-group h1{font-size:32px}
-  .hero-content-group .hero-desc{font-size:13px}
+  .backgroundcar-content-group h1{font-size:32px}
+  .backgroundcar-content-group .hero-desc{font-size:13px}
 }
 
 /* EVI-ON V4 | Lift copy slightly above the search bar, keep the search bar centered at 50% viewport height, and soften background photo intrusion. */
-.hero-picture{width:54%;filter:saturate(1.08) contrast(1.07) brightness(1.03)}
-.hero-picture:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.00) 0%,rgba(255,255,255,.00) 58%,rgba(255,255,255,.08) 78%,rgba(255,255,255,.22) 100%)}
-.hero-picture:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(250,253,250,.985) 0%,rgba(250,253,250,.93) 15%,rgba(250,253,250,.77) 30%,rgba(250,253,250,.42) 46%,rgba(250,253,250,.12) 61%,rgba(250,253,250,0) 75%)}
+.backgroundcar-picture{width:54%;filter:saturate(1.08) contrast(1.07) brightness(1.03)}
+.backgroundcar-picture:before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.00) 0%,rgba(255,255,255,.00) 58%,rgba(255,255,255,.08) 78%,rgba(255,255,255,.22) 100%)}
+.backgroundcar-picture:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(250,253,250,.985) 0%,rgba(250,253,250,.93) 15%,rgba(250,253,250,.77) 30%,rgba(250,253,250,.42) 46%,rgba(250,253,250,.12) 61%,rgba(250,253,250,0) 75%)}
 @media(min-width:761px){
-  .hero{
-    --hero-search-y:calc(50vh - 62px);
-    height:max(500px, calc(var(--hero-search-y) + 152px));
-  }
-  .hero-in{height:100%;display:flex;align-items:stretch;justify-content:center}
-  .hero-copy{height:100%;width:100%;max-width:1170px;position:relative;display:block;padding:0}
-  .hero-content-group{
+  .backgroundcar{
+  	--hero-search-y:calc(50vh - 62px);
+    height:max(500px, calc(var(--hero-search-y) + 152px))}
+  .backgroundcar-in{height:100%;display:flex;align-items:stretch;justify-content:center}
+  .backgroundcar-copy{height:100%;width:100%;max-width:1170px;position:relative;display:block;padding:0}
+  .backgroundcar-content-group{
     position:absolute;top:var(--hero-search-y);left:0;right:0;
     display:flex;flex-direction:column;align-items:center;text-align:center;
     transform:translateY(calc(-100% + 19px));
   }
-  .hero-content-group .eyebrow{margin:0 0 12px}
-  .hero-content-group h1{margin:0 0 14px;font-size:clamp(34px,3.5vw,46px);line-height:1.09}
-  .hero-content-group .hero-desc{margin:0 0 28px;font-size:15px;line-height:1.55;white-space:nowrap}
-  .hero-content-group .search-box{width:min(1170px,calc(100vw - 72px));height:67px}
-  .hero .quick-cities{position:absolute;top:calc(var(--hero-search-y) + 57px);left:0;right:0;margin:0;justify-content:center;display:flex;flex-wrap:wrap;gap:9px}
+  .backgroundcar-content-group .eyebrow{margin:0 0 12px}
+  .backgroundcar-content-group h1{margin:0 0 14px;font-size:clamp(34px,3.5vw,46px);line-height:1.09}
+  .backgroundcar-content-group .hero-desc{margin:0 0 28px;font-size:15px;line-height:1.55;white-space:nowrap}
+  .backgroundcar-content-group .search-box{width:min(1170px,calc(100vw - 72px));height:67px}
+  .backgroundcar .quick-cities{position:absolute;top:calc(var(--hero-search-y) + 57px);left:0;right:0;margin:0;justify-content:center;display:flex;flex-wrap:wrap;gap:9px}
 }
 @media(max-width:1200px) and (min-width:761px){
-  .hero-content-group .hero-desc{white-space:normal;max-width:880px}
-}
+  .backgroundcar-content-group .hero-desc{white-space:normal;max-width:880px}}
+
 @media(max-width:760px){
-  .hero{height:auto;min-height:0}
-  .hero-copy{padding:40px 0 36px}
-  .hero-content-group .hero-desc{margin:0 0 22px;font-size:14px;line-height:1.55}
-}
+  .backgroundcar{height:auto;min-height:0}
+  .backgroundcar-copy{padding:40px 0 36px}
+  .backgroundcar-content-group .hero-desc{margin:0 0 22px;font-size:14px;line-height:1.55}}
+
 @media(max-width:430px){
-  .hero-content-group .hero-desc{font-size:13px}
-}
+  .backgroundcar-content-group .hero-desc{font-size:13px}}
 
 /* EVI-ON V5: separate intro and search layers, 65% of V4 width, hero-only midpoint, right-side photography. */
-.hero{height:clamp(530px,60vh,620px);min-height:530px;background:#eef8f0;isolation:isolate}
-.hero-picture{position:absolute;z-index:-1;inset:0 0 0 auto;width:60%;height:100%;opacity:1;
+.backgroundcar{height:clamp(530px,60vh,620px);min-height:530px;background:#eef8f0;isolation:isolate}
+.backgroundcar-picture{position:absolute;z-index:-1;inset:0 0 0 auto;width:60%;height:100%;opacity:1;
   background-image:url('assets/hero.webp');background-position:48% center;background-size:cover;background-repeat:no-repeat;
   filter:contrast(1.06) saturate(1.04);-webkit-mask-image:linear-gradient(to right,transparent 0%,transparent 16.67%,rgba(0,0,0,.42) 34%,#000 56%);mask-image:linear-gradient(to right,transparent 0%,transparent 16.67%,rgba(0,0,0,.42) 34%,#000 56%)}
-.hero-picture::after,.hero-picture::before{display:none;content:none}
-.hero-in{height:100%;display:flex;align-items:stretch;justify-content:center;text-align:center}
-.hero .hero-copy{position:relative;height:100%;width:100%;max-width:none;display:block;padding:0}
-.hero .hero-intro{position:absolute;z-index:2;left:50%;top:calc(50% - 63px);width:min(100%,1030px);transform:translate(-50%,-100%);
+.backgroundcar-picture::after,
+.backgroundcar-picture::before{display:none;content:none}
+.backgroundcar-in{height:100%;display:flex;align-items:stretch;justify-content:center;text-align:center}
+.backgroundcar .backgroundcar-copy{position:relative;height:100%;width:100%;max-width:none;display:block;padding:0}
+.backgroundcar .backgroundcar-intro{position:absolute;z-index:2;left:50%;top:calc(50% - 63px);width:min(100%,1030px);transform:translate(-50%,-100%);
   display:flex;flex-direction:column;align-items:center;text-align:center}
-.hero .hero-intro .eyebrow{margin:0 0 11px;position:static}
-.hero .hero-intro h1{position:static;font-size:clamp(33px,3.5vw,46px);line-height:1.09;margin:0 0 15px;letter-spacing:-2px}
-.hero .hero-intro .hero-desc{position:static;white-space:nowrap;margin:0;font-size:15px;line-height:1.55;color:#344d3e}
-.hero .hero-search{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(912.6px,calc(100vw - 64px));height:67px;margin:0;max-width:none}
-.hero .quick-cities{position:absolute;z-index:3;top:calc(50% + 56px);left:0;right:0;margin:0;display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.backgroundcar .backgroundcar-intro .eyebrow{margin:0 0 11px;position:static}
+.backgroundcar .backgroundcar-intro h1{position:static;font-size:clamp(33px,3.5vw,46px);line-height:1.09;margin:0 0 15px;letter-spacing:-2px}
+.backgroundcar .backgroundcar-intro .backgroundcar-desc{position:static;white-space:nowrap;margin:0;font-size:15px;line-height:1.55;color:#344d3e}
+.backgroundcar .backgroundcar-search{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(912.6px,calc(100vw - 64px));height:67px;margin:0;max-width:none}
+.backgroundcar .quick-cities{position:absolute;z-index:3;top:calc(50% + 56px);left:0;right:0;margin:0;display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+
+/* 화면비에 따른 배너 설정 */
 @media(max-width:1100px){
-  .hero .hero-intro .hero-desc{white-space:normal;max-width:calc(100vw - 64px)}
-  .hero-picture{width:60%;opacity:1}
-}
+  .backgroundcar .backgroundcar-intro .backgroundcar-desc{white-space:normal;max-width:calc(100vw - 64px)}
+  .backgroundcar-picture{width:60%;opacity:1}}
+  
 @media(max-width:760px){
-  .hero{height:auto;min-height:0}
-  .hero-in{height:auto;display:block}
-  .hero .hero-copy{height:auto;position:relative;display:flex;flex-direction:column;align-items:center;padding:44px 0 37px}
-  .hero .hero-intro{position:static;transform:none;width:100%;margin:0 0 29px}
-  .hero .hero-intro .eyebrow{margin:0 0 10px}
-  .hero .hero-intro h1{font-size:36px;margin:0 0 15px;line-height:1.13}
-  .hero .hero-intro .hero-desc{white-space:normal;font-size:13px;max-width:100%;line-height:1.65}
-  .hero .hero-search{position:static;transform:none;width:100%;height:61px;margin:0}
-  .hero .quick-cities{position:static;transform:none;width:100%;margin:16px 0 0;justify-content:center;gap:8px}
-  .hero-picture{width:75%;opacity:.20;-webkit-mask-image:linear-gradient(to right,transparent,#000 70%);mask-image:linear-gradient(to right,transparent,#000 70%)}
-}
-@media(max-width:430px){.hero .hero-intro h1{font-size:32px}.hero .hero-intro .hero-desc{font-size:12px}}
+  .backgroundcar{height:auto;min-height:0}
+  .backgroundcar-in{height:auto;display:block}
+  .backgroundcar .backgroundcar-copy{height:auto;position:relative;display:flex;flex-direction:column;align-items:center;padding:44px 0 37px}
+  .backgroundcar .backgroundcar-intro{position:static;transform:none;width:100%;margin:0 0 29px}
+  .backgroundcar .backgroundcar-intro .eyebrow{margin:0 0 10px}
+  .backgroundcar .backgroundcar-intro h1{font-size:36px;margin:0 0 15px;line-height:1.13}
+  .backgroundcar .backgroundcar-intro .backgroundcar-desc{white-space:normal;font-size:13px;max-width:100%;line-height:1.65}
+  .backgroundcar .backgroundcar-search{position:static;transform:none;width:100%;height:61px;margin:0}
+  .backgroundcar .quick-cities{position:static;transform:none;width:100%;margin:16px 0 0;justify-content:center;gap:8px}
+  .backgroundcar-picture{width:75%;opacity:.20;-webkit-mask-image:linear-gradient(to right,transparent,#000 70%);mask-image:linear-gradient(to right,transparent,#000 70%)}}
+  
+@media(max-width:430px){.backgroundcar .backgroundcar-intro h1{font-size:32px}.backgroundcar .backgroundcar-intro .backgroundcar-desc{font-size:12px}}
 
 /* EVI-ON V7: light-green to scenic photograph gradient, and viewport-centered independent search. */
-.hero{
-  background:#eef8f0;
-}
-.hero-picture{
+.backgroundcar{background:#eef8f0}
+.backgroundcar-picture{
   width:60%;
   opacity:1;
-  background-image:url('assets/hero.webp');
+  background-image:url('/png/WInterForestChargingCar.png');
   background-size:cover;
   background-position:48% center;
   background-repeat:no-repeat;
   filter:saturate(1.08) contrast(1.04);
   -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.045) 14%,rgba(0,0,0,.24) 35%,rgba(0,0,0,.65) 60%,#000 82%);
-  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.045) 14%,rgba(0,0,0,.24) 35%,rgba(0,0,0,.65) 60%,#000 82%);
-}
-.hero-picture::before{display:none;content:none}
-.hero-picture::after{
+  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.045) 14%,rgba(0,0,0,.24) 35%,rgba(0,0,0,.65) 60%,#000 82%)}
+.backgroundcar-picture::before{display:none;content:none}
+.backgroundcar-picture::after{
   display:block;
   content:'';
   position:absolute;
   inset:0;
-  background:linear-gradient(180deg,transparent 0%,transparent 80%,rgba(238,248,240,.34) 100%);
-}
+  background:linear-gradient(180deg,transparent 0%,transparent 80%,rgba(238,248,240,.34) 100%)}
+
 @media(min-width:761px){
-  .hero{
+  .backgroundcar{
     --search-center-y:clamp(300px, calc(50vh - 76px), 680px);
     height:max(530px, calc(var(--search-center-y) + 174px));
-    min-height:530px;
-  }
-  .hero .hero-intro{top:calc(var(--search-center-y) - 63px)}
-  .hero .hero-search{top:var(--search-center-y)}
-  .hero .quick-cities{top:calc(var(--search-center-y) + 56px)}
-}
+    min-height:530px}
+  .backgroundcar .backgroundcar-intro{top:calc(var(--search-center-y) - 63px)}
+  .backgroundcar .backgroundcar-search{top:var(--search-center-y)}
+  .backgroundcar .quick-cities{top:calc(var(--search-center-y) + 56px)}}
+  
 @media(max-width:760px){
-  .hero{height:auto;min-height:0;background:#eef8f0}
-  .hero-picture{
+  .backgroundcar{height:auto;min-height:0;background:#eef8f0}
+  .backgroundcar-picture{
     width:75%;opacity:.18;
     -webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 42%,#000 100%);
-    mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 42%,#000 100%);
-  }
-  .hero .hero-intro,.hero .hero-search,.hero .quick-cities{position:static}
-  .hero .hero-search{transform:none;margin:0 auto;width:100%;height:61px}
-}
+    mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.3) 42%,#000 100%)}
+  .backgroundcar .backgroundcar-intro,.backgroundcar .backgroundcar-search,.backgroundcar .quick-cities{position:static}
+  .backgroundcar .backgroundcar-search{transform:none;margin:0 auto;width:100%;height:61px}}
 
 /* EVI-ON V8 | Seamless photo-background fade: preserve V7 layout, change only scenic layering. */
-.hero{
-  background-color:#eef8f0;
-}
-.hero-picture{
+.backgroundcar{
+  background-color:#eef8f0;}
+.backgroundcar-picture{
   width:60%;
   opacity:1;
-  background-image:url('assets/hero.webp');
+  background-image:url('/png/WInterForestChargingCar.png');
   background-position:48% center;
   background-size:cover;
   background-repeat:no-repeat;
@@ -439,8 +501,8 @@ justify-content:center;gap:13px;
     rgba(0,0,0,.97) 82%,
     #000 91%);
 }
-.hero-picture::before{display:none;content:none}
-.hero-picture::after{
+.backgroundcar-picture::before{display:none;content:none}
+.backgroundcar-picture::after{
   display:block;
   content:'';
   position:absolute;
@@ -448,7 +510,7 @@ justify-content:center;gap:13px;
   background:linear-gradient(180deg,transparent 0%,transparent 83%,rgba(238,248,240,.21) 100%);
 }
 @media(max-width:760px){
-  .hero-picture{
+  .backgroundcar-picture{
     width:75%;
     opacity:.18;
     -webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.12) 24%,rgba(0,0,0,.5) 56%,#000 86%);
@@ -459,8 +521,8 @@ justify-content:center;gap:13px;
 /* EVI-ON V9: Remove the hard horizontal border at the bottom of the vehicle photo.
    The fade covers BOTH the scenic layer and the soft green hero background,
    smoothly connecting to the white “오늘의 EVI-ON” section below. */
-.hero { background-color:#eef8f0; }
-.hero::after {
+.backgroundcar { background-color:#eef8f0; }
+.backgroundcar::after {
   content:"";
   position:absolute;
   left:0;
@@ -478,8 +540,8 @@ justify-content:center;gap:13px;
   z-index:0;
 }
 /* Keep all text, search controls, and city chips crisp above the fade. */
-.hero > .hero-in,
-.hero > .wrap.hero-in {position:relative;z-index:1}
+.backgroundcar > .backgroundcar-in,
+.backgroundcar > .wrap.hero-in {position:relative;z-index:1}
 @media(max-width:760px){
   .hero::after{height:clamp(85px,22%,135px)}
 }
@@ -572,10 +634,17 @@ justify-content:center;gap:13px;
 
 <script th:inline="none">(()=>{'use strict';
 const $=s=>document.querySelector(s);
-const icon=(n,cls='')=>`<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${n}"></use></svg>`;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
-const storage=(key,def)=>{try{const v=localStorage.getItem('evion_'+key);return v?JSON.parse(v):def}catch{return def}};
-const save=(key,v)=>{try{localStorage.setItem('evion_'+key,JSON.stringify(v))}catch{}};
+const icon=(n,cls='')=>`
+	<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${n}"></use></svg>`;
+const esc=s=>
+	String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c]));
+const storage=(key,def)=>{
+	try{const v=localStorage.getItem('evion_'+key);return v?JSON.parse(v):def}catch{return def}
+};
+const save=(key,v)=>{
+	try{localStorage.setItem('evion_'+key,JSON.stringify(v))}
+	catch{}
+};
 
 const stations=[
 //	{id:'s1',name:'서울숲 공영주차장 충전소',city:'서울',district:'성동구',addr:'서울특별시 성동구 서울숲 일대 (가상)',distance:1.2,stars:4.8,reviews:312,fast:4,slow:6,available:8,price:340,parking:'무료',method:'DC 콤보 / AC 완속',x:53,y:39},
@@ -602,8 +671,37 @@ const navRender=()=>
 const demoText={};
 const sampleCity=(city)=>{
 	state.query='';state.region=city;state.visible=6;go('search')};
-const home=()=>
-	`<section class="hero"><div class="hero-picture" aria-hidden="true"></div><div class="wrap hero-in"><div class="hero-copy"><div class="hero-intro"><div class="eyebrow">SMART EV CHARGING PLATFORM</div><h1>전기차 충전,<br><span>더 쉽고 스마트하게.</span></h1><p class="hero-desc">전국 충전소 정보부터 전기차 생활 팁까지, EVI-ON에서 한눈에 확인하세요.</p></div><form class="search-box hero-search" data-form="search"><span>${icon('pin')}</span><input name="keyword" placeholder="지역이나 충전소명을 검색해보세요" aria-label="충전소 검색"/><button class="btn" type="submit">${icon('search')} 검색</button></form><div class="quick-cities">${['서울','경기','인천','부산'].map(c=>`<button class="city-chip" data-city="${c}">${icon('pin','sm')} ${c}</button>`).join('')}<button class="city-chip" data-page="search">전체 보기 ${icon('arrow','sm')}</button></div></div></div></section>
+const home=()=>`
+	<section class="backgroundcar">
+	<div class="backgroundcar-picture" aria-hidden="true"></div>
+	<div class="wrap backgroundcar-in">
+		<div class="backgroundcar-copy">
+			<div class="backgroundcar-intro">
+				<div class="eyebrow">SMART EV CHARGING PLATFORM</div>
+					<h1>전기차 충전,<br><span>더 쉽고 스마트하게.</span></h1>
+					<p class="backgroundcar-desc">전국 충전소 정보부터 전기차 생활 팁까지, EVI-ON에서 한눈에 확인하세요.</p>
+				</div>
+				<form class="search-box hero-search" data-form="search">
+					<span>
+						${icon('pin')}
+					</span>
+					<input name="keyword" placeholder="지역이나 충전소명을 검색해보세요" aria-label="충전소 검색"/>
+					<button class="btn" type="submit">
+						${icon('search')} 검색
+					</button>
+				</form>
+				<div class="quick-cities">
+					${['서울','경기','인천','부산']
+					.map(c=>`
+						<button class="city-chip" data-city="${c}">
+						${icon('pin','sm')} ${c}</button>`).join('')}
+					<button class="city-chip" data-page="search">전체 보기 
+						${icon('arrow','sm')}
+					</button>
+				</div>
+			</div>
+		</div>
+	</section>
 <section class="section wrap"><div class="section-heading"><div><h2>오늘의 EVI-ON</h2><br/><br/></div></div><div class="home-grid">
 
 

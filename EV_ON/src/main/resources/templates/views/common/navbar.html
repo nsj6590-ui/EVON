@@ -12,14 +12,22 @@
 		<button type="button" class="logo" aria-label="EVI-ON 홈"
         	th:data-home-url="@{/}" onclick="window.location.href = this.dataset.homeUrl">
 	  	<img th:src="@{/png/i-leaf-preview.png}" width="35" height="35" alt="">
-	  		</svg>
+	  	
 	  	</span>EVI-ON</button>
 	  	
 		<div class="header-right"><nav class="nav" id="nav" aria-label="서비스 메뉴"></nav>
 		 	 <div class="header-actions">
-		 	 	<a class="btn white sm login-btn" href="/community" th:href="@{/member/enroll}">
+		 	 	
+		 	 	<a class="btn white sm navlogin-btn" 
+		 	 		href="/community" th:href="@{/member/login}">
 		 	 		<span id="user-label">로그인</span>
-		 	 	</a>
+		 	 	</a> <!-- nav:전체 태그 -->
+		 	 	
+		 	 	<a class="btn sm nav-signup-btn"
+  					th:href="@{/member/enroll}">
+  					회원가입
+  				</a>
+  					 
 				<button class="btn ghost iconbtn menu-toggle" data-action="menu" aria-label="메뉴 열기" aria-expanded="false">
 					<svg class="icon"><use href="#i-list"/></svg>
 				</button>
@@ -154,6 +162,28 @@
 	.header * {box-sizing: border-box;}
 	.header button {font-family: inherit; line-height: inherit; cursor: pointer;}
 	.header a {text-decoration: none;}
+	
+	.header-actions .signup-btn {
+	    width: 104px;
+	    height: 38px;
+	    padding: 0;
+	    border-radius: 9px;
+	
+	    background-color: #158249;
+	    color: white;
+	
+	    font-size: 13px;
+	    font-weight: 750;
+	
+	    display: inline-flex;
+	    align-items: center;
+	    justify-content: center;
+	}
+	
+	/* 마우스를 올렸을 때 */
+	.header-actions .signup-btn:hover {
+	    background-color: #075b35;
+	}
 </style>
 
 </body>
