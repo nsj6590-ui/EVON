@@ -79,7 +79,7 @@
                 <p>가입 시 등록한 이름과 이메일을 입력하시면<br>아이디를 찾을 수 있습니다.</p>
             </div>
 
-            <form id="findIdForm" th:action="@{/member/findId}" method="post" th:data-send-url="@{/member/findId/sendCode}">
+            <form id="findIdForm" th:action="@{/member/findId}" method="post" autocomplete="off">
 
                 <!-- 안내 메시지 -->
                 <div id="findMessage" class="login-message" role="status" th:text="${msg}"></div>
@@ -90,7 +90,7 @@
                         <circle cx="12" cy="8" r="3.5"/>
                         <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
                     </svg>
-                    <input type="text" id="name" name="name" placeholder="이름을 입력해주세요" aria-label="이름" autocomplete="name" required>
+                    <input type="text" id="name" name="name" placeholder="이름을 입력해주세요" aria-label="이름" required>
                 </div>
 
                 <!-- 이메일 입력 -->
@@ -100,7 +100,7 @@
                             <rect x="3" y="5" width="18" height="14" rx="2"/>
                             <path d="m4 7 8 6 8-6"/>
                         </svg>
-                        <input type="email" id="email" name="email" placeholder="가입 시 등록한 이메일" aria-label="가입 이메일" autocomplete="email" required>
+                        <input type="email" id="email" name="email" placeholder="가입 시 등록한 이메일" aria-label="가입 이메일" required>
                     </div>
                     <button type="button" class="outline-btn" id="sendEmail">인증번호 발송</button>
                 </div>
@@ -125,6 +125,8 @@
                             <strong id="emailTimer">05:00</strong>
                         </span>
                     </div>
+                    
+                    <span id="verifyCheckResult" class="error-message"></span>
 
                     <!-- 6자리 인증번호를 합쳐서 서버에 전송 -->
                     <input type="hidden" id="verifyNum" name="verifyNum">
@@ -147,184 +149,186 @@
         </footer>
     </main>
     <script>
-    window.onload = () => {
-        const name = document.getElementById('name');
-        const emailDiv = document.getElementById('emailDiv');
-        const verifyDiv = document.getElementById('verifyDiv');
-        const sendEmail = document.getElementById('sendEmail');
-        const email = document.getElementById('email');
-        const codeInputs = document.querySelectorAll('.code-input');
-        const verifyNum = document.getElementById('verifyNum');
-        const findIdBtn = document.getElementById('findIdBtn');
-        const emailTimer = document.getElementById('emailTimer');
-        const resendEmail = document.getElementById('resendEmail');
-
-        let emailTimerInterval;
-        let emailExpireTime = 0;
-
-        name.addEventListener('change', (e) => {
-			$(emailDiv).slideDown(300);
-        });
-
-        sendEmail.addEventListener('click', () => {
-            if(name.value.trim() == ''){
-            	alert('이름을 입력해주세요.');
-            	name.focus();
-            	return;
-            }
-            if(email.value.trim() == ''){
-            	alert('이메일을 입력해주세요.');
-            	email.focus();
-            	return;
-            }
-           	
-           	fetch('/member/findId',{
-           		method: 'post',
-           		headers: {'content-type': 'application/x-www-form-urlencoded'},
-           		body: 'name=' + name.value + '&' + 'email=' + email.value
-           	})
-           	.then(res => res.json())
-           	.then(data => {
-           		if(data > 0){
-           			fetch('/member/email', {
-		    			method: 'post',
-		    			headers: {'content-type':'application/x-www-form-urlencoded'},
-		    			body: 'email=' + email.value
-		    		})
-		    		.then(res => res.json())
-		    		.then(data => {
-		    			if(data == true){
-		    				alert('성공적으로 인증번호가 발송되었습니다.');
-		           			emailCheckResult.innerText = '';
-		           		 	email.classList.remove('input-error');
-			           		 $(verifyDiv).slideDown(300, () => {
-			                     codeInputs[0].focus();
-			                 });
-			                 startEmailTimer();           			
-		    			}
-		    		})
-		    		.catch(err => console.log(err));
-           		} else{
-           			emailCheckResult.innerText = '이름 또는 이메일이 올바르지 않습니다. 입력한 정보를 다시 확인해 주세요.';
-                    email.classList.add('input-error');
-           		}
-           	})
-           	.catch(err => console.log(err));
-        });
-        
-        codeInputs.forEach((input, index) => {
-
-            input.addEventListener('input', (e) => {
-
-                e.target.value = e.target.value.replace(/\D/g, '');
-
-                if(e.target.value != '' && index < codeInputs.length - 1){
-                    codeInputs[index + 1].focus();
-                }
-
-                setVerifyNum();
-            });
-
-            input.addEventListener('keydown', (e) => {
-
-                if(e.key == 'Backspace' && e.target.value == '' && index > 0){
-                    codeInputs[index - 1].focus();
-                }
-
-            });
-
-        });
-        
-        function setVerifyNum(){
-
-            let code = '';
-
-            codeInputs.forEach(input => {
-                code += input.value;
-            });
-
-            verifyNum.value = code;
-
-            findIdBtn.disabled = code.length != codeInputs.length || Date.now() >= emailExpireTime;
-        }
-        
-        codeInputs.forEach(input => {
-
-            input.addEventListener('paste', (e) => {
-
-                e.preventDefault();
-
-                const code = e.clipboardData.getData('text').replace(/\D/g, '');
-
-                codeInputs.forEach((obj, index) => {
-                    obj.value = code[index] || '';
-                });
-
-                setVerifyNum();
-
-                codeInputs[Math.min(code.length, codeInputs.length - 1)].focus();
-            });
-
-        });
-        
-        function startEmailTimer(){
-
-            clearInterval(emailTimerInterval);
-
-            emailExpireTime = Date.now() + 1000 * 60 * 5;
-
-            emailTimer.innerText = '05:00';
-            resendEmail.disabled = true;
-
-            codeInputs.forEach(input => {
-                input.value = '';
-            });
-
-            setVerifyNum();
-
-            emailTimerInterval = setInterval(() => {
-
-                const remainingTime = Math.max(0, Math.ceil((emailExpireTime - Date.now()) / 1000));
-
-                const min = Math.floor(remainingTime / 60);
-                const sec = remainingTime % 60;
-
-                emailTimer.innerText = String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
-
-                if(remainingTime <= 0){
-
-                    clearInterval(emailTimerInterval);
-
-                    findIdBtn.disabled = true;
-                    resendEmail.disabled = false;
-
-                    alert('인증시간이 만료되었습니다. 인증번호를 다시 발송해주세요.');
-                }
-
-            }, 1000);
-        }
-        
-        resendEmail.addEventListener('click', () => {
-            sendEmail.click();
-        });
-        
-        findIdBtn.addEventListener('click', () => {
-	    	fetch('/member/emailConfirm', {
-	    		method: 'post',
-	    	    headers: {'content-type': 'application/x-www-form-urlencoded'},
-	    	    body: 'verifyNum=' + verifyNum.value
-	    	})
-	    	.then(res => res.json())
-	    	.then(data => {
-	    		if(data){
-	    			
-	    		} else{
-	   				
-	    		}
-	    	})
-	    	.catch(err => console.log(err));
-	    });
-    }
+	    window.onload = () => {
+	        const name = document.getElementById('name');
+	        const emailDiv = document.getElementById('emailDiv');
+	        const verifyDiv = document.getElementById('verifyDiv');
+	        const sendEmail = document.getElementById('sendEmail');
+	        const email = document.getElementById('email');
+	        const codeInputs = document.querySelectorAll('.code-input');
+	        const verifyNum = document.getElementById('verifyNum');
+	        const findIdBtn = document.getElementById('findIdBtn');
+	        const emailTimer = document.getElementById('emailTimer');
+	        const resendEmail = document.getElementById('resendEmail');
+	        const emailCheckResult = document.getElementById('emailCheckResult');
+	        const verifyCheckResult = document.getElementById('verifyCheckResult');
+	
+	        let emailTimerInterval;
+	        let emailExpireTime = 0;
+	
+	        name.addEventListener('change', (e) => {
+				$(emailDiv).slideDown(300);
+	        });
+	
+	        sendEmail.addEventListener('click', () => {
+	            if(name.value.trim() == ''){
+	            	alert('이름을 입력해주세요.');
+	            	name.focus();
+	            	return;
+	            }
+	            if(email.value.trim() == ''){
+	            	alert('이메일을 입력해주세요.');
+	            	email.focus();
+	            	return;
+	            }
+	           	
+	           	fetch('/member/findId',{
+	           		method: 'post',
+	           		headers: {'content-type': 'application/x-www-form-urlencoded'},
+	           		body: 'name=' + name.value + '&' + 'email=' + email.value
+	           	})
+	           	.then(res => res.json())
+	           	.then(data => {
+	           		if(data > 0){
+	           			fetch('/member/email', {
+			    			method: 'post',
+			    			headers: {'content-type':'application/x-www-form-urlencoded'},
+			    			body: 'email=' + email.value
+			    		})
+			    		.then(res => res.json())
+			    		.then(data => {
+			    			if(data == true){
+			    				alert('성공적으로 인증번호가 발송되었습니다.');
+			           			emailCheckResult.innerText = '';
+			           		 	email.classList.remove('input-error');
+				           		 $(verifyDiv).slideDown(300, () => {
+				                     codeInputs[0].focus();
+				                 });
+				                 startEmailTimer();          			
+			    			}
+			    		})
+			    		.catch(err => console.log(err));
+	           		} else{
+	           			emailCheckResult.innerText = '이름 또는 이메일이 올바르지 않습니다. 입력한 정보를 다시 확인해 주세요.';
+	                    email.classList.add('input-error');
+	           		}
+	           	})
+	           	.catch(err => console.log(err));
+	        });
+	        
+	        codeInputs.forEach((input, index) => {
+	
+	            input.addEventListener('input', (e) => {
+	
+	                e.target.value = e.target.value.replace(/\D/g, '');
+	
+	                if(e.target.value != '' && index < codeInputs.length - 1){
+	                    codeInputs[index + 1].focus();
+	                }
+	
+	                setVerifyNum();
+	            });
+	
+	            input.addEventListener('keydown', (e) => {
+	
+	                if(e.key == 'Backspace' && e.target.value == '' && index > 0){
+	                    codeInputs[index - 1].focus();
+	                }
+	
+	            });
+	
+	        });
+	        
+	        function setVerifyNum(){
+	
+	            let code = '';
+	
+	            codeInputs.forEach(input => {
+	                code += input.value;
+	            });
+	
+	            verifyNum.value = code;
+	
+	            findIdBtn.disabled = code.length != codeInputs.length || Date.now() >= emailExpireTime;
+	        }
+	        
+	        codeInputs.forEach(input => {
+	
+	            input.addEventListener('paste', (e) => {
+	
+	                e.preventDefault();
+	
+	                const code = e.clipboardData.getData('text').replace(/\D/g, '');
+	
+	                codeInputs.forEach((obj, index) => {
+	                    obj.value = code[index] || '';
+	                });
+	
+	                setVerifyNum();
+	
+	                codeInputs[Math.min(code.length, codeInputs.length - 1)].focus();
+	            });
+	
+	        });
+	        
+	        function startEmailTimer(){
+	
+	            clearInterval(emailTimerInterval);
+	
+	            emailExpireTime = Date.now() + 1000 * 60 * 5;
+	
+	            emailTimer.innerText = '05:00';
+	            resendEmail.disabled = true;
+	
+	            codeInputs.forEach(input => {
+	                input.value = '';
+	            });
+	
+	            setVerifyNum();
+	
+	            emailTimerInterval = setInterval(() => {
+	
+	                const remainingTime = Math.max(0, Math.ceil((emailExpireTime - Date.now()) / 1000));
+	
+	                const min = Math.floor(remainingTime / 60);
+	                const sec = remainingTime % 60;
+	
+	                emailTimer.innerText = String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+	
+	                if(remainingTime <= 0){
+	
+	                    clearInterval(emailTimerInterval);
+	
+	                    findIdBtn.disabled = true;
+	                    resendEmail.disabled = false;
+	
+	                    alert('인증시간이 만료되었습니다. 인증번호를 다시 발송해주세요.');
+	                }
+	
+	            }, 1000);
+	        }
+	        
+	        resendEmail.addEventListener('click', () => {
+	            sendEmail.click();
+	        });
+	        
+	        findIdBtn.addEventListener('click', () => {
+		    	fetch('/member/emailConfirm', {
+		    		method: 'post',
+		    	    headers: {'content-type': 'application/x-www-form-urlencoded'},
+		    	    body: 'verifyNum=' + verifyNum.value
+		    	})
+		    	.then(res => res.json())
+		    	.then(data => {
+		    		if(data){
+		    			
+		    		} else{
+		   				
+		    		}
+		    	})
+		    	.catch(err => console.log(err));
+		    });
+	    }
     </script>
 </body>
 </html>

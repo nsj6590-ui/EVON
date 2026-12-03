@@ -75,10 +75,10 @@
 	        </div>
 	
 	        <!-- 화면 구현 단계 -->
-	        <form class="needs-validation" action="/member/enroll" method="POST">
+	        <form class="needs-validation" action="/member/enroll" method="POST" autocomplete="off">
 	
 	            <!-- 계정 정보 -->
-	            <section class="section" aria-labelledby="account-title">
+	            <section class="section">
 	                <div class="section-heading">
 	                    <h2 id="account-title">계정 정보</h2>
 	                    <span>로그인에 사용할 정보를 입력해 주세요.</span>
@@ -173,7 +173,7 @@
 	                        <span class="form-label" id="genderLabel">
 	                            성별 <span class="required">*</span>
 	                        </span>
-	                        <div class="radio-box" role="group" aria-labelledby="genderLabel">
+	                        <div class="radio-box" role="group">
 	                            <label for="man">
 	                                <input type="radio" id="man" name="gender" value="M" required>
 	                                남성
@@ -217,7 +217,7 @@
 	            </section>
 	
 	            <!-- 차량 정보 -->
-	            <section class="section" aria-labelledby="car-title">
+	            <section class="section">
 	                <label for="connectorType" class="form-label">내 차 커넥터 종류 (선택)</label>
 	                <select class="form-select" id="connectorType" name="connectorType">
 	                    <option value="">커넥터 종류 선택 (선택사항)</option>

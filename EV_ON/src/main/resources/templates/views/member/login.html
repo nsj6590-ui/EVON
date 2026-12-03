@@ -48,8 +48,8 @@
 </head>
 <body>
     <main class="login-wrap">
-    	<a class="login-logo" th:href="@{/}" aria-label="메인 화면으로 이동">
-        	<img th:src="@{/png/i-leaf-preview.png}" alt="EVI-ON 로고">
+    	<a class="login-logo" th:href="@{/}">
+        	<img th:src="@{/png/i-leaf-preview.png}">
 	        <span>EVI-ON</span>
 	    </a>
     
@@ -61,7 +61,7 @@
             </div>
 
             <!-- 로그인 form -->
-            <form action="/member/login" method="post">
+            <form action="/member/login" method="post" autocomplete="off">
 
                 <!-- 아이디 입력 -->
                 <div class="login-field">
@@ -70,7 +70,7 @@
                         <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
                     </svg>
 
-                    <input type="text" id="id" name="id" placeholder="아이디를 입력해주세요" autocomplete="username" required>
+                    <input type="text" id="id" name="id" placeholder="아이디를 입력해주세요" required>
                 </div>
 
                 <!-- 비밀번호 입력 -->
@@ -80,7 +80,7 @@
                         <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
                     </svg>
 
-                    <input type="password" id="pwd" name="pwd" placeholder="비밀번호를 입력해주세요" autocomplete="current-password" required>
+                    <input type="password" id="pwd" name="pwd" placeholder="비밀번호를 입력해주세요" required>
 
                     <!-- 비밀번호 보기 버튼 -->
                     <button type="button" class="password-toggle" id="togglePwd" aria-label="비밀번호 보기">
