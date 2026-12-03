@@ -386,10 +386,7 @@ justify-content:center;gap:13px;
     height:max(500px, calc(var(--hero-search-y) + 152px))}
   .backgroundcar-in{height:100%;display:flex;align-items:stretch;justify-content:center}
   .backgroundcar-copy{height:100%;width:100%;max-width:1170px;position:relative;display:block;padding:0}
-  .backgroundcar-content-group{
-    position:absolute;top:var(--hero-search-y);left:0;right:0;
-    display:flex;flex-direction:column;align-items:center;text-align:center;
-    transform:translateY(calc(-100% + 19px));
+  
   }
   .backgroundcar-content-group .eyebrow{margin:0 0 12px}
   .backgroundcar-content-group h1{margin:0 0 14px;font-size:clamp(34px,3.5vw,46px);line-height:1.09}
@@ -636,7 +633,6 @@ justify-content:center;gap:13px;
 			<br><small>© EVi-on. 함께 만드는 편리한 전기차 충전 생활.</small>
 		</div>
 		<div class="footer-actions">
-			<button data-page="about">서비스 소개</button>
 			<button data-page="admin">관리자 데모</button>
 			<button data-action="reset">시연 데이터 초기화</button>
 		</div>
@@ -676,7 +672,7 @@ const state={page:'home',query:'',region:'전체',sort:'distance',fast:false,ava
 			admin:{active:false,expires:0,timer:null,reads:0,cpu:21.4,ram:43.8,conn:7,last:''}};
 	if(!state.posts.some(p=>p.id===1005)) state.posts.push({...seedPosts[4]});
 
-const pages=[['info','전기차 정보'],['tips','활용 팁'],['about','EVI-ON 소개']];
+const pages=[['info','전기차 정보'],['tips','활용 팁'],['intro','EVI-ON 소개']];
 
 const navRender=()=>
 	$('#nav').innerHTML=pages.map(([k,v])=>`
@@ -696,7 +692,8 @@ const home=()=>`
 					<h1>전기차 충전,<br><span>더 쉽고 스마트하게.</span></h1>
 					<p class="backgroundcar-desc">전국 충전소 정보부터 전기차 생활 팁까지, EVI-ON에서 한눈에 확인하세요.</p>
 				</div>
-				<form class="search-box backgroundcar-search" data-form="search">
+				
+				<form class="search-box backgroundcar-search">
 					<span>
 						${icon('pin')}
 					</span>
@@ -705,13 +702,16 @@ const home=()=>`
 						${icon('search')} 검색
 					</button>
 				</form>
+				
 				<div class="quick-cities">
 					${['서울','경기','인천','부산']
-					.map(c=>`
-						<button class="city-chip" data-city="${c}">
-						${icon('pin','sm')} ${c}</button>`).join('')}
-					<button class="city-chip" data-page="search">전체 보기 
-						${icon('arrow','sm')}
+						.map(c=>`
+							<button class="city-chip" >
+								${icon('pin','sm')} ${c}
+							</button>
+						`).join('')}
+					<button class="city-chip" >
+						전체 보기 ${icon('arrow','sm')}
 					</button>
 				</div>
 			</div>
@@ -781,7 +781,7 @@ return `
 				title="${esc(s.name)}" 
 				class="map-pin ${state.selected===s.id?'active':''}" 
 				style="left:${s.x}%;top:${s.y}%;" 
-				data-station="${s.id}"
+				
 			>
 				${icon('zap','sm')}
 			</button>
@@ -790,7 +790,7 @@ return `
 	</div>
 </div>`}
 
-const stationCard=s=>`<div class="station-item ${state.selected===s.id?'selected':''}" data-station="${s.id}" tabindex="0" role="button" aria-label="${esc(s.name)} 선택">
+const stationCard=s=>`<div class="station-item ${state.selected===s.id?'selected':''}" tabindex="0" role="button" aria-label="${esc(s.name)} 선택">
 <img class="station-photo" src="assets/station.webp" alt="충전소 예시 이미지">
 <div class="station-meta"><h3>${esc(s.name)}</h3><p>${esc(s.addr)}</p>
 	<div class="info-line">
@@ -801,8 +801,8 @@ const stationCard=s=>`<div class="station-item ${state.selected===s.id?'selected
 	</div>
 </div>
 <div class="station-actions">
-	<button class="tiny-button ${state.favorites.has(s.id)?'active':''}" data-action="favorite:${s.id}" title="즐겨찾기" aria-label="즐겨찾기">${icon('heart','sm')}</button>
-	<button class="tiny-button" data-action="detail:${s.id}" title="상세보기" aria-label="상세보기">${icon('arrow','sm')}</button>
+	<button class="tiny-button ${state.favorites.has(s.id)?'active':''}" title="즐겨찾기" aria-label="즐겨찾기">${icon('heart','sm')}</button>
+	<button class="tiny-button" title="상세보기" aria-label="상세보기">${icon('arrow','sm')}</button>
 	</div>
 </div>`;
 
@@ -819,21 +819,12 @@ const catTabs=(cats,current,key)=>`<div class="category-pills">
 	</button>`).join('')}
 	</div>`;
 
-// 상단 페이지 연결['info','전기차 정보'],['tips','활용 팁'],['about','EVI-ON 소개']
-const articleCard=a=>`
-	<button class="article-card" data-article="${a.id}">
-		<img src="${a.img}" alt="${esc(a.title)} 관련 이미지"/>
-		<div class="article-card-content"><span class="tag">
-			${esc(a.category)}</span>
-			<h3>${esc(a.title)}</h3>
-			<p>${esc(a.desc)}</p>
-			<span class="small">${a.date} · EVI-ON 편집팀 · 시연 콘텐츠</span>
-		</div>
-	</button>`;
+// 상단 페이지 연결['info','전기차 정보'],['tips','활용 팁'],['intro','EVI-ON 소개']
+const articleCard=a=>``;
 
-	const info=()=>{};
+const info=()=>{};
 
-	const tips=()=>{};
+const tips=()=>{};
 
 function community(){}
 
@@ -875,34 +866,84 @@ main.classList.remove('page-enter');
 	line.classList.add('is-active');
 	$('.menu-toggle')?.setAttribute('aria-expanded','false')}
 
-function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
-function stationSelect(id){state.selected=id;render();const m=$('#mockMap');if(m)m.scrollIntoView({block:'nearest',behavior:'smooth'})}
-function favorite(id){if(state.favorites.has(id)){state.favorites.delete(id);toast('즐겨찾기에서 삭제했어요.')}else{state.favorites.add(id);toast('즐겨찾기에 추가했어요.')}save('favs',[...state.favorites]);render()}
-function adminStop(){const a=state.admin;if(a.timer){clearInterval(a.timer);a.timer=null}a.active=false}
-function adminSample(){const a=state.admin;if(!a.active)return;a.reads++;a.cpu=13+Math.random()*25;a.ram=38+Math.random()*20;a.conn=5+Math.floor(Math.random()*13);a.last=new Date().toLocaleTimeString('ko-KR',{hour12:false});adminDOM()}
-function adminStart(){adminStop();const a=state.admin;a.active=true;a.expires=Date.now()+300000;a.reads=0;adminSample();a.timer=setInterval(()=>{if(state.page!=='admin'||Date.now()>=a.expires){adminStop();adminDOM();return}adminSample()},5000)}
-function adminDOM(){const a=state.admin;const f=(id,t)=>{const el=$(id);if(el)el.textContent=t};f('#metric-cpu',a.cpu.toFixed(1)+'%');f('#metric-ram',a.ram.toFixed(1)+'%');f('#metric-conn',a.conn+' / 50');f('#metric-reads',a.reads+'회');f('#admin-status',a.active?'조회 중':'조회 중지');
-f('#admin-last','최근 갱신: '+(a.last||'조회 대기'));for(const [k,val] of [['cpu',a.cpu],['ram',a.ram],['conn',a.conn*2]]){const v=$('#meter-'+k);if(v)v.style.width=val+'%'}const sec=Math.max(0,Math.ceil((a.expires-Date.now())/1000));f('#admin-clock',a.active?`${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`:'00:00')}
-setInterval(()=>{if(state.page==='admin'&&state.admin.active)adminDOM()},1000);
-function actionHandle(action){if(action==='menu'){state.menu=!state.menu;$('#nav').classList.toggle('open',state.menu);$('.menu-toggle')?.setAttribute('aria-expanded',String(state.menu));return}if(action==='close'){state.modal=null;modalRender();return}if(action==='login'){state.modal={type:'login'};modalRender();return}if(action==='logout'){state.nickname='';save('nickname','');state.modal=null;render();toast('시연용 로그아웃이 완료됐어요.');
-return}if(action==='write'){state.modal={type:'write'};modalRender();return}if(action==='calculator'){state.modal={type:'calculator'};modalRender();return}if(action==='clear-search'){state.query='';state.region='전체';state.fast=false;state.available=false;state.visible=6;render();return}if(action==='more'){state.visible+=6;render();return}if(action==='reset'){if(confirm('시연용 게시글, 즐겨찾기, 닉네임을 초기화할까요?')){['posts','favs','nickname']
-.forEach(k=>{try{localStorage.removeItem('evion_'+k)}
-catch{}});state.posts=JSON.parse(JSON.stringify(seedPosts));state.favorites=new Set();
-state.nickname='';go('home');toast('시연 데이터를 초기화했어요.')}return}if(action==='restart-admin'){adminStart();render();toast('모의 조회를 처음부터 다시 시작했어요.');return}if(action.startsWith('favorite:')){favorite(action.slice(9));return}if(action.startsWith('detail:')){state.modal={type:'detail',id:action.slice(7)};modalRender();return}if(action.startsWith('route:')){state.modal={type:'route',id:action.slice(6)};modalRender();return}
+function toast(msg){
+	const el=$('#toast');el.textContent=msg;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
+function stationSelect(id){state.selected=id;render();const m=$('#mockMap');
+if(m)m.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function favorite(id){
+	if(state.favorites.has(id)){state.favorites.delete(id);toast('즐겨찾기에서 삭제했어요.')}
+	else{state.favorites.add(id);toast('즐겨찾기에 추가했어요.')}save('favs',[...state.favorites]);render()}
+function adminStop(){
+	const a=state.admin;
+	if(a.timer){clearInterval(a.timer);a.timer=null}a.active=false}
+function adminSample(){
+	const a=state.admin;if(!a.active)return;
+	a.reads++;a.cpu=13+Math.random()*25;a.ram=38+Math.random()*20;a.conn=5+Math.floor(Math.random()*13);
+	a.last=new Date().toLocaleTimeString('ko-KR',{hour12:false});adminDOM()}
+function adminStart(){adminStop();
+	const a=state.admin;a.active=true;
+	a.expires=Date.now()+300000;a.reads=0;adminSample();
+	a.timer=setInterval(()=>{
+		if(state.page!=='admin'||Date.now()>=a.expires){adminStop();adminDOM();return}adminSample()},5000)}
+function adminDOM(){
+	const a=state.admin;
+	const f=(id,t)=>{
+		const el=$(id);
+		if(el)el.textContent=t};f('#metric-cpu',a.cpu.toFixed(1)+'%');
+		f('#metric-ram',a.ram.toFixed(1)+'%');
+		f('#metric-conn',a.conn+' / 50');
+		f('#metric-reads',a.reads+'회');
+		f('#admin-status',a.active?'조회 중':'조회 중지');
+for(const [k,val] of [['cpu',a.cpu],['ram',a.ram],['conn',a.conn*2]]){
+	const v=$('#meter-'+k);if(v)v.style.width=val+'%'}
+	const sec=Math.max(0,Math.ceil((a.expires-Date.now())/1000));
+	f('#admin-clock',a.active?`${String(Math.floor(sec/60))
+		.padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`:'00:00')}
+setInterval(()=>{
+	if(state.page==='admin'&&state.admin.active)adminDOM()},1000);
+function actionHandle(action){
+	if(action==='menu'){state.menu=!state.menu;
+		$('#nav').classList.toggle('open',state.menu);
+		$('.menu-toggle')?.setAttribute('aria-expanded',String(state.menu));return}
+	if(action==='close'){state.modal=null;modalRender();return}
+	if(action==='login'){state.modal={type:'login'};modalRender();return}
+	if(action==='logout'){state.nickname='';save('nickname','');state.modal=null;
+	render();toast('시연용 로그아웃이 완료됐어요.');return}
+if(action==='write'){state.modal={type:'write'};modalRender();return}
+if(action==='calculator'){state.modal={type:'calculator'};modalRender();return}
+if(action==='clear-search'){state.query='';state.region='전체';
+	state.fast=false;state.available=false;state.visible=6;render();return}
+if(action==='more'){state.visible+=6;render();return}
+if(action==='reset'){if(confirm('시연용 게시글, 즐겨찾기, 닉네임을 초기화할까요?')){['posts','favs','nickname']
+	.forEach(k=>{
+		try{localStorage.removeItem('evion_'+k)}catch{}});
+		state.posts=JSON.parse(JSON.stringify(seedPosts));state.favorites=new Set();
+		state.nickname='';go('home');toast('시연 데이터를 초기화했어요.')}return}
+
+if(action==='restart-admin'){adminStart();render();toast('모의 조회를 처음부터 다시 시작했어요.');return}
+if(action.startsWith('favorite:')){favorite(action.slice(9));return}
+if(action.startsWith('detail:')){state.modal={type:'detail',id:action.slice(7)};modalRender();return}
+if(action.startsWith('route:')){state.modal={type:'route',id:action.slice(6)};modalRender();return}
 if(action.startsWith('jumpstation:')){state.selected=action.slice(12);state.region='서울';state.query='';go('search');return}
-if(action.startsWith('like:')){const p=state.posts.find(v=>String(v.id)===action.slice(5));if(p){p.likes++;save('posts',state.posts);modalRender();toast('좋아요를 눌렀어요.')}return}if(action.startsWith('infocat:')){state.infoCat=action.slice(8);render();return}if(action.startsWith('tipcat:')){state.tipCat=action.slice(7);render();return}if(action.startsWith('postcat:')){state.postCat=action.slice(8);render();return}
+if(action.startsWith('like:')){const p=state.posts.find(v=>String(v.id)===action.slice(5));
+if(p){p.likes++;save('posts',state.posts);modalRender();toast('좋아요를 눌렀어요.')}return}if(action.startsWith('infocat:')){state.infoCat=action.slice(8);render();return}if(action.startsWith('tipcat:')){state.tipCat=action.slice(7);render();return}
+if(action.startsWith('postcat:')){state.postCat=action.slice(8);render();return}
 if(action==='zoom-in'||action==='zoom-out'){state.mapZoom=Math.min(1.3,Math.max(1,+(state.mapZoom+(action==='zoom-in'?.15:-.15)).toFixed(2)));const svg=$('.map-svg');if(svg)svg.style.transform=`scale(${state.mapZoom})`;toast('시연용 약도 확대율 '+Math.round(state.mapZoom*100)+'%');return}}
-document.addEventListener('click',e=>{const backdrop=e.target.closest('[data-action="close-backdrop"]');if(backdrop&&e.target===backdrop){state.modal=null;modalRender();return}const btn=e.target.closest('[data-action],[data-page],[data-city],[data-station],[data-article],[data-post]');if(!btn)return;
+document.addEventListener('click',e=>{const backdrop=e.target.closest('[data-action="close-backdrop"]');
+if(backdrop&&e.target===backdrop){state.modal=null;modalRender();return}const btn=e.target.closest('[data-action],[data-page],[data-city],[data-station],[data-article],[data-post]');if(!btn)return;
 if(btn.dataset.action){actionHandle(btn.dataset.action);return}if(btn.dataset.page){go(btn.dataset.page);return}if(btn.dataset.city){sampleCity(btn.dataset.city);return}if(btn.dataset.station){stationSelect(btn.dataset.station);return}
 if(btn.dataset.article){state.modal={type:'article',id:btn.dataset.article};modalRender();return}if(btn.dataset.post){state.modal={type:'post',id:Number(btn.dataset.post)};modalRender();return}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.modal){state.modal=null;modalRender()}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-station],[data-post]')){e.preventDefault();e.target.click()}});
-document.addEventListener('change',e=>{if(e.target.id==='region-select'){state.region=e.target.value;render()}if(e.target.id==='sort-select'){state.sort=e.target.value;render()}if(e.target.id==='fast-only'){state.fast=e.target.checked;render()}if(e.target.id==='available-only'){state.available=e.target.checked;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='region-select'){state.region=e.target.value;render()}if(e.target.id==='sort-select'){state.sort=e.target.value;render()}if(e.target.id==='fast-only'){state.fast=e.target.checked;render()}
+if(e.target.id==='available-only'){state.available=e.target.checked;render()}});
 document.addEventListener('input',e=>{if(['calc-kwh','calc-rate'].includes(e.target.id)){const num=Number($('#calc-kwh')?.value)||0,rate=Number($('#calc-rate')?.value)||0;$('#calc-result').textContent=fmt(Math.round(num*rate))+'원'}});
-document.addEventListener('submit',e=>{const form=e.target.closest('[data-form]');if(!form)return;e.preventDefault();const kind=form.dataset.form;const data=new FormData(form);if(kind==='search'){state.query=String(data.get('keyword')||'').trim();state.visible=6;go('search')}if(kind==='write'){const title=String(data.get('title')||'').trim(),body=String(data.get('body')||'').trim();
-if(!title||!body){toast('제목과 내용을 입력해 주세요.');return}
-const p={id:Date.now(),category:data.get('category')||'자유',title,body,author:state.nickname||'체험회원',date:new Date().toLocaleDateString('ko-KR').replace(/\.\s?/g,'.').replace(/\.$/,''),likes:0,comments:[]};state.posts.unshift(p);save('posts',state.posts);
-state.postCat='전체';state.modal=null;go('community');toast('브라우저 시연 게시글이 등록됐어요.')}if(kind==='login'){const nick=String(data.get('nickname')||'').trim();if(!nick)return;state.nickname=nick;save('nickname',nick);state.modal=null;render();toast(nick+' 님, 시연용 닉네임이 적용됐어요.')}
-if(kind==='comment'){const p=state.posts.find(v=>String(v.id)===form.dataset.id);const body=String(data.get('comment')||'').trim();if(p&&body){p.comments=p.comments||[];p.comments.push({author:state.nickname||'체험회원',body});save('posts',state.posts);modalRender();toast('댓글을 등록했어요.')}}});
+document.addEventListener('submit',e=>{const form=e.target.closest('[data-form]');if(!form)return;e.preventDefault();
+const kind=form.dataset.form;const data=new FormData(form);
+if(kind==='search'){state.query=String(data.get('keyword')||'').trim();state.visible=6;go('search')}
+if(kind==='write'){const title=String(data.get('title')||'').trim(),body=String(data.get('body')||'').trim();
+if(!title||!body){toast('제목과 내용을 입력해 주세요.');return}}
+if(kind==='comment'){const p=state.posts.find(v=>String(v.id)===form.dataset.id);const body=String(data.get('comment')||'').trim();
+if(p&&body){p.comments=p.comments||[];p.comments.push({author:state.nickname||'체험회원',body});save('posts',state.posts);modalRender();toast('댓글을 등록했어요.')}}});
 render();
 })();
 </script>

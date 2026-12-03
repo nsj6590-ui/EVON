@@ -14,20 +14,21 @@ public class StationAPIService {
 
     public String getChargerInfo() {
 
-        return restClient.get()
+        String xmlData = restClient.get()
             .uri(uri -> uri
                 .scheme("https")
                 .host("apis.data.go.kr")
                 .path("/B552584/EvCharger/getChargerInfo")
                 .queryParam("ServiceKey", "{key}")
                 .queryParam("pageNo", 1)
-                .queryParam("numOfRows", 10)
+                .queryParam("numOfRows", 50)
                 .build(serviceKey))
             .retrieve()
             .body(String.class);
-        
-        
-        
+    
+    System.out.println(xmlData);    
+
+    return xmlData;
         
         
         
