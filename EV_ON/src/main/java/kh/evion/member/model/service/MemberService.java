@@ -21,5 +21,9 @@ public class MemberService {
 	public int checkValue(HashMap<String, String> map) {
 		return mapper.checkValue(map);
 	}
+
+	public int findId(HashMap<String, String> map) {
+		return mapper.findId(map);
+	}
 	
 }

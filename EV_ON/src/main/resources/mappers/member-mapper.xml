@@ -13,4 +13,10 @@
 		from member
 		where ${column} = #{value}
 	</select>
+	
+	<select id="findId" resultType="_int">
+		select count(*) 
+		from member
+		where name = #{name} and email = #{email}
+	</select>
 </mapper>

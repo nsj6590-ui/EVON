@@ -299,6 +299,11 @@
 			const phone = document.getElementById('phone');
 			
 			id.addEventListener('input', (e) => {
+				if(e.isComposing) return;
+			    e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+			});
+			
+			id.addEventListener('compositionend', (e) => {
 			    e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
 			});
 			
@@ -310,7 +315,12 @@
 			});
 			
 			pwd.addEventListener('input', (e) => {
-			    e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+				if(e.isComposing) return;
+			    e.target.value = e.target.value.replace(/[^!-~]/g, '');
+			});
+			
+			pwd.addEventListener('compositionend', (e) => {
+			    e.target.value = e.target.value.replace(/[^!-~]/g, '');
 			});
 			
 			pwd.addEventListener('change', (e) => {
@@ -405,7 +415,7 @@
 		    		.then(res => res.json())
 		    		.then(data => {
 		    			if(data == true){
-		    				alert('성공적으로 메일이 발송되었습니다.');
+		    				alert('성공적으로 인증번호가 발송되었습니다.');
 		    				const emailConfirmDiv = document.getElementById('emailConfirmDiv');
 		    				$(emailConfirmDiv).slideDown();
 		    				startEmailTimer();
