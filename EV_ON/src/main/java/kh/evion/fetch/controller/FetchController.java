@@ -66,7 +66,7 @@ public class FetchController {
 
 		body += "<p style='color:#47564d; font-size:15px; line-height:1.8;'>"
 		      + "안녕하세요. <b>EVI-ON</b>입니다.<br>"
-		      + "회원가입을 위한 이메일 인증번호를 안내드립니다.<br>"
+		      + "본인 확인을 위한 이메일 인증번호를 안내드립니다.<br>"
 		      + "아래 인증번호를 인증번호 입력란에 입력해주세요."
 		      + "</p>";
 
@@ -140,5 +140,11 @@ public class FetchController {
 			return true;
 		} 
 		return false;
+	}
+	
+	@PostMapping("findId")
+	public int findId(@RequestParam HashMap<String, String> map) {
+		int result = mService.findId(map);
+		return result;
 	}
 }

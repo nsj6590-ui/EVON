@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -75,10 +75,10 @@
 	        </div>
 	
 	        <!-- 화면 구현 단계 -->
-	        <form class="needs-validation" action="/member/enroll" method="POST">
+	        <form class="needs-validation" action="/member/enroll" method="POST" autocomplete="off">
 	
 	            <!-- 계정 정보 -->
-	            <section class="section" aria-labelledby="account-title">
+	            <section class="section">
 	                <div class="section-heading">
 	                    <h2 id="account-title">계정 정보</h2>
 	                    <span>로그인에 사용할 정보를 입력해 주세요.</span>
@@ -173,7 +173,7 @@
 	                        <span class="form-label" id="genderLabel">
 	                            성별 <span class="required">*</span>
 	                        </span>
-	                        <div class="radio-box" role="group" aria-labelledby="genderLabel">
+	                        <div class="radio-box" role="group">
 	                            <label for="man">
 	                                <input type="radio" id="man" name="gender" value="M" required>
 	                                남성
@@ -217,7 +217,7 @@
 	            </section>
 	
 	            <!-- 차량 정보 -->
-	            <section class="section" aria-labelledby="car-title">
+	            <section class="section">
 	                <label for="connectorType" class="form-label">내 차 커넥터 종류 (선택)</label>
 	                <select class="form-select" id="connectorType" name="connectorType">
 	                    <option value="">커넥터 종류 선택 (선택사항)</option>
@@ -299,6 +299,11 @@
 			const phone = document.getElementById('phone');
 			
 			id.addEventListener('input', (e) => {
+				if(e.isComposing) return;
+			    e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+			});
+			
+			id.addEventListener('compositionend', (e) => {
 			    e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
 			});
 			
@@ -310,7 +315,12 @@
 			});
 			
 			pwd.addEventListener('input', (e) => {
-			    e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
+				if(e.isComposing) return;
+			    e.target.value = e.target.value.replace(/[^!-~]/g, '');
+			});
+			
+			pwd.addEventListener('compositionend', (e) => {
+			    e.target.value = e.target.value.replace(/[^!-~]/g, '');
 			});
 			
 			pwd.addEventListener('change', (e) => {
@@ -405,7 +415,7 @@
 		    		.then(res => res.json())
 		    		.then(data => {
 		    			if(data == true){
-		    				alert('성공적으로 메일이 발송되었습니다.');
+		    				alert('성공적으로 인증번호가 발송되었습니다.');
 		    				const emailConfirmDiv = document.getElementById('emailConfirmDiv');
 		    				$(emailConfirmDiv).slideDown();
 		    				startEmailTimer();
