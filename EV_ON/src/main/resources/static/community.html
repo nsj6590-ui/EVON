@@ -24,16 +24,14 @@
         .btn-outline { background: white; border-color: #bbd9c4; color: #158249; }
         .btn-outline:hover { background: #eaf6ed; }
 
-        /* 2. 상단 내비게이션 */
-        .header { position: sticky; top: 0; z-index: 100; background: white; border-bottom: 1px solid #e3ede6; }
-        .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-        .logo { display: flex; align-items: center; gap: 10px; font-size: 29px; font-weight: 900; letter-spacing: -1px; color: #0a4329; }
-        .logo-symbol { width: 34px; height: 34px; border-radius: 13px 4px 13px 4px; background: linear-gradient(135deg, #86cf40, #16834b); display: flex; align-items: center; justify-content: center; }
-        .logo-symbol svg { width: 23px; height: 23px; fill: none; stroke: white; stroke-width: 1.8; }
-        .navigation { display: flex; align-items: center; gap: 25px; }
-        .navigation a { padding: 25px 0; font-weight: 700; white-space: nowrap; }
-        .navigation a.active { color: #158249; border-bottom: 3px solid #158249; }
-        .signup { border: 1px solid #bbd9c4; border-radius: 9px; padding: 8px 14px; color: #158249; font-weight: 700; white-space: nowrap; }
+        /* 2. 팀 공용 상단바 */
+        #teamHeader { position: sticky; top: 0; z-index: 100; height: 76px; background: white; }
+        #teamHeaderFrame { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 76px; border: 0; background: transparent; }
+        #teamHeader.team-page { position: fixed; inset: 0; height: 100%; z-index: 1000; }
+        #teamHeader.team-page #teamHeaderFrame { height: 100%; }
+        #teamHeaderError { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: white; color: #075b35; }
+        #teamHeaderError[hidden] { display: none; }
+        #teamHeaderFrame[hidden] { display: none; }
 
         /* 3. 커뮤니티 상단 배너 */
         .hero { padding: 16px 0; background: linear-gradient(110deg, #eef8ef, #d9efdf); border-bottom: 1px solid #dce9de; }
@@ -194,28 +192,179 @@
 
 
 
-    <!-- 상단 헤더 -->
-    <header class="header">
-        <div class="container header-inner">
-            <a href="/" class="logo">
-                <span class="logo-symbol">
-                    <svg viewBox="0 0 24 24">
-                        <path d="M20 4C11 3 4 8 4 16 c0 3 2 4 5 4 9 0 12-7 11-16Z"/>
-                        <path d="M4 21c3-6 7-9 13-12"/>
-                    </svg>
-                </span>
-                EVI-ON
-            </a>
+    <!-- 팀 공용 상단바: index.html 직접 참조 -->
+    <div id="teamHeader">
+        <iframe id="teamHeaderFrame" src="/" title="EVI-ON 팀 공용 상단바"></iframe>
+        <a id="teamHeaderError" href="/" hidden>상단바를 불러오지 못했습니다. EVI-ON 홈으로 이동</a>
+    </div>
+    <script>
+        /* 팀 상단바 연결 */
+        const teamHeader = document.getElementById("teamHeader");
+        const teamFrame = document.getElementById("teamHeaderFrame");
+        const teamError = document.getElementById("teamHeaderError");
+        let teamHeaderOnly = true;
+        let teamHeaderStyle = null;
+        let teamHeaderDocument = null;
+        let teamPreviousOverflow = "";
+        let teamHiddenElements = [];
+        let restoringTeamPage = false;
 
+        function resizeTeamHeader() {
+            if (!teamHeaderOnly || teamHeaderDocument === null) {
+                return;
+            }
+            const header = teamHeaderDocument.querySelector("header.header");
+            const menu = teamHeaderDocument.getElementById("nav");
+            let height = Math.ceil(header.getBoundingClientRect().height);
+            teamHeader.style.height = height + "px";
+            if (menu !== null && menu.classList.contains("open")) {
+                height = Math.max(height, Math.ceil(menu.getBoundingClientRect().bottom) + 24);
+            }
+            teamFrame.style.height = height + "px";
+        }
 
-            <nav class="navigation">
-                <a href="/">홈</a>
-                <a href="/map/mapview">충전소 지도</a>
-                <a href="community.html" class="active">자유 게시판</a>
-            </nav>
-            <a href="/member/enroll" class="signup">회원가입</a>
-        </div>
-    </header>
+        function showTeamPage(page) {
+            if (!teamHeaderOnly) {
+                if (!restoringTeamPage) {
+                    history.pushState({ teamPage: page }, "", "#team-" + page);
+                }
+                return;
+            }
+            teamHeaderOnly = false;
+            teamHeaderStyle.disabled = true;
+            teamHeader.classList.add("team-page");
+            teamHeader.style.height = "100%";
+            teamFrame.style.height = "100%";
+            teamFrame.title = "EVI-ON 메인페이지";
+            teamPreviousOverflow = document.body.style.overflow;
+            document.body.style.overflow = "hidden";
+            const elements = document.body.children;
+            teamHiddenElements = [];
+            for (let i = 0; i < elements.length; i++) {
+                const element = elements[i];
+                if (element !== teamHeader && element.tagName !== "SCRIPT" && !element.inert) {
+                    element.inert = true;
+                    teamHiddenElements.push(element);
+                }
+            }
+            if (!restoringTeamPage) {
+                history.pushState({ teamPage: page }, "", "#team-" + page);
+            }
+        }
+
+        function showTeamHeader() {
+            if (teamHeaderOnly || teamHeaderDocument === null) {
+                return;
+            }
+            const home = teamHeaderDocument.querySelector("header [data-page='home']");
+            if (home !== null) {
+                restoringTeamPage = true;
+                home.click();
+                restoringTeamPage = false;
+            }
+            teamHeaderOnly = true;
+            teamHeaderStyle.disabled = false;
+            teamHeader.classList.remove("team-page");
+            teamFrame.title = "EVI-ON 팀 공용 상단바";
+            document.body.style.overflow = teamPreviousOverflow;
+            for (let i = 0; i < teamHiddenElements.length; i++) {
+                teamHiddenElements[i].inert = false;
+            }
+            teamHiddenElements = [];
+            teamFrame.contentWindow.scrollTo(0, 0);
+            resizeTeamHeader();
+        }
+
+        // 팀 메인페이지의 게시판 링크를 현재 커뮤니티로 연결
+        function returnToCommunity(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!teamHeaderOnly) {
+                history.pushState(null, "", window.location.href.split("#")[0]);
+                showTeamHeader();
+            }
+        }
+
+        function findTeamPageButton(page) {
+            if (teamHeaderDocument === null) {
+                return null;
+            }
+            const buttons = teamHeaderDocument.querySelectorAll("header [data-page]");
+            for (let i = 0; i < buttons.length; i++) {
+                if (buttons[i].getAttribute("data-page") === page) {
+                    return buttons[i];
+                }
+            }
+            return null;
+        }
+
+        function connectTeamHeader() {
+            try {
+                const frameDocument = teamFrame.contentDocument;
+                const header = frameDocument.querySelector("header.header");
+                const menu = frameDocument.getElementById("nav");
+                if (header === null || menu === null) {
+                    throw new Error("팀 상단바 없음");
+                }
+                teamHeaderDocument = frameDocument;
+                teamHeaderStyle = frameDocument.createElement("style");
+                teamHeaderStyle.textContent = "html, body { overflow: hidden !important; background: transparent !important; } body > :not(header):not(style):not(script):not(svg) { display: none !important; }";
+                frameDocument.head.appendChild(teamHeaderStyle);
+                teamFrame.hidden = false;
+                teamError.hidden = true;
+                frameDocument.addEventListener("click", function(event) {
+                    const link = event.target.closest("a[href]");
+                    if (link !== null && link.getAttribute("href").charAt(0) !== "#" && !link.hasAttribute("download")) {
+                        if (link.getAttribute("href") === "/board/list") {
+                            if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                                returnToCommunity(event);
+                                return;
+                            }
+                            event.preventDefault();
+                            window.open("/community.html", "_blank", "noopener");
+                            return;
+                        }
+                        link.target = "_top";
+                    }
+                    const button = event.target.closest("header [data-page]");
+                    if (button !== null) {
+                        const page = button.getAttribute("data-page");
+                        if (teamHeaderOnly || (page === "home" && !restoringTeamPage)) {
+                            showTeamPage(page);
+                        }
+                    }
+                    requestAnimationFrame(resizeTeamHeader);
+                }, true);
+                resizeTeamHeader();
+                if (history.state !== null && history.state.teamPage) {
+                    const button = findTeamPageButton(history.state.teamPage);
+                    if (button !== null) {
+                        restoringTeamPage = true;
+                        button.click();
+                        restoringTeamPage = false;
+                    }
+                }
+            } catch (error) {
+                teamFrame.hidden = true;
+                teamError.hidden = false;
+            }
+        }
+
+        teamFrame.addEventListener("load", connectTeamHeader);
+        window.addEventListener("resize", resizeTeamHeader);
+        window.addEventListener("popstate", function(event) {
+            if (event.state === null || !event.state.teamPage) {
+                showTeamHeader();
+            } else if (teamHeaderDocument !== null) {
+                const button = findTeamPageButton(event.state.teamPage);
+                if (button !== null) {
+                    restoringTeamPage = true;
+                    button.click();
+                    restoringTeamPage = false;
+                }
+            }
+        });
+    </script>
 
 
     <!-- 커뮤니티 배너 -->

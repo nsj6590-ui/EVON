@@ -1,10 +1,1856 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
-<meta charset="UTF-8">
-<title>Insert title here</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>자유 게시판</title>
+    <style>
+
+		/* 목록별 구분을 위해 주석으로 정리했습니다. */
+
+
+        /* 1. 공통 스타일 */
+        * { box-sizing: border-box; }
+
+        body { min-width: 1100px; margin: 0; background: #fbfdfb; color: #17271c; font-family: "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif; font-size: 14px; line-height: 1.6; }
+        button, input, select, textarea { font: inherit; }
+        button { cursor: pointer; }
+        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #158249; outline-offset: 3px; }
+        a { color: inherit; text-decoration: none; }
+        .container { width: min(1280px, calc(100% - 68px)); margin: 0 auto; }
+        .panel { background: #ffffff; border: 1px solid #e3ede6; border-radius: 15px; box-shadow: 0 8px 32px rgba(17, 67, 37, 0.055); }
+        .btn { border: 1px solid transparent; border-radius: 9px; padding: 10px 16px; min-height: 44px; background: #158249; color: white; font-weight: 700; white-space: nowrap; }
+        .btn:hover { background: #075b35; }
+        .btn-outline { background: white; border-color: #bbd9c4; color: #158249; }
+        .btn-outline:hover { background: #eaf6ed; }
+
+        /* 2. 팀 공용 상단바 */
+        #teamHeader { position: sticky; top: 0; z-index: 100; height: 76px; background: white; }
+        #teamHeaderFrame { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 76px; border: 0; background: transparent; }
+        #teamHeader.team-page { position: fixed; inset: 0; height: 100%; z-index: 1000; }
+        #teamHeader.team-page #teamHeaderFrame { height: 100%; }
+        #teamHeaderError { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: white; color: #075b35; }
+        #teamHeaderError[hidden] { display: none; }
+        #teamHeaderFrame[hidden] { display: none; }
+
+        /* 3. 커뮤니티 상단 배너 */
+        .hero { padding: 16px 0; background: linear-gradient(110deg, #eef8ef, #d9efdf); border-bottom: 1px solid #dce9de; }
+        .hero-label { font-size: 11px; font-weight: 800; letter-spacing: 2px; color: #158249; }
+        .hero h1 { margin: 2px 0; font-size: 28px; letter-spacing: -1px; color: #0a4329; }
+        .hero p { margin: 0; color: #52665a; }
+        .breadcrumb { padding: 17px 0; color: #52665a; font-size: 12px; }
+
+        /* 4. 전체 레이아웃 */
+        .community-layout { display: flex; align-items: flex-start; gap: 18px; }
+        .community-main { flex: 1; min-width: 0; }
+        .right-sidebar { width: 225px; flex-shrink: 0; }
+
+        /* 5. 좌측 게시판 메뉴 */
+        .sidebar { width: 185px; flex-shrink: 0; padding: 12px; }
+        .sidebar-label { margin: 5px 10px 12px; color: #52665a; font-size: 11px; font-weight: 800; letter-spacing: 1px; }
+        .category-button { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: #52665a; text-align: left; font-weight: 600; }
+        .category-button:hover, .category-button.active { background: #eaf6ed; color: #075b35; font-weight: 800; }
+
+        /* 6. 검색 및 글쓰기 */
+        .board-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 15px; }
+        .board-header h2 { margin: 0; font-size: 24px; letter-spacing: -1px; }
+        .board-count { font-size: 12px; color: #52665a; font-weight: 400; }
+        .board-tools { display: flex; align-items: center; gap: 8px; }
+        .search-form { display: flex; align-items: center; border: 1px solid #cddbd0; border-radius: 9px; background: white; min-width: 0; }
+        .search-form input { width: 160px; min-width: 0; padding: 10px; border: 0; border-radius: 9px; background: transparent; }
+        .search-form button { padding: 10px; border: 0; background: white; color: #158249; border-radius: 9px; white-space: nowrap; }
+        .board-info { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; font-size: 12px; color: #52665a; }
+        .sort-select { border: 1px solid #e3ede6; border-radius: 7px; padding: 6px 8px; background: white; }
+
+        /* 7. 공지사항 */
+        .notice { display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #d9eadc; border-radius: 10px; background: #eaf6ed; color: #075b35; text-align: left; font-weight: 700; }
+        .notice-date { margin-left: auto; font-size: 11px; font-weight: 400; }
+
+        /* 8. 게시글 목록 */
+        .post { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; padding: 11px 13px; border: 0; border-bottom: 1px solid #edf1ed; background: white; color: #17271c; text-align: left; }
+        .post:first-child { border-radius: 15px 15px 0 0; }
+        .post:last-child { border-bottom: 0; border-radius: 0 0 15px 15px; }
+        .post:hover { background: #f5faf6; }
+        .post-content { min-width: 0; flex: 1; }
+        .post-title { display: flex; align-items: baseline; gap: 7px; font-size: 14px; font-weight: 750; }
+        .post-title-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+        .category-tag { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #e8f4e8; color: #237143; font-size: 11px; font-weight: 750; white-space: nowrap; }
+        .tag-question { background: #e6f1fc; color: #326899; }
+        .tag-free { background: #f0eef9; color: #605086; }
+        .tag-tip { background: #f1f5de; color: #536719; }
+        .post-preview { display: block; margin: 3px 0; font-size: 12px; color: #52665a; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .post-meta { display: block; color: #52665a; font-size: 11px; }
+        .post-stats { display: flex; align-items: center; gap: 10px; color: #52665a; font-size: 11px; white-space: nowrap; }
+        .post-thumbnail { width: 74px; height: 52px; border-radius: 7px; object-fit: cover; flex-shrink: 0; }
+        .empty { padding: 45px 15px; text-align: center; color: #52665a; }
+
+        /* 9. 인기 게시글 */
+        .popular { padding: 15px; }
+        .popular h3 { margin: 0 0 5px; font-size: 16px; color: #0a4329; }
+        .popular-description { margin: 0 0 10px; color: #52665a; font-size: 11px; }
+        .popular-post { display: flex; align-items: center; gap: 9px; width: 100%; padding: 11px 0; border: 0; border-bottom: 1px solid #e3ede6; background: transparent; color: #17271c; text-align: left; font-size: 12px; }
+        .popular-post:last-child { border-bottom: 0; }
+        .popular-post:hover { color: #158249; }
+        .rank-number { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: 6px; background: #eaf6ed; color: #158249; font-weight: 800; }
+        .popular-post:first-child .rank-number { background: #158249; color: white; }
+
+        /* 10. 페이지 */
+        .pagination { display: flex; justify-content: center; gap: 7px; margin: 22px 0; }
+        .pagination button { min-width: 40px; height: 40px; border: 1px solid #e3ede6; border-radius: 8px; background: white; color: #52665a; }
+        .pagination button.active { background: #158249; border-color: #158249; color: white; }
+
+        /* 11. 게시글 상세 페이지 */
+        .detail { scroll-margin-top: 90px; }
+        .detail-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .detail-card { padding: 30px; overflow-wrap: anywhere; }
+        .detail-title { margin: 12px 0 20px; font-size: 27px; line-height: 1.4; letter-spacing: -1px; }
+        .detail-author { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #e3ede6; }
+        .author-avatar { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: #eaf6ed; color: #158249; font-weight: 800; }
+        .author-info { flex: 1; }
+        .author-info small { display: block; color: #52665a; }
+        .detail-body { padding: 30px 0; min-height: 140px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.9; }
+        .detail-image { display: block; max-width: 100%; max-height: 440px; margin: 0 auto 20px; border-radius: 10px; object-fit: contain; }
+        .detail-stats { display: flex; gap: 20px; padding-top: 15px; border-top: 1px solid #e3ede6; color: #52665a; }
+        .comments { padding: 22px; margin-top: 15px; }
+        .comments h3 { margin: 0 0 12px; }
+        .comment-placeholder { padding: 20px; border-radius: 9px; background: #f5faf6; color: #52665a; text-align: center; font-size: 13px; }
+        .detail-bottom { display: flex; justify-content: flex-end; margin: 18px 0; }
+
+        /* 12. 글쓰기 팝업 */
+        dialog { width: min(600px, calc(100% - 32px)); padding: 25px; border: 1px solid #e3ede6; border-radius: 15px; color: #17271c; }
+        dialog::backdrop { background: rgba(10, 67, 41, 0.4); }
+        dialog h2 { margin: 0 0 20px; }
+        .form-field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 15px; font-weight: 700; }
+        .form-field input, .form-field select, .form-field textarea { width: 100%; padding: 10px; border: 1px solid #cadbd0; border-radius: 8px; background: white; }
+        .form-field textarea { min-height: 160px; resize: vertical; }
+        .form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+        .demo-note { font-size: 12px; color: #52665a; }
+
+        /* 13. 하단 */
+        footer { margin-top: 30px; padding: 25px 0; border-top: 1px solid #e3ede6; background: white; color: #52665a; font-size: 12px; }
+
+        /* 14. 게시글 편집기 */
+        #writeDialog { background: #ffffff; color: #17271c; color-scheme: light; width: 980px; max-width: calc(100% - 40px); max-height: 94vh; overflow-y: auto; }
+        .editor-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; white-space: nowrap; background: #f5f9f6; padding: 8px 10px; border: 1px solid #cadbd0; border-radius: 8px 8px 0 0; }
+        .tool-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .tool-group + .tool-group { border-left: 1px solid #cddbd0; padding-left: 10px; }
+        .editor-toolbar button { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 34px; height: 34px; padding: 6px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #304b39; }
+        .editor-toolbar button:hover { background: #e4f1e7; }
+        .editor-toolbar button.active { background: #d9efdf; border-color: #a6cbb1; color: #075b35; }
+        .editor-toolbar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+        #fontSizeSelect { width: 82px; height: 34px; flex-shrink: 0; padding: 4px 6px; border: 1px solid #bbd9c4; border-radius: 5px; background: white; color: #075b35; font-weight: normal; }
+        .color-group { position: relative; }
+        #colorToggle { width: 49px; gap: 4px; }
+        #colorToggle .color-arrow { width: 10px; height: 10px; }
+        .color-palette { position: absolute; top: 40px; left: 10px; z-index: 5; display: none; gap: 5px; padding: 8px; background: white; border: 1px solid #cadbd0; border-radius: 8px; box-shadow: 0 5px 16px #0002; }
+        .editor-toolbar .color-button { width: 30px; height: 30px; padding: 5px; border: 1px solid #e3ede6; }
+        .color-swatch { width: 18px; height: 18px; border-radius: 4px; background: currentColor; }
+        .file-download { display: block; padding: 10px; border: 1px solid #bbd9c4; border-radius: 5px; color: #075b35; overflow-wrap: anywhere; }
+        .file-download:hover { background: #eaf6ed; }
+        .file-preview { padding: 12px 4px; background: #f5faf6; text-align: center; color: #52665a; }
+        .editor-content { background: #ffffff; color: #17271c; caret-color: #17271c; height: 42vh; min-height: 320px; max-height: 460px; overflow-y: auto; padding: 12px; border: 1px solid #cadbd0; border-top: 0; border-radius: 0 0 8px 8px; font-size: 16px; font-weight: normal; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .editor-content:empty:before { content: '내용을 입력해 주세요.'; color: #52665a; pointer-events: none; }
+        .editor-content:focus { outline: 2px solid #158249; outline-offset: -2px; }
+        .attachment-toolbar { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+        .inline-attachment { display: block; max-width: 100%; margin: 10px 0; padding: 10px; border: 1px solid #dbe8de; border-radius: 8px; background: #f7faf7; color: #17271c; font-size: 13px; font-weight: normal; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+        .inline-attachment img, .inline-attachment video { display: block; width: auto; height: auto; max-width: 100%; max-height: none; margin: 0 auto; border-radius: 5px; object-fit: contain; }
+        .editor-content .inline-attachment { width: fit-content; max-width: 100%; padding: 8px; }
+        .editor-content .inline-attachment img, .editor-content .inline-attachment video { max-width: min(100%, 360px); max-height: 200px; margin: 0; }
+        .editor-content .photo-frame img { cursor: grab; }
+        .editor-content .photo-moving { opacity: 0.45; }
+        #photoDropLine { display: none; position: fixed; background: #158249; border-radius: 2px; pointer-events: none; z-index: 10; }
+        .photo-frame { position: relative; display: block; width: fit-content; max-width: 100%; }
+        .editor-content .photo-frame img { max-width: 100%; max-height: none; height: auto; margin: 0; }
+        .photo-resize-handle { position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; padding: 0; border: 1px solid #ffffff; border-radius: 4px 0 4px 0; background: #158249; color: white; cursor: nwse-resize; touch-action: none; user-select: none; }
+        .photo-resize-handle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; pointer-events: none; }
+        .inline-attachment .attachment-name { display: block; margin-top: 6px; color: #52665a; }
+        .inline-attachment .remove-attachment { display: inline-block; margin-top: 6px; padding: 4px 9px; background: #ffffff; border: 1px solid #e4caca; border-radius: 5px; color: #a12727; }
+        .inline-attachment .file-download { background: #ffffff; color: #075b35; }
+        #writeDialog .form-field input, #writeDialog .form-field select { background: #ffffff; color: #17271c; }
+        #writeDialog h2 { margin-bottom: 12px; }
+        #writeDialog .form-field { margin-bottom: 10px; gap: 5px; }
+        #writeDialog .attachment-toolbar { margin: 4px 0; }
+        #writeDialog .demo-note { margin: 4px 0; }
+        #writeDialog small { color: #52665a; }
+        #writeDialog input::placeholder { color: #68766c; opacity: 1; }
+
+        .edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+        .btn-delete { background: white; border-color: #d9b9b9; color: #a12727; }
+        .btn-delete:hover { background: #fff0f0; }
+        #writeDialog .form-actions { position: sticky; bottom: 0; padding: 8px 0 2px; background: white; }
+        #editorError { color: #a12727; min-height: 20px; font-size: 13px; }
+        .editor-content font[size="1"], .detail-body font[size="1"] { font-size: 12px; }
+        .editor-content font[size="2"], .detail-body font[size="2"] { font-size: 13px; }
+        .editor-content font[size="3"], .detail-body font[size="3"] { font-size: 16px; }
+        .editor-content font[size="4"], .detail-body font[size="4"] { font-size: 18px; }
+        .editor-content font[size="5"], .detail-body font[size="5"] { font-size: 24px; }
+        .editor-content font[size="6"], .detail-body font[size="6"] { font-size: 32px; }
+        .editor-content font[size="7"], .detail-body font[size="7"] { font-size: 48px; }
+    </style>
 </head>
 <body>
-   <h2>자유 게시판</h2>
+
+
+
+    <!-- 팀 공용 상단바: index.html 직접 참조 -->
+    <div id="teamHeader">
+        <iframe id="teamHeaderFrame" src="/" title="EVI-ON 팀 공용 상단바"></iframe>
+        <a id="teamHeaderError" href="/" hidden>상단바를 불러오지 못했습니다. EVI-ON 홈으로 이동</a>
+    </div>
+    <script th:inline="none">
+        /* 팀 상단바 연결 */
+        const teamHeader = document.getElementById("teamHeader");
+        const teamFrame = document.getElementById("teamHeaderFrame");
+        const teamError = document.getElementById("teamHeaderError");
+        let teamHeaderOnly = true;
+        let teamHeaderStyle = null;
+        let teamHeaderDocument = null;
+        let teamPreviousOverflow = "";
+        let teamHiddenElements = [];
+        let restoringTeamPage = false;
+
+        function resizeTeamHeader() {
+            if (!teamHeaderOnly || teamHeaderDocument === null) {
+                return;
+            }
+            const header = teamHeaderDocument.querySelector("header.header");
+            const menu = teamHeaderDocument.getElementById("nav");
+            let height = Math.ceil(header.getBoundingClientRect().height);
+            teamHeader.style.height = height + "px";
+            if (menu !== null && menu.classList.contains("open")) {
+                height = Math.max(height, Math.ceil(menu.getBoundingClientRect().bottom) + 24);
+            }
+            teamFrame.style.height = height + "px";
+        }
+
+        function showTeamPage(page) {
+            if (!teamHeaderOnly) {
+                if (!restoringTeamPage) {
+                    history.pushState({ teamPage: page }, "", "#team-" + page);
+                }
+                return;
+            }
+            teamHeaderOnly = false;
+            teamHeaderStyle.disabled = true;
+            teamHeader.classList.add("team-page");
+            teamHeader.style.height = "100%";
+            teamFrame.style.height = "100%";
+            teamFrame.title = "EVI-ON 메인페이지";
+            teamPreviousOverflow = document.body.style.overflow;
+            document.body.style.overflow = "hidden";
+            const elements = document.body.children;
+            teamHiddenElements = [];
+            for (let i = 0; i < elements.length; i++) {
+                const element = elements[i];
+                if (element !== teamHeader && element.tagName !== "SCRIPT" && !element.inert) {
+                    element.inert = true;
+                    teamHiddenElements.push(element);
+                }
+            }
+            if (!restoringTeamPage) {
+                history.pushState({ teamPage: page }, "", "#team-" + page);
+            }
+        }
+
+        function showTeamHeader() {
+            if (teamHeaderOnly || teamHeaderDocument === null) {
+                return;
+            }
+            const home = teamHeaderDocument.querySelector("header [data-page='home']");
+            if (home !== null) {
+                restoringTeamPage = true;
+                home.click();
+                restoringTeamPage = false;
+            }
+            teamHeaderOnly = true;
+            teamHeaderStyle.disabled = false;
+            teamHeader.classList.remove("team-page");
+            teamFrame.title = "EVI-ON 팀 공용 상단바";
+            document.body.style.overflow = teamPreviousOverflow;
+            for (let i = 0; i < teamHiddenElements.length; i++) {
+                teamHiddenElements[i].inert = false;
+            }
+            teamHiddenElements = [];
+            teamFrame.contentWindow.scrollTo(0, 0);
+            resizeTeamHeader();
+        }
+
+        // 팀 메인페이지의 게시판 링크를 현재 커뮤니티로 연결
+        function returnToCommunity(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!teamHeaderOnly) {
+                history.pushState(null, "", window.location.href.split("#")[0]);
+                showTeamHeader();
+            }
+        }
+
+        function findTeamPageButton(page) {
+            if (teamHeaderDocument === null) {
+                return null;
+            }
+            const buttons = teamHeaderDocument.querySelectorAll("header [data-page]");
+            for (let i = 0; i < buttons.length; i++) {
+                if (buttons[i].getAttribute("data-page") === page) {
+                    return buttons[i];
+                }
+            }
+            return null;
+        }
+
+        function connectTeamHeader() {
+            try {
+                const frameDocument = teamFrame.contentDocument;
+                const header = frameDocument.querySelector("header.header");
+                const menu = frameDocument.getElementById("nav");
+                if (header === null || menu === null) {
+                    throw new Error("팀 상단바 없음");
+                }
+                teamHeaderDocument = frameDocument;
+                teamHeaderStyle = frameDocument.createElement("style");
+                teamHeaderStyle.textContent = "html, body { overflow: hidden !important; background: transparent !important; } body > :not(header):not(style):not(script):not(svg) { display: none !important; }";
+                frameDocument.head.appendChild(teamHeaderStyle);
+                teamFrame.hidden = false;
+                teamError.hidden = true;
+                frameDocument.addEventListener("click", function(event) {
+                    const link = event.target.closest("a[href]");
+                    if (link !== null && link.getAttribute("href").charAt(0) !== "#" && !link.hasAttribute("download")) {
+                        if (link.getAttribute("href") === "/board/list") {
+                            if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                                returnToCommunity(event);
+                                return;
+                            }
+                            event.preventDefault();
+                            window.open("/board/list", "_blank", "noopener");
+                            return;
+                        }
+                        link.target = "_top";
+                    }
+                    const button = event.target.closest("header [data-page]");
+                    if (button !== null) {
+                        const page = button.getAttribute("data-page");
+                        if (teamHeaderOnly || (page === "home" && !restoringTeamPage)) {
+                            showTeamPage(page);
+                        }
+                    }
+                    requestAnimationFrame(resizeTeamHeader);
+                }, true);
+                resizeTeamHeader();
+                if (history.state !== null && history.state.teamPage) {
+                    const button = findTeamPageButton(history.state.teamPage);
+                    if (button !== null) {
+                        restoringTeamPage = true;
+                        button.click();
+                        restoringTeamPage = false;
+                    }
+                }
+            } catch (error) {
+                teamFrame.hidden = true;
+                teamError.hidden = false;
+            }
+        }
+
+        teamFrame.addEventListener("load", connectTeamHeader);
+        window.addEventListener("resize", resizeTeamHeader);
+        window.addEventListener("popstate", function(event) {
+            if (event.state === null || !event.state.teamPage) {
+                showTeamHeader();
+            } else if (teamHeaderDocument !== null) {
+                const button = findTeamPageButton(event.state.teamPage);
+                if (button !== null) {
+                    restoringTeamPage = true;
+                    button.click();
+                    restoringTeamPage = false;
+                }
+            }
+        });
+    </script>
+
+
+    <!-- 커뮤니티 배너 -->
+    <section class="hero">
+        <div class="container">
+            <span class="hero-label">EVI-ON COMMUNITY</span>
+            <h1>자유 게시판</h1>
+            <p>전기차와 충전에 대한 정보, 경험, 질문을 함께 나누는 공간이에요.</p>
+        </div>
+    </section>
+
+
+    <main class="container">
+        <div class="breadcrumb">
+            홈 › 자유 게시판 ›
+            <span id="breadcrumbCategory">전체 게시글</span>
+        </div>
+
+
+
+        <div class="community-layout">
+
+            <!-- 좌측 카테고리 -->
+            <aside class="sidebar panel">
+                <div class="sidebar-label">COMMUNITY</div>
+                <div id="categoryMenu">
+                    <button type="button" class="category-button" data-category="전체" onclick="changeCategory('전체')">전체 게시글</button>
+                    <button type="button" class="category-button" data-category="공지" onclick="changeCategory('공지')">공지사항</button>
+                    <button type="button" class="category-button" data-category="자유" onclick="changeCategory('자유')">자유 게시판</button>
+                    <button type="button" class="category-button" data-category="질문" onclick="changeCategory('질문')">질문 &amp; 답변</button>
+                    <button type="button" class="category-button" data-category="후기" onclick="changeCategory('후기')">충전소 후기</button>
+                    <button type="button" class="category-button" data-category="사진" onclick="changeCategory('사진')">사진 &amp; 여행</button>
+                    <button type="button" class="category-button" data-category="꿀팁" onclick="changeCategory('꿀팁')">이용 꿀팁</button>
+                </div>
+            </aside>
+
+
+            <!-- 중앙 커뮤니티 -->
+            <section class="community-main">
+
+                <!-- 게시글 목록 화면 -->
+                <div id="listView">
+                    <div class="board-header">
+                        <h2 id="boardTitle" tabindex="-1">
+                            <span id="categoryTitle">전체 게시글</span> <span id="boardCount" class="board-count"></span>
+                        </h2>
+
+
+                        <div class="board-tools">
+                            <form class="search-form" id="searchForm" onsubmit="searchPosts(event)">
+                                <input type="search" id="searchInput" oninput="updateSearchButton()" aria-label="게시글 검색" placeholder="제목, 내용, 작성자">
+                                <button type="button" id="clearSearch" onclick="resetSearch()" aria-label="검색어 지우기" style="display: none;">×</button>
+                                <button type="submit">검색</button>
+                            </form>
+                            <button class="btn" id="writeButton" onclick="openWriteDialog()">글쓰기</button>
+                        </div>
+                    </div>
+
+
+                    <div class="board-info">
+                        <span id="searchStatus" role="status" aria-live="polite">게시글 목록</span>
+                        <select id="sortSelect" onchange="changeSort()" class="sort-select" aria-label="게시글 정렬">
+                            <option value="latest">최신순</option>
+                            <option value="views">조회순</option>
+                            <option value="likes">좋아요순</option>
+                        </select>
+                    </div>
+
+
+                    <!-- 공지사항 -->
+                    <button class="notice" id="noticeButton" onclick="openPost(0, this)">
+                        <span class="category-tag">공지</span>
+                        EVI-ON을 소개합니다.
+                        <span class="notice-date">운영팀 · 2026.11.17</span>
+                    </button>
+
+
+                    <!-- 게시글 출력 영역 -->
+                    <div class="panel" id="postList"></div>
+
+                    <!-- 페이지 번호 -->
+                    <div class="pagination" id="pagination" aria-label="게시글 페이지"></div>
+                </div>
+
+
+                <!-- 게시글 상세 화면 -->
+                <section id="detailView" class="detail" style="display: none;">
+                    <div class="detail-toolbar">
+                        <button class="btn btn-outline" onclick="closePost()">← 목록으로</button>
+                        <span class="demo-note">게시글 상세</span>
+                    </div>
+
+                    <article class="panel detail-card">
+                        <span id="detailCategory" class="category-tag"></span>
+                        <h2 id="detailTitle" class="detail-title" tabindex="-1"></h2>
+                        <div class="detail-author">
+                            <div class="author-avatar">EV</div>
+                            <div class="author-info">
+                                <strong id="detailAuthor"></strong>
+                                <small id="detailDate"></small>
+                            </div>
+
+                            <small id="detailViews"></small>
+
+                        </div>
+                        <div id="detailBody" class="detail-body"></div>
+                        <img id="detailImage" class="detail-image" alt="게시글 첨부 이미지" style="display: none;">
+                        <div class="detail-stats">
+                            <span id="detailLikes"></span>
+                            <span id="detailComments"></span>
+                        </div>
+                        <div id="editActions" class="edit-actions" style="display: none;">
+                            <button type="button" class="btn btn-outline" onclick="editPost()">수정</button>
+                            <button type="button" class="btn btn-delete" onclick="deletePost()">삭제</button>
+                        </div>
+                    </article>
+
+
+                    <section class="panel comments">
+                        <h3>댓글</h3>
+                        <div class="comment-placeholder">댓글 기능은 추후 연결됩니다.</div>
+                    </section>
+                    <div class="detail-bottom">
+                        <button class="btn btn-outline" onclick="closePost()">목록으로 돌아가기</button>
+                    </div>
+                </section>
+            </section>
+
+
+            <!-- 우측 인기 게시글 -->
+            <aside class="right-sidebar">
+                <div class="panel popular">
+                    <h3>인기 게시글 TOP 5</h3>
+                    <p class="popular-description">게시글 조회수 기준</p>
+                    <div id="popularList"></div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+
+    <!-- 글쓰기 팝업 -->
+    <dialog id="writeDialog">
+        <h2 id="editorTitle">게시글 작성</h2>
+        <form id="writeForm" onsubmit="createPost(event)">
+            <label class="form-field">
+                게시판
+                <select id="writeCategory" required>
+                    <option value="자유">자유 게시판</option>
+                    <option value="질문">질문 &amp; 답변</option>
+                    <option value="후기">충전소 후기</option>
+                    <option value="사진">사진 &amp; 여행</option>
+                    <option value="꿀팁">이용 꿀팁</option>
+                </select>
+            </label>
+
+
+            <label class="form-field">
+                제목
+                <input type="text" id="writeTitle" maxlength="100" placeholder="제목을 입력해 주세요." required>
+            </label>
+            <div class="form-field">
+                <span id="contentLabel">내용</span>
+                <div class="attachment-toolbar">
+                    <button type="button" class="btn btn-outline" onmousedown="event.preventDefault()" onclick="openAttachmentPicker('imageInput')">사진 첨부</button>
+                    <button type="button" class="btn btn-outline" onmousedown="event.preventDefault()" onclick="openAttachmentPicker('videoInput')">동영상 첨부</button>
+                    <button type="button" class="btn btn-outline" onmousedown="event.preventDefault()" onclick="openAttachmentPicker('fileInput')">파일 첨부</button>
+                    <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="addAttachments(this, 'image')" style="display: none;">
+                    <input type="file" id="videoInput" accept="video/mp4,video/webm" multiple onchange="addAttachments(this, 'video')" style="display: none;">
+                    <input type="file" id="fileInput" accept=".pdf,.txt,.csv,.zip,.docx,.xlsx,.pptx" multiple onchange="addAttachments(this, 'file')" style="display: none;">
+                </div>
+                <div class="editor-toolbar" role="group" aria-label="본문 편집 도구">
+                    <div class="tool-group">
+                    <select id="fontSizeSelect" aria-label="글자 크기" title="글자 크기" onmousedown="saveEditorSelection()" onchange="changeFontSize()">
+                        <option value="">16px</option>
+                        <option value="1">12px</option>
+                        <option value="2">13px</option>
+                        <option value="3">16px</option>
+                        <option value="4">18px</option>
+                        <option value="5">24px</option>
+                        <option value="6">32px</option>
+                        <option value="7">48px</option>
+                    </select>
+                    </div>
+                    <div class="tool-group">
+                        <button type="button" id="boldTool" aria-label="굵게" title="굵게" aria-pressed="false" onmousedown="event.preventDefault()" onclick="formatText('bold', null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h6a4 4 0 0 1 0 8H7zm0 8h7a4 4 0 0 1 0 8H7z" stroke-width="2.8"/></svg></button>
+                        <button type="button" id="underlineTool" aria-label="밑줄" title="밑줄" aria-pressed="false" onmousedown="event.preventDefault()" onclick="formatText('underline', null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v9a6 6 0 0 0 12 0V4M4 22h16"/></svg></button>
+                        <button type="button" id="strikeTool" aria-label="취소선" title="취소선" aria-pressed="false" onmousedown="event.preventDefault()" onclick="formatText('strikeThrough', null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6c-1-2-3-3-5-3-3 0-5 2-5 4 0 5 10 3 10 8 0 3-2 5-5 5-2 0-4-1-5-3M3 12h18"/></svg></button>
+                    </div>
+                    <div class="tool-group color-group">
+                        <button type="button" id="colorToggle" aria-label="글자색" title="글자색" aria-expanded="false" aria-controls="colorPalette" onmousedown="event.preventDefault()" onclick="toggleColorPalette()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16 6-13h2l6 13M8 11h8"/><path id="colorIndicator" d="M4 21h16" stroke="#17271c" stroke-width="3"/></svg><svg class="color-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg></button>
+                        <div id="colorPalette" class="color-palette" role="group" aria-label="글자색 선택">
+                            <button type="button" class="color-button" style="color: #17271c;" aria-label="검정" title="검정" onmousedown="event.preventDefault()" onclick="chooseEditorColor('#17271c')"><span class="color-swatch"></span></button>
+                            <button type="button" class="color-button" style="color: #158249;" aria-label="초록" title="초록" onmousedown="event.preventDefault()" onclick="chooseEditorColor('#158249')"><span class="color-swatch"></span></button>
+                            <button type="button" class="color-button" style="color: #c62828;" aria-label="빨강" title="빨강" onmousedown="event.preventDefault()" onclick="chooseEditorColor('#c62828')"><span class="color-swatch"></span></button>
+                            <button type="button" class="color-button" style="color: #1565c0;" aria-label="파랑" title="파랑" onmousedown="event.preventDefault()" onclick="chooseEditorColor('#1565c0')"><span class="color-swatch"></span></button>
+                            <button type="button" class="color-button" style="color: #6a1b9a;" aria-label="보라" title="보라" onmousedown="event.preventDefault()" onclick="chooseEditorColor('#6a1b9a')"><span class="color-swatch"></span></button>
+                        </div>
+                    </div>
+                    <div class="tool-group">
+                        <button type="button" id="leftTool" aria-label="왼쪽" title="왼쪽" aria-pressed="false" onmousedown="event.preventDefault()" onclick="formatText('justifyLeft', null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h10M4 15h16M4 20h10"/></svg></button>
+                        <button type="button" id="centerTool" aria-label="가운데" title="가운데" aria-pressed="false" onmousedown="event.preventDefault()" onclick="formatText('justifyCenter', null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M7 10h10M4 15h16M7 20h10"/></svg></button>
+                        <button type="button" id="rightTool" aria-label="오른쪽" title="오른쪽" aria-pressed="false" onmousedown="event.preventDefault()" onclick="formatText('justifyRight', null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M10 10h10M4 15h16M10 20h10"/></svg></button>
+                    </div>
+                </div>
+                <div id="photoDropLine" aria-hidden="true"></div>
+                <div id="writeContent" class="editor-content" contenteditable="true" role="textbox" aria-labelledby="contentLabel" aria-multiline="true" onpaste="pasteText(event)" ondragover="previewPhotoDrop(event)" ondragleave="leavePhotoDrop(event)" ondrop="dropPhoto(event)" onbeforeinput="checkEditorInput(event)" onkeydown="checkEditorKey(event)"></div>
+            </div>
+            <small>최대 5개 · 사진 10MB / 영상 50MB / 파일 20MB 이하 (개당)</small>
+            <div id="editorError" role="status"></div>
+
+
+            <p class="demo-note">임시 작성 기능입니다. 새로고침하면 작성한 게시글은 초기화됩니다.</p>
+            <div class="form-actions">
+                <button type="button" class="btn btn-outline" id="cancelWrite" onclick="closeWriteDialog()">취소</button>
+                <button type="submit" class="btn" id="savePostButton">등록</button>
+            </div>
+        </form>
+    </dialog>
+
+
+
+    <!-- 하단 -->
+    <footer>
+        <div class="container">© EVI-ON. 함께 만드는 편리한 전기차 충전 생활.</div>
+    </footer>
+
+
+    <script th:inline="none">
+        /* 1. 게시판 카테고리 */
+        const categories = [
+            ["전체", "전체 게시글"],
+            ["공지", "공지사항"],
+            ["자유", "자유 게시판"],
+            ["질문", "질문 & 답변"],
+            ["후기", "충전소 후기"],
+            ["사진", "사진 & 여행"],
+            ["꿀팁", "이용 꿀팁"]
+        ];
+
+
+
+        /* 2. 공지사항 데이터 */
+        const notice = { id: 0, category: "공지", title: "EVI-ON을 소개합니다.", author: "EVI-ON 운영팀", date: "2026.11.17", content: "EVI-ON은 전국의 전기차 충전소 정보를 " + "쉽고 빠르게 확인하고, 이용자 간 경험과 " + "정보를 공유할 수 있는 전기차 통합 정보 서비스입니다.\n\n" + "서로의 경험을 존중하며 유익한 이야기를 나누어 주세요.", views: 3842, likes: 0, comments: 0 };
+
+       /* 가상게시글 */
+        const sampleData = [
+            ["후기", "서울 성수동 급속 충전 후기! (50kW)", "하리", "대기 없이 바로 충전했고, 주변 시설도 괜찮았어요.", 352, 18, 24],
+            ["질문", "초급속 충전, 배터리에 부담이 있을까요?", "초보EV", "초급속 충전이 배터리 수명에 미치는 영향이 궁금합니다.", 529, 12, 47],
+            ["꿀팁", "겨울철 전기차 주행거리 관리 방법", "그린드라이브", "겨울철 주행거리 관리 경험을 공유합니다.", 1203, 96, 63],
+            ["자유", "다음 주에 전기차 타고 여행 갑니다!", "여행하는EV", "충전소가 많은 여행지를 추천해 주세요.", 418, 21, 30],
+            ["후기", "EV9 실사용 3개월 후기", "EV라이프", "출퇴근과 주말 여행에서 사용한 경험입니다.", 687, 52, 38],
+            ["사진", "주말 동해안 드라이브", "로드트립", "바다를 보며 드라이브하고 왔습니다.", 291, 24, 11],
+            ["질문", "장거리 여행 충전 루트 추천", "첫전기차", "처음 장거리 운행을 준비하고 있습니다.", 612, 19, 26],
+            ["질문", "아파트 완속 충전기 사용 시간", "충전초보", "공용 충전기를 처음 사용합니다.", 45, 8, 8],
+            ["자유", "전기차로 첫 출근을 해봤어요", "초록도로", "조용한 주행이 좋았습니다.", 82, 9, 0],
+            ["후기", "고속도로 휴게소 충전 후기", "EV여행자", "주말에 이용한 충전소 경험입니다.", 119, 10, 1],
+            ["꿀팁", "장거리 출발 전 충전 계획", "달리는나무", "출발 전에 충전소를 확인하고 있어요.", 156, 11, 2],
+            ["질문", "충전기 오류가 발생하면 어떻게 하나요?", "전기차새내기", "충전기 오류 대처 방법이 궁금합니다.", 193, 12, 3],
+            ["자유", "전기차를 선택하게 된 이유", "초록도로", "전기차를 구매하게 된 이야기를 공유합니다.", 230, 13, 4],
+            ["후기", "마트 주차장 완속 충전 후기", "온더로드", "장 보는 동안 충전했습니다.", 267, 1, 5],
+            ["질문", "충전 요금 비교는 어떻게 하시나요?", "EV온", "사업자별 요금 확인 방법이 궁금합니다.", 304, 2, 6],
+            ["사진", "충전하며 만난 가을 풍경", "로드트립", "잠깐 쉬어가는 풍경을 기록했어요.", 56, 3, 7],
+            ["꿀팁", "충전소 방문 전 확인하는 항목", "그린드라이브", "운영 시간과 충전기 상태를 확인합니다.", 93, 4, 8],
+            ["자유", "전기차 오너분들 반갑습니다!", "새싹EV", "가입 인사 남깁니다.", 130, 5, 0],
+            ["질문", "충전 케이블 관리 방법", "충전초보", "편리한 정리 방법이 궁금합니다.", 167, 6, 1],
+            ["후기", "처음 이용한 공용 충전소", "하리", "편의성과 아쉬운 점을 공유해요.", 204, 7, 2],
+            ["꿀팁", "여행 전 차량 체크리스트", "달리는나무", "출발 전 확인할 항목들을 정리했습니다.", 241, 8, 3],
+            ["자유", "전기차 커뮤니티에 바라는 점", "EV라이프", "더 많은 이용 경험을 나누고 싶어요.", 278, 9, 4],
+            ["질문", "비 오는 날 충전 시 주의할 점", "첫전기차", "안전한 이용 방법이 궁금합니다.", 315, 10, 5],
+            ["후기", "평일 저녁 충전소 이용 경험", "온더로드", "퇴근길 충전소 후기를 남깁니다.", 67, 11, 6]
+        ];
+
+
+        const posts = [];
+        for (let i = 0; i < sampleData.length; i++) {
+            const data = sampleData[i];
+            const day = 20 - Math.floor(i / 3);
+            posts.push({ id: i + 1, category: data[0], title: data[1], author: data[2], content: data[3], date: "2026.11." + day, views: data[4], likes: data[5], comments: data[6], image: "" });
+        }
+
+
+
+        /* 4. 게시판 상태 */
+        let selectedCategory = "전체";
+        let searchKeyword = "";
+        let selectedSort = "latest";
+        let currentPage = 1;
+        const pageSize = 20;
+        let previousScroll = 0;
+        let previousFocus = null;
+
+
+        /* 5. 카테고리 */
+        function getCategoryName() {
+            for (let i = 0; i < categories.length; i++) {
+                if (categories[i][0] === selectedCategory) return categories[i][1];
+            }
+            return "전체 게시글";
+        }
+
+
+        function changeCategory(category) {
+            closePost(false);
+            selectedCategory = category;
+            currentPage = 1;
+            renderPosts();
+        }
+
+
+        function categoryClass(category) {
+            if (category === "질문") return "category-tag tag-question";
+            if (category === "자유") return "category-tag tag-free";
+            if (category === "꿀팁") return "category-tag tag-tip";
+            return "category-tag";
+        }
+
+
+        /* 6. 검색 및 정렬 */
+        function searchPosts(event) {
+            event.preventDefault();
+            searchKeyword = document.getElementById("searchInput").value.trim();
+            currentPage = 1;
+            renderPosts();
+        }
+
+
+        function resetSearch() {
+            searchKeyword = "";
+            currentPage = 1;
+            document.getElementById("searchInput").value = "";
+            renderPosts();
+            document.getElementById("searchInput").focus();
+        }
+
+
+        function updateSearchButton() {
+            const button = document.getElementById("clearSearch");
+            if (document.getElementById("searchInput").value !== "" || searchKeyword !== "") {
+                button.style.display = "";
+            } else {
+                button.style.display = "none";
+            }
+        }
+
+
+        function changeSort() {
+            selectedSort = document.getElementById("sortSelect").value;
+            currentPage = 1;
+            renderPosts();
+        }
+
+
+        function getFilteredPosts() {
+
+
+            const result = [];
+            let source = posts;
+
+
+            if (selectedCategory === "공지") source = [notice];
+            for (let i = 0; i < source.length; i++) {
+
+                const post = source[i];
+                const text = (post.title + " " + post.content + " " + post.author).toLowerCase();
+
+                if (selectedCategory !== "전체" && post.category !== selectedCategory) continue;
+                if (!text.includes(searchKeyword.toLowerCase())) continue;
+                result.push(post);
+            }
+            if (selectedSort === "views") {
+                result.sort(function(a, b) { return b.views - a.views; });
+            } else if (selectedSort === "likes") {
+                result.sort(function(a, b) { return b.likes - a.likes; });
+            } else {
+                result.sort(function(a, b) {
+
+                    if (a.date !== b.date) return b.date.localeCompare(a.date);
+                    return a.id - b.id;
+                });
+            }
+
+            return result;
+        }
+
+
+
+
+
+        /* 7. 게시글 목록 */
+        function makePostButton(post) {
+
+
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "post";
+            button.setAttribute("data-post-id", post.id);
+            button.innerHTML = '<span class="post-content"><span class="post-title"><span class="category-tag"></span><span class="post-title-text"></span></span><span class="post-preview"></span><span class="post-meta"></span></span><span class="post-stats"><span class="views"></span><span class="replies"></span><span class="likes"></span></span>';
+            button.querySelector(".category-tag").className = categoryClass(post.category);
+            button.querySelector(".category-tag").textContent = post.category;
+            button.querySelector(".post-title-text").textContent = post.title;
+            button.querySelector(".post-preview").textContent = post.content;
+            button.querySelector(".post-meta").textContent = post.author + " · " + post.date;
+            button.querySelector(".views").textContent = "조회 " + post.views;
+            button.querySelector(".replies").textContent = "댓글 " + post.comments;
+            button.querySelector(".likes").textContent = "♡ " + post.likes;
+
+
+            let thumbnail = post.image;
+            if (post.attachments) {
+                for (let i = 0; i < post.attachments.length; i++) {
+                    if (post.attachments[i].type === "image") {
+                        thumbnail = post.attachments[i].url;
+                        break;
+                    }
+                }
+            }
+            if (thumbnail) {
+                const image = document.createElement("img");
+                image.className = "post-thumbnail";
+                image.src = thumbnail;
+                image.alt = "첨부 이미지";
+                button.insertBefore(image, button.firstChild);
+            }
+
+            button.onclick = function() { openPost(post.id, button); };
+            return button;
+        }
+
+
+
+        function renderPosts() {
+
+
+            const list = document.getElementById("postList");
+            const filteredPosts = getFilteredPosts();
+            const totalPages = Math.max(1, Math.ceil(filteredPosts.length / pageSize));
+
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            const start = (currentPage - 1) * pageSize;
+            const end = Math.min(start + pageSize, filteredPosts.length);
+            document.getElementById("categoryTitle").textContent = getCategoryName();
+            document.getElementById("boardCount").textContent = filteredPosts.length + "개";
+            document.getElementById("breadcrumbCategory").textContent = getCategoryName();
+            document.getElementById("sortSelect").value = selectedSort;
+            updateSearchButton();
+
+            const noticeButton = document.getElementById("noticeButton");
+
+            if (selectedCategory === "전체" && searchKeyword === "") {
+                noticeButton.style.display = "flex";
+            } else {
+                noticeButton.style.display = "none";
+            }
+
+            let status = "게시글 목록";
+
+            if (searchKeyword !== "") {
+                status = '"' + searchKeyword + '" 검색 결과';
+            }
+
+            document.getElementById("searchStatus").textContent = status + " · " + filteredPosts.length + "개 · " + currentPage + "/" + totalPages;
+            const buttons = document.querySelectorAll(".category-button");
+
+
+            for (let i = 0; i < buttons.length; i++) {
+                if (buttons[i].getAttribute("data-category") === selectedCategory) {
+                    buttons[i].className = "category-button active";
+                    buttons[i].setAttribute("aria-pressed", "true");
+                } else {
+                    buttons[i].className = "category-button";
+                    buttons[i].setAttribute("aria-pressed", "false");
+                }
+            }
+
+            list.innerHTML = "";
+
+            for (let i = start; i < end; i++) list.appendChild(makePostButton(filteredPosts[i]));
+            if (filteredPosts.length === 0) {
+                list.innerHTML = '<div class="empty">조건에 맞는 게시글이 없습니다.</div>';
+                if (searchKeyword !== "") list.querySelector(".empty").innerHTML += '<p><button class="btn btn-outline" onclick="resetSearch()">검색어 초기화</button></p>';
+            }
+
+            renderPagination(totalPages);
+            renderPopularPosts();
+
+        }
+
+
+
+        /* 8. 페이지 이동 */
+        function renderPagination(totalPages) {
+
+        	const pagination = document.getElementById("pagination");
+
+        	pagination.innerHTML = "";
+            if (totalPages <= 1) {
+
+                pagination.style.display = "none";
+
+                return;
+            }
+
+
+
+            pagination.style.display = "flex";
+            for (let page = 1; page <= totalPages; page++) {
+
+
+            	const button = document.createElement("button");
+                button.type = "button";
+                button.textContent = page;
+                button.setAttribute("data-page", page);
+
+                if (currentPage === page) {
+                    button.className = "active";
+                    button.setAttribute("aria-current", "page");
+
+                }
+
+                button.onclick = function() { changePage(page); };
+                pagination.appendChild(button);
+
+            }
+        }
+
+
+        function changePage(page) {
+            currentPage = page;
+            renderPosts();
+            document.getElementById("boardTitle").focus();
+            document.getElementById("boardTitle").scrollIntoView({ block: "center" });
+
+        }
+
+
+
+
+        /* 9. 인기 게시글 */
+        function renderPopularPosts() {
+
+
+        	const popular = posts.slice();
+            popular.sort(function(a, b) { return b.views - a.views; });
+
+            const popularList = document.getElementById("popularList");
+
+            popularList.innerHTML = "";
+
+            for (let i = 0; i < 5 && i < popular.length; i++) {
+                popularList.appendChild(makePopularButton(popular[i], i + 1));
+
+            }
+        }
+
+
+        function makePopularButton(post, rank) {
+
+        	const button = document.createElement("button");
+
+        	button.type = "button";
+            button.className = "popular-post";
+            button.setAttribute("data-post-id", post.id);
+            button.innerHTML = '<span class="rank-number"></span><span class="popular-title"></span>';
+            button.querySelector(".rank-number").textContent = rank;
+            button.querySelector(".popular-title").textContent = post.title;
+            button.onclick = function() { openPost(post.id, button); };
+
+            return button;
+        }
+
+        /* 10. 상세보기 */
+        function openPost(id, button) {
+            let post = null;
+            if (id === 0) post = notice;
+            else {
+                for (let i = 0; i < posts.length; i++) {
+                    if (posts[i].id === id) post = posts[i];
+                }
+            }
+
+            if (post === null) return;
+            if (document.getElementById("detailView").style.display === "none") {
+                previousScroll = window.scrollY;
+                previousFocus = button;
+
+            }
+
+
+
+            document.getElementById("detailCategory").className = categoryClass(post.category);
+            document.getElementById("detailCategory").textContent = post.category;
+            document.getElementById("detailTitle").textContent = post.title;
+            document.getElementById("detailAuthor").textContent = post.author;
+            document.getElementById("detailDate").textContent = post.date;
+            currentPostId = id;
+            const body = document.getElementById("detailBody");
+            body.textContent = post.content;
+            if (post.richContent) {
+                body.innerHTML = post.richContent;
+            }
+            let attachments = [];
+            if (post.attachments) {
+                attachments = post.attachments;
+            }
+            fillInlineAttachments(body, attachments, false);
+            if (post.owned === true) {
+                document.getElementById("editActions").style.display = "flex";
+            } else {
+                document.getElementById("editActions").style.display = "none";
+            }
+            document.getElementById("detailViews").textContent = "조회 " + post.views.toLocaleString();
+            document.getElementById("detailLikes").textContent = "♡ 좋아요 " + post.likes;
+            document.getElementById("detailComments").textContent = "댓글 " + post.comments;
+
+            const image = document.getElementById("detailImage");
+
+            if (post.image) {
+                image.src = post.image;
+                image.style.display = "block";
+            } else {
+                image.removeAttribute("src");
+                image.style.display = "none";
+            }
+            document.getElementById("listView").style.display = "none";
+            document.getElementById("detailView").style.display = "block";
+            document.getElementById("breadcrumbCategory").textContent = "게시글 상세";
+            document.getElementById("detailTitle").focus();
+            document.getElementById("detailView").scrollIntoView({ block: "start" });
+        }
+
+
+
+        function closePost(restore) {
+            if (document.getElementById("detailView").style.display === "none") return;
+            document.getElementById("detailView").style.display = "none";
+            document.getElementById("listView").style.display = "block";
+            document.getElementById("breadcrumbCategory").textContent = getCategoryName();
+            if (restore !== false) {
+                if (previousFocus !== null && previousFocus.isConnected) previousFocus.focus();
+                else document.getElementById("boardTitle").focus();
+                window.scrollTo(0, previousScroll);
+            }
+            previousFocus = null;
+            currentPostId = 0;
+            document.getElementById("detailBody").textContent = "";
+        }
+
+
+
+        /* 11. 글쓰기 */
+        let currentPostId = 0;
+        let editingPost = null;
+        let savedEditorRange = null;
+        let draftAttachments = [];
+        let attachmentRange = null;
+        let movingPhoto = null;
+        let nextAttachmentId = 1;
+        let nextPostId = 25;
+
+        function findPost(id) {
+            for (let i = 0; i < posts.length; i++) {
+                if (posts[i].id === id) {
+                    return posts[i];
+                }
+            }
+            return null;
+        }
+        function openWriteDialog() {
+            editingPost = null;
+            draftAttachments = [];
+            document.getElementById("writeForm").reset();
+            savedEditorRange = null;
+            closeColorPalette();
+            document.getElementById("colorIndicator").setAttribute("stroke", "#17271c");
+            document.getElementById("writeContent").textContent = "";
+            resetToolStates();
+            document.getElementById("fontSizeSelect").options[0].textContent = "16px";
+            document.getElementById("editorTitle").textContent = "게시글 작성";
+            document.getElementById("savePostButton").textContent = "등록";
+            document.getElementById("editorError").textContent = "";
+            if (selectedCategory !== "전체" && selectedCategory !== "공지") {
+                document.getElementById("writeCategory").value = selectedCategory;
+            }
+            attachmentRange = null;
+            document.getElementById("writeDialog").showModal();
+        }
+        function editPost() {
+            const post = findPost(currentPostId);
+            if (post === null || post.owned !== true) {
+                return;
+            }
+            openWriteDialog();
+            editingPost = post;
+            draftAttachments = post.attachments.slice();
+            document.getElementById("editorTitle").textContent = "게시글 수정";
+            document.getElementById("savePostButton").textContent = "수정 저장";
+            document.getElementById("writeTitle").value = post.title;
+            document.getElementById("writeCategory").value = post.category;
+            document.getElementById("writeContent").innerHTML = post.richContent;
+            fillInlineAttachments(document.getElementById("writeContent"), draftAttachments, true);
+        }
+        function closeWriteDialog() {
+            finishPhotoMove();
+            closeColorPalette();
+            for (let i = 0; i < draftAttachments.length; i++) {
+                const item = draftAttachments[i];
+                if (editingPost === null || !editingPost.attachments.includes(item)) {
+                    URL.revokeObjectURL(item.url);
+                }
+            }
+            draftAttachments = [];
+            editingPost = null;
+            document.getElementById("writeContent").textContent = "";
+            attachmentRange = null;
+            savedEditorRange = null;
+            document.getElementById("writeDialog").close();
+        }
+        function saveEditorSelection() {
+            const editor = document.getElementById("writeContent");
+            const selection = window.getSelection();
+            if (selection.rangeCount > 0 && editor.contains(selection.anchorNode) && editor.contains(selection.focusNode)) {
+                let anchor = selection.anchorNode;
+                let focus = selection.focusNode;
+                if (anchor.nodeType !== 1) {
+                    anchor = anchor.parentElement;
+                }
+                if (focus.nodeType !== 1) {
+                    focus = focus.parentElement;
+                }
+                if (anchor.closest(".inline-attachment") || focus.closest(".inline-attachment")) {
+                    return;
+                }
+                savedEditorRange = selection.getRangeAt(0).cloneRange();
+            }
+        }
+        function changeFontSize() {
+            const select = document.getElementById("fontSizeSelect");
+            const size = select.value;
+            if (size === "") {
+                return;
+            }
+            const editor = document.getElementById("writeContent");
+            saveEditorSelection();
+            editor.focus();
+            if (savedEditorRange !== null && editor.contains(savedEditorRange.startContainer) && editor.contains(savedEditorRange.endContainer)) {
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(savedEditorRange);
+            }
+            formatText("fontSize", size);
+            saveEditorSelection();
+            select.options[0].textContent = select.options[Number(size)].textContent;
+            select.value = "";
+        }
+        function toggleColorPalette() {
+            const palette = document.getElementById("colorPalette");
+            if (palette.style.display === "flex") {
+                closeColorPalette();
+            } else {
+                saveEditorSelection();
+                palette.style.display = "flex";
+                document.getElementById("colorToggle").setAttribute("aria-expanded", "true");
+            }
+        }
+        function closeColorPalette() {
+            document.getElementById("colorPalette").style.display = "none";
+            document.getElementById("colorToggle").setAttribute("aria-expanded", "false");
+        }
+        function chooseEditorColor(color) {
+            formatText("foreColor", color);
+            document.getElementById("colorIndicator").setAttribute("stroke", color);
+            closeColorPalette();
+        }
+        function resetToolStates() {
+            const buttons = document.querySelectorAll(".editor-toolbar button[aria-pressed]");
+            for (let i = 0; i < buttons.length; i++) {
+                buttons[i].classList.remove("active");
+                buttons[i].setAttribute("aria-pressed", "false");
+            }
+        }
+        function updateToolStates() {
+            const editor = document.getElementById("writeContent");
+            const selection = window.getSelection();
+            if (!selection.anchorNode || !editor.contains(selection.anchorNode) || !editor.contains(selection.focusNode)) {
+                return;
+            }
+            const tools = [["boldTool", "bold"], ["underlineTool", "underline"], ["strikeTool", "strikeThrough"], ["leftTool", "justifyLeft"], ["centerTool", "justifyCenter"], ["rightTool", "justifyRight"]];
+            for (let i = 0; i < tools.length; i++) {
+                const button = document.getElementById(tools[i][0]);
+                const active = document.queryCommandState(tools[i][1]);
+                button.classList.toggle("active", active);
+                button.setAttribute("aria-pressed", String(active));
+            }
+        }
+        function formatText(command, value) {
+            const editor = document.getElementById("writeContent");
+            const selection = window.getSelection();
+            if (!selection.anchorNode || !editor.contains(selection.anchorNode) || !editor.contains(selection.focusNode)) {
+                editor.focus();
+                if (savedEditorRange !== null && editor.contains(savedEditorRange.startContainer) && editor.contains(savedEditorRange.endContainer)) {
+                    selection.removeAllRanges();
+                    selection.addRange(savedEditorRange);
+                }
+            }
+            document.execCommand("styleWithCSS", false, false);
+            document.execCommand(command, false, value);
+            saveEditorSelection();
+            updateToolStates();
+        }
+        function pasteText(event) {
+            event.preventDefault();
+            const text = event.clipboardData.getData("text/plain");
+            document.execCommand("insertText", false, text);
+        }
+        function checkEditorKey(event) {
+            if (event.target.closest(".photo-resize-handle")) {
+                return;
+            }
+            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a" && document.getElementById("writeContent").querySelector(".inline-attachment")) {
+                event.preventDefault();
+                const range = document.createRange();
+                range.selectNodeContents(document.getElementById("writeContent"));
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                saveEditorSelection();
+                return;
+            }
+            const editor = document.getElementById("writeContent");
+            const selection = window.getSelection();
+            if ((event.key === "Backspace" || event.key === "Delete") && selection.rangeCount > 0) {
+                const range = selection.getRangeAt(0);
+                if (range.startContainer === editor && range.startOffset === 0 && range.endContainer === editor && range.endOffset === editor.childNodes.length && editor.querySelector(".inline-attachment")) {
+                    event.preventDefault();
+                    editor.textContent = "";
+                    range.selectNodeContents(editor);
+                    range.collapse(true);
+                    selection.removeAllRanges();
+                    selection.addRange(range);
+                    saveEditorSelection();
+                    return;
+                }
+            }
+            if ((event.ctrlKey || event.metaKey) && ["i", "k"].includes(event.key.toLowerCase())) {
+                event.preventDefault();
+            }
+        }
+        function checkEditorInput(event) {
+            const allowed = ["formatBold", "formatUnderline", "formatStrikeThrough", "formatFontSize", "formatFontColor", "formatJustifyLeft", "formatJustifyCenter", "formatJustifyRight"];
+            if (event.inputType.startsWith("format") && !allowed.includes(event.inputType)) {
+                event.preventDefault();
+            }
+            if (["insertOrderedList", "insertUnorderedList", "insertHorizontalRule", "insertLink"].includes(event.inputType)) {
+                event.preventDefault();
+            }
+        }
+        /* 12. 본문 서식 허용 범위 */
+        function copySafeContent(source, target) {
+            const allowed = ["B", "STRONG", "U", "S", "STRIKE", "DIV", "P", "BR", "FONT", "SPAN"];
+            const colors = ["#17271c", "#158249", "#c62828", "#1565c0", "#6a1b9a"];
+            const alignments = ["left", "center", "right"];
+            const colorStyles = ["rgb(23, 39, 28)", "rgb(21, 130, 73)", "rgb(198, 40, 40)", "rgb(21, 101, 192)", "rgb(106, 27, 154)"];
+            for (let i = 0; i < source.childNodes.length; i++) {
+                const node = source.childNodes[i];
+                if (node.nodeType === 3) {
+                    target.appendChild(document.createTextNode(node.textContent));
+                } else if (node.nodeType === 1) {
+                    if (node.classList.contains("inline-attachment")) {
+                        const id = node.getAttribute("data-attachment-id");
+                        if (findAttachment(draftAttachments, id) !== null) {
+                            const marker = document.createElement("span");
+                            marker.className = "inline-attachment";
+                            marker.setAttribute("data-attachment-id", id);
+                            const item = findAttachment(draftAttachments, id);
+                            if (item.type === "image") {
+                                const width = getPhotoWidth(node);
+                                if (width > 0) {
+                                    marker.setAttribute("data-photo-width", width);
+                                }
+                            }
+                            target.appendChild(marker);
+                        }
+                        continue;
+                    }
+                    if (["SCRIPT", "STYLE", "IFRAME", "OBJECT"].includes(node.tagName)) {
+                        continue;
+                    }
+                    if (allowed.includes(node.tagName)) {
+                        const element = document.createElement(node.tagName.toLowerCase());
+                        if (node.tagName === "FONT") {
+                            const size = node.getAttribute("size");
+                            const color = node.getAttribute("color");
+                            if (["1", "2", "3", "4", "5", "6", "7"].includes(size)) {
+                                element.setAttribute("size", size);
+                            }
+                            if (color !== null && colors.includes(color.toLowerCase())) {
+                                element.setAttribute("color", color.toLowerCase());
+                            }
+                        }
+                        if (["12px", "13px", "16px", "18px", "24px", "32px", "48px"].includes(node.style.fontSize)) {
+                            element.style.fontSize = node.style.fontSize;
+                        }
+                        if (colorStyles.includes(node.style.color)) {
+                            element.style.color = node.style.color;
+                        }
+                        if (["bold", "700"].includes(node.style.fontWeight)) {
+                            element.style.fontWeight = "bold";
+                        }
+                        if (["underline", "line-through", "underline line-through", "line-through underline"].includes(node.style.textDecorationLine)) {
+                            element.style.textDecorationLine = node.style.textDecorationLine;
+                        }
+                        if (node.tagName === "DIV" || node.tagName === "P") {
+                            let alignment = node.style.textAlign;
+                            if (alignment === "") {
+                                alignment = node.getAttribute("align");
+                            }
+                            if (alignments.includes(alignment)) {
+                                element.style.textAlign = alignment;
+                            }
+                        }
+                        copySafeContent(node, element);
+                        target.appendChild(element);
+                    } else {
+                        copySafeContent(node, target);
+                    }
+                }
+            }
+        }
+        /* 13. 첨부파일 */
+        function openAttachmentPicker(inputId) {
+            saveEditorSelection();
+            attachmentRange = null;
+            if (savedEditorRange !== null) {
+                attachmentRange = savedEditorRange.cloneRange();
+            }
+            document.getElementById(inputId).click();
+        }
+        function findAttachment(items, id) {
+            for (let i = 0; i < items.length; i++) {
+                if (String(items[i].id) === id) {
+                    return items[i];
+                }
+            }
+            return null;
+        }
+        function getUsedAttachments(editor) {
+            const items = [];
+            const markers = editor.querySelectorAll(".inline-attachment[data-attachment-id]");
+            for (let i = 0; i < markers.length; i++) {
+                const item = findAttachment(draftAttachments, markers[i].getAttribute("data-attachment-id"));
+                if (item !== null && !items.includes(item)) {
+                    items.push(item);
+                }
+            }
+            return items;
+        }
+        function addAttachments(input, type) {
+            const error = document.getElementById("editorError");
+            error.textContent = "";
+            const images = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+            const videos = ["video/mp4", "video/webm"];
+            const extensions = ["pdf", "txt", "csv", "zip", "docx", "xlsx", "pptx"];
+            let allowed = images;
+            let limit = 10 * 1024 * 1024;
+            if (type === "video") {
+                allowed = videos;
+                limit = 50 * 1024 * 1024;
+            } else if (type === "file") {
+                limit = 20 * 1024 * 1024;
+            }
+            const messages = [];
+            const editor = document.getElementById("writeContent");
+            let range = attachmentRange;
+            if (range === null) {
+                range = savedEditorRange;
+            }
+            if (range === null || !editor.contains(range.startContainer) || !editor.contains(range.endContainer)) {
+                range = document.createRange();
+                range.selectNodeContents(editor);
+            }
+            range.collapse(false);
+            const added = [];
+            let count = getUsedAttachments(editor).length;
+            for (let i = 0; i < input.files.length; i++) {
+                const file = input.files[i];
+                if (count >= 5) {
+                    messages.push("최대 5개까지 첨부할 수 있습니다.");
+                    break;
+                }
+                let valid = allowed.includes(file.type);
+                if (type === "file") {
+                    const extension = file.name.split(".").pop().toLowerCase();
+                    valid = file.name.includes(".") && extensions.includes(extension);
+                }
+                if (!valid || file.size === 0 || file.size > limit) {
+                    messages.push(file.name + ": 파일 형식 또는 용량을 확인해 주세요.");
+                    continue;
+                }
+                const item = { id: nextAttachmentId, name: file.name, type: type, url: URL.createObjectURL(file) };
+                nextAttachmentId++;
+                draftAttachments.push(item);
+                added.push(item);
+                count++;
+            }
+            input.value = "";
+            error.textContent = messages.join(" ");
+            for (let i = 0; i < added.length; i++) {
+                const marker = document.createElement("span");
+                marker.className = "inline-attachment";
+                marker.setAttribute("data-attachment-id", added[i].id);
+                fillAttachment(marker, added[i], true);
+                range.insertNode(marker);
+                range.setStartAfter(marker);
+                range.collapse(true);
+            }
+            if (added.length > 0) {
+                const last = added[added.length - 1];
+                const marker = editor.querySelector('[data-attachment-id="' + last.id + '"]');
+                if (marker.nextSibling === null || (marker.nextSibling.nodeType === 3 && marker.nextSibling.textContent === "")) {
+                    const lineBreak = document.createElement("br");
+                    marker.parentNode.insertBefore(lineBreak, marker.nextSibling);
+                    range.setStartBefore(lineBreak);
+                    range.collapse(true);
+                }
+                editor.focus();
+                const selection = window.getSelection();
+                selection.removeAllRanges();
+                selection.addRange(range);
+                savedEditorRange = range.cloneRange();
+            }
+            attachmentRange = null;
+        }
+        function makeAttachmentMedia(item) {
+            let media;
+            if (item.type === "image") {
+                media = document.createElement("img");
+                media.alt = item.name;
+                media.src = item.url;
+            } else if (item.type === "video") {
+                media = document.createElement("video");
+                media.controls = true;
+                media.preload = "metadata";
+                media.src = item.url;
+            } else {
+                media = document.createElement("a");
+                media.className = "file-download";
+                media.href = item.url;
+                media.download = item.name;
+                media.textContent = "파일 다운로드: " + item.name;
+            }
+            return media;
+        }
+        /* 사진 크기 조절 */
+        function getPhotoWidth(marker) {
+            const width = Number(marker.getAttribute("data-photo-width"));
+            if (Number.isInteger(width) && width >= 1 && width <= 2000) {
+                return width;
+            }
+            return 0;
+        }
+        function applyPhotoSize(marker, editable) {
+            const image = marker.querySelector("img");
+            if (image === null || image.naturalWidth === 0) {
+                return;
+            }
+            let width = getPhotoWidth(marker);
+            if (editable && width === 0) {
+                width = Math.min(image.naturalWidth, 360, 200 * image.naturalWidth / image.naturalHeight);
+            }
+            if (width > 0) {
+                image.style.width = width + "px";
+            } else {
+                image.style.width = "";
+            }
+
+        }
+        function changePhotoWidth(marker, width) {
+            const editor = document.getElementById("writeContent");
+            const style = getComputedStyle(editor);
+            const paddingLeft = parseFloat(style.paddingLeft);
+            const paddingRight = parseFloat(style.paddingRight);
+            const availableWidth = editor.clientWidth - paddingLeft - paddingRight - 18;
+            const maxWidth = Math.max(1, Math.floor(availableWidth));
+            const minWidth = Math.min(60, maxWidth);
+            width = Math.max(minWidth, Math.min(maxWidth, Math.round(width)));
+            marker.setAttribute("data-photo-width", width);
+            applyPhotoSize(marker, true);
+        }
+        function addPhotoSizeControl(marker, image) {
+            const frame = document.createElement("span");
+            frame.className = "photo-frame";
+            marker.insertBefore(frame, image);
+            frame.appendChild(image);
+            image.draggable = true;
+            image.title = "드래그하여 사진 위치 이동";
+            image.ondragstart = function(event) {
+                startPhotoMove(event, marker);
+            };
+            image.ondragend = function() {
+                finishPhotoMove();
+            };
+            const handle = document.createElement("button");
+            handle.type = "button";
+            handle.className = "photo-resize-handle";
+            handle.title = "드래그하여 사진 크기 조절";
+            handle.setAttribute("aria-label", "사진 크기 조절: " + image.alt + " (방향키로 조절)");
+            handle.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 L13 3 M8 13 L13 8 M13 13 L13 13.5"/></svg>';
+            frame.appendChild(handle);
+            let startX = 0;
+            let startY = 0;
+            let startWidth = 0;
+            let dragging = false;
+            handle.onpointerdown = function(event) {
+                if (event.button !== 0 || image.naturalWidth === 0) {
+                    return;
+                }
+                event.preventDefault();
+                saveEditorSelection();
+                startX = event.clientX;
+                startY = event.clientY;
+                startWidth = image.getBoundingClientRect().width;
+                dragging = true;
+                handle.setPointerCapture(event.pointerId);
+            };
+            handle.onpointermove = function(event) {
+                if (!dragging) {
+                    return;
+                }
+                const ratio = image.naturalHeight / image.naturalWidth;
+                const dx = event.clientX - startX;
+                const dy = event.clientY - startY;
+                // 가로와 세로 이동량을 사진 비율에 맞춰 계산합니다.
+                const change = (dx + dy * ratio) / (1 + ratio * ratio);
+                changePhotoWidth(marker, startWidth + change);
+            };
+            handle.onlostpointercapture = function() {
+                dragging = false;
+            };
+            handle.onpointerup = function() {
+                dragging = false;
+            };
+            handle.onpointercancel = function() {
+                dragging = false;
+            };
+            handle.onkeydown = function(event) {
+                let change = 0;
+                if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                    change = 20;
+                } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                    change = -20;
+                } else {
+                    return;
+                }
+                event.preventDefault();
+                event.stopPropagation();
+                changePhotoWidth(marker, image.getBoundingClientRect().width + change);
+            };
+            applyPhotoSize(marker, true);
+        }
+        /* 사진 위치 이동 */
+        function startPhotoMove(event, marker) {
+            movingPhoto = marker;
+            event.dataTransfer.effectAllowed = "move";
+            event.dataTransfer.setData("text/plain", "EVI-ON photo");
+            marker.classList.add("photo-moving");
+        }
+        function finishPhotoMove() {
+            if (movingPhoto !== null) {
+                movingPhoto.classList.remove("photo-moving");
+            }
+            movingPhoto = null;
+            document.getElementById("photoDropLine").style.display = "none";
+        }
+        function getPhotoDropRange(event) {
+            const editor = document.getElementById("writeContent");
+            const attachment = event.target.closest(".inline-attachment");
+            let range = document.createRange();
+            if (attachment !== null) {
+                if (attachment === movingPhoto) {
+                    return null;
+                }
+                const rect = attachment.getBoundingClientRect();
+                if (event.clientY < rect.top + rect.height / 2) {
+                    range.setStartBefore(attachment);
+                } else {
+                    range.setStartAfter(attachment);
+                }
+            } else if (document.caretRangeFromPoint) {
+                range = document.caretRangeFromPoint(event.clientX, event.clientY);
+            } else if (document.caretPositionFromPoint) {
+                const position = document.caretPositionFromPoint(event.clientX, event.clientY);
+                if (position === null) {
+                    return null;
+                }
+                range.setStart(position.offsetNode, position.offset);
+            } else {
+                return null;
+            }
+            if (range === null || !editor.contains(range.startContainer)) {
+                return null;
+            }
+            let element = range.startContainer;
+            if (element.nodeType !== 1) {
+                element = element.parentElement;
+            }
+            if (element.closest(".inline-attachment")) {
+                return null;
+            }
+            range.collapse(true);
+            return range;
+        }
+        function previewPhotoDrop(event) {
+            event.preventDefault();
+            const line = document.getElementById("photoDropLine");
+            line.style.display = "none";
+            event.dataTransfer.dropEffect = "none";
+            if (movingPhoto === null) {
+                return;
+            }
+            const range = getPhotoDropRange(event);
+            if (range === null) {
+                return;
+            }
+            event.dataTransfer.dropEffect = "move";
+            const editor = document.getElementById("writeContent");
+            const bounds = editor.getBoundingClientRect();
+            const attachment = event.target.closest(".inline-attachment");
+            const rect = range.getBoundingClientRect();
+            if (attachment !== null) {
+                const target = attachment.getBoundingClientRect();
+                let y = target.bottom;
+                if (event.clientY < target.top + target.height / 2) {
+                    y = target.top;
+                }
+                line.style.left = Math.max(bounds.left + 2, target.left) + "px";
+                line.style.top = Math.max(bounds.top + 2, Math.min(bounds.bottom - 4, y)) + "px";
+                line.style.width = Math.min(target.width, bounds.right - target.left - 2) + "px";
+                line.style.height = "3px";
+            } else if (rect.height > 0) {
+                line.style.left = Math.max(bounds.left + 2, Math.min(bounds.right - 4, rect.left)) + "px";
+                line.style.top = Math.max(bounds.top + 2, rect.top) + "px";
+                line.style.width = "3px";
+                line.style.height = Math.max(0, Math.min(rect.bottom, bounds.bottom - 2) - Math.max(bounds.top + 2, rect.top)) + "px";
+            } else {
+                return;
+            }
+            line.style.display = "block";
+        }
+        function leavePhotoDrop(event) {
+            const editor = document.getElementById("writeContent");
+            if (!editor.contains(event.relatedTarget)) {
+                document.getElementById("photoDropLine").style.display = "none";
+            }
+        }
+        function dropPhoto(event) {
+            event.preventDefault();
+            const editor = document.getElementById("writeContent");
+            if (movingPhoto === null || !editor.contains(movingPhoto)) {
+                finishPhotoMove();
+                return;
+            }
+            const range = getPhotoDropRange(event);
+            if (range === null) {
+                finishPhotoMove();
+                return;
+            }
+            const photo = movingPhoto;
+            range.insertNode(photo);
+            range.setStartAfter(photo);
+            range.collapse(true);
+            if (photo.nextSibling === null || (photo.nextSibling.nodeType === 3 && photo.nextSibling.textContent === "")) {
+                const lineBreak = document.createElement("br");
+                photo.parentNode.insertBefore(lineBreak, photo.nextSibling);
+                range.setStartBefore(lineBreak);
+                range.collapse(true);
+            }
+            finishPhotoMove();
+            editor.focus();
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            savedEditorRange = range.cloneRange();
+        }
+        function fillAttachment(marker, item, editable) {
+            marker.textContent = "";
+            marker.contentEditable = "false";
+            const media = makeAttachmentMedia(item);
+            marker.appendChild(media);
+            if (item.type === "image") {
+                media.addEventListener("load", function() {
+                    applyPhotoSize(marker, editable);
+                });
+                applyPhotoSize(marker, editable);
+            }
+            if (item.type === "video") {
+                const name = document.createElement("span");
+                name.className = "attachment-name";
+                name.textContent = item.name;
+                marker.appendChild(name);
+            }
+            if (editable) {
+                if (item.type === "image") {
+                    addPhotoSizeControl(marker, media);
+                }
+                const button = document.createElement("button");
+                button.className = "remove-attachment";
+                button.type = "button";
+                button.textContent = "첨부 삭제";
+                button.onclick = function() {
+                    removeInlineAttachment(marker);
+                };
+                marker.appendChild(button);
+            }
+        }
+        function fillInlineAttachments(body, items, editable) {
+            const markers = body.querySelectorAll(".inline-attachment[data-attachment-id]");
+            for (let i = 0; i < markers.length; i++) {
+                const item = findAttachment(items, markers[i].getAttribute("data-attachment-id"));
+                if (item !== null) {
+                    fillAttachment(markers[i], item, editable);
+                } else {
+                    markers[i].remove();
+                }
+            }
+        }
+        function removeInlineAttachment(marker) {
+            const editor = document.getElementById("writeContent");
+            const range = document.createRange();
+            range.setStartBefore(marker);
+            range.collapse(true);
+            marker.remove();
+            editor.focus();
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            savedEditorRange = range.cloneRange();
+            document.getElementById("editorError").textContent = "";
+        }
+        /* 14. 게시글 등록, 수정, 삭제 */
+        function createPost(event) {
+            event.preventDefault();
+            const title = document.getElementById("writeTitle").value.trim();
+            const editor = document.getElementById("writeContent");
+            const textOnly = editor.cloneNode(true);
+            const markers = textOnly.querySelectorAll(".inline-attachment");
+            for (let i = 0; i < markers.length; i++) {
+                markers[i].remove();
+            }
+            textOnly.removeAttribute("id");
+            textOnly.style.position = "fixed";
+            textOnly.style.left = "-10000px";
+            document.body.appendChild(textOnly);
+            const content = textOnly.innerText.trim();
+            textOnly.remove();
+            const usedAttachments = getUsedAttachments(editor);
+            const category = document.getElementById("writeCategory").value;
+            const error = document.getElementById("editorError");
+            if (title === "" || (content === "" && usedAttachments.length === 0)) {
+                error.textContent = "제목과 내용을 입력해 주세요.";
+                return;
+            }
+            if (title.length > 100 || content.length > 3000) {
+                error.textContent = "제목은 100자, 내용은 3000자 이하로 입력해 주세요.";
+                return;
+            }
+            const safeContent = document.createElement("div");
+            copySafeContent(editor, safeContent);
+            let post = editingPost;
+            if (post === null) {
+                const date = new Date().toLocaleString("sv-SE", { timeZone: "Asia/Seoul" }).replaceAll("-", ".").slice(0, 16);
+                post = { id: nextPostId, author: "게스트", date: date, views: 0, likes: 0, comments: 0, image: "", owned: true, attachments: [] };
+                nextPostId++;
+                posts.unshift(post);
+            }
+            for (let i = 0; i < post.attachments.length; i++) {
+                if (!usedAttachments.includes(post.attachments[i])) {
+                    URL.revokeObjectURL(post.attachments[i].url);
+                }
+            }
+            post.title = title;
+            post.category = category;
+            post.content = content;
+            post.richContent = safeContent.innerHTML;
+            for (let i = 0; i < draftAttachments.length; i++) {
+                const item = draftAttachments[i];
+                if (!usedAttachments.includes(item) && !post.attachments.includes(item)) {
+                    URL.revokeObjectURL(item.url);
+                }
+            }
+            post.attachments = usedAttachments;
+            const wasEditing = editingPost !== null;
+            draftAttachments = [];
+            editingPost = null;
+            closeWriteDialog();
+            if (wasEditing) {
+                closePost(false);
+                renderPosts();
+                openPost(post.id, document.getElementById("boardTitle"));
+            } else {
+                selectedCategory = "전체";
+                selectedSort = "latest";
+                searchKeyword = "";
+                currentPage = 1;
+                document.getElementById("searchInput").value = "";
+                renderPosts();
+                document.getElementById("boardTitle").focus();
+            }
+        }
+        function deletePost() {
+            const post = findPost(currentPostId);
+            if (post === null || post.owned !== true) {
+                return;
+            }
+            if (!confirm("게시글을 삭제하시겠습니까?")) {
+                return;
+            }
+            for (let i = 0; i < post.attachments.length; i++) {
+                URL.revokeObjectURL(post.attachments[i].url);
+            }
+            posts.splice(posts.indexOf(post), 1);
+            closePost(false);
+            renderPosts();
+            document.getElementById("boardTitle").focus();
+        }
+
+
+
+        /* 12. 최초 실행 */
+        document.addEventListener("dragover", function(event) {
+            if (movingPhoto !== null && !document.getElementById("writeContent").contains(event.target)) {
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "none";
+                document.getElementById("photoDropLine").style.display = "none";
+            }
+        });
+        document.addEventListener("drop", function(event) {
+            if (movingPhoto !== null && !document.getElementById("writeContent").contains(event.target)) {
+                event.preventDefault();
+                finishPhotoMove();
+            }
+        });
+        document.addEventListener("selectionchange", function() {
+            saveEditorSelection();
+            updateToolStates();
+        });
+        document.addEventListener("click", function(event) {
+            if (!event.target.closest(".color-group")) {
+                closeColorPalette();
+            }
+        });
+        document.getElementById("writeDialog").addEventListener("keydown", function(event) {
+            if (event.key === "Escape" && document.getElementById("colorPalette").style.display === "flex") {
+                event.preventDefault();
+                event.stopPropagation();
+                closeColorPalette();
+                document.getElementById("colorToggle").focus();
+            }
+        });
+        document.getElementById("writeDialog").addEventListener("cancel", function(event) {
+            event.preventDefault();
+            closeWriteDialog();
+        });
+        document.addEventListener("keydown", function(event) {
+
+        	if (event.key === "Escape" && !document.getElementById("writeDialog").open) closePost();
+
+        });
+        renderPosts();
+    </script>
+
 </body>
+
 </html>
+
+
+
+
+
+
+
+
+
+
+
+
+
