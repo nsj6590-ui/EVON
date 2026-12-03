@@ -56,4 +56,14 @@ public class MemberController {
 	public String login() {
 		return "views/member/login";
 	}
+	
+	@GetMapping("/findId")
+	public String findId() {
+		return "views/member/findId";
+	}
+	
+	@GetMapping("/findPwd")
+	public String findPwd() {
+		return "views/member/findPwd";
+	}
 }
