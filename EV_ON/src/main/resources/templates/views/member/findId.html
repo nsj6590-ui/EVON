@@ -1,10 +1,152 @@
+
 <!DOCTYPE html>
-<html>
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
-<title>Insert title here</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아이디 찾기 | EVI-ON</title>
+
+<style>
+	* {box-sizing:border-box;}
+    body {margin:0; background:#fafcfb; color:#20332e; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; font-size:14px;}
+    .login-wrap {max-width:600px; margin:7vh auto 0; padding:0 20px;}
+    .login-card {background:#fff; border:1px solid #e2eae5; border-radius:18px; padding:32px 30px 35px; box-shadow:0 8px 30px rgba(26,64,47,.06);}
+    .login-card form {width:90%; margin:0 auto;}
+    .login-logo {display:flex; justify-content:center; align-items:center; gap:10px; width:fit-content; margin:0 auto 30px; text-decoration:none;}
+    .login-logo span {font-family:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif; font-size:40px; font-weight:900; letter-spacing:-1.5px; color:#0a4329;}
+    .login-logo img {width:65px; height:65px; object-fit:contain;}
+    .login-logo:hover {opacity:.8;}
+    .page-title {text-align:center; margin-bottom:28px;}
+    .page-title h1 {margin:12px 0 8px; font-size:32px; font-weight:800; letter-spacing:-1.2px;}
+    .page-title p {margin:0; color:#68766e; font-size:13px; line-height:1.6;}
+    .section-title {margin:0 0 12px; padding-left:9px; border-left:3px solid #0b985b; color:#20332e; font-size:15px; font-weight:800;}
+    .login-field {position:relative; margin-bottom:13px; min-width:0;}
+    .login-field input {display:block; width:100%; height:55px; padding:0 14px 0 44px; border:1px solid #d9e1dc; border-radius:7px; background:#fff; color:#243b32; font:inherit;}
+    .login-field input::placeholder {color:#929e97;}
+    .login-field input:focus,.code-input:focus {outline:none; border-color:#21a46d; box-shadow:0 0 0 3px #dff4e9;}
+    .field-icon {position:absolute; left:14px; top:50%; transform:translateY(-50%); width:20px; height:20px; color:#87938c; pointer-events:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+    .email-row {display:flex; align-items:center; gap:8px; margin-bottom:13px;}
+    .email-row .login-field {flex:1; margin:0;}
+    .outline-btn {display:flex; align-items:center; justify-content:center; min-height:55px; padding:0 12px; border:1px solid #55ad85; border-radius:7px; background:#fff; color:#087b49; font:inherit; font-weight:700; cursor:pointer; white-space:nowrap;}
+    .outline-btn:hover {background:#edf8f1;}
+    .verify-section {margin:25px 0 24px;}
+    .verify-row {display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+    .code-label {font-size:13px; font-weight:700; white-space:nowrap;}
+    .code-group {display:flex; gap:5px; flex:1; min-width:0;}
+    .code-input {width:100%; min-width:0; max-width:44px; height:48px; padding:0; border:1px solid #d9e1dc; border-radius:7px; background:#fff; color:#243b32; font:inherit; font-size:19px; font-weight:700; text-align:center;}
+    .timer {display:flex; gap:4px; align-items:center; color:#68766e; font-size:11px; white-space:nowrap;}
+    .timer strong {color:#087b49; font-size:12px; font-variant-numeric:tabular-nums;}
+    .resend-btn {display:block; margin:14px auto 0; padding:4px; background:none; border:0; color:#53645a; font:inherit; font-size:12px; text-decoration:underline; cursor:pointer;}
+    .login-btn {display:flex; align-items:center; justify-content:center; width:100%; height:55px; border:0; border-radius:30px; background:linear-gradient(100deg,#08ad5a,#0076b6); color:#fff; font:inherit; font-size:16px; font-weight:800; cursor:pointer;}
+    .login-btn:hover {filter:brightness(.95);}
+    button:disabled {opacity:.5; cursor:not-allowed;}
+    .login-links {display:flex; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:28px; font-size:13px;}
+    .login-links a {color:#64746b; text-decoration:none; padding:0 14px;}
+    .login-links a+a {border-left:1px solid #d9e1dc;}
+    .login-links a:hover {color:#07884e; text-decoration:underline;}
+    .login-message {margin:0 0 16px; padding:12px; border:1px solid #dcefe3; border-radius:8px; background:#edf8f1; color:#246446; font-size:13px; line-height:1.5;}
+    .login-message:empty {display:none;}
+    .login-message.error {background:#fff4f3; border-color:#f0d8d4; color:#a43c36;}
+    .login-footer {text-align:center; color:#8b9790; font-size:12px; padding:40px 0 30px;}
+    @media (max-width:480px) {
+        .login-wrap {margin-top:50px; padding:0 16px;}
+        .login-card {padding:28px 20px;}
+        .login-card form {width:100%;}
+        .login-links a {padding:0 9px; font-size:12px;}
+        .email-row .outline-btn {padding:0 8px; font-size:12px;}
+        .verify-row {gap:7px;}
+        .timer {margin-left:auto;}
+        .login-logo span {font-size:36px;}
+    }
+</style>
 </head>
 <body>
+    <main class="login-wrap">
+        <!-- 메인 화면 이동 로고 -->
+        <a class="login-logo" th:href="@{/}" aria-label="메인 화면으로 이동">
+            <img th:src="@{/png/i-leaf-preview.png}" alt="">
+            <span>EVI-ON</span>
+        </a>
 
+        <div class="login-card">
+            <!-- 페이지 제목 -->
+            <div class="page-title">
+                <h1>아이디 찾기</h1>
+                <p>가입 시 등록한 이름과 이메일을 입력하시면<br>아이디를 찾을 수 있습니다.</p>
+            </div>
+
+            <form id="findIdForm" th:action="@{/member/findId}" method="post" th:data-send-url="@{/member/findId/sendCode}">
+
+                <!-- 안내 메시지 -->
+                <div id="findMessage" class="login-message" role="status" th:text="${msg}"></div>
+
+                <!-- 기본 정보 입력 -->
+                <h2 class="section-title">기본 정보 입력</h2>
+
+                <!-- 이름 입력 -->
+                <div class="login-field">
+                    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3.5"/>
+                        <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                    </svg>
+                    <input type="text" id="name" name="name" placeholder="이름을 입력해주세요" aria-label="이름" autocomplete="name" required>
+                </div>
+
+                <!-- 이메일 입력 -->
+                <div class="email-row">
+                    <div class="login-field">
+                        <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="m4 7 8 6 8-6"/>
+                        </svg>
+                        <input type="email" id="email" name="email" placeholder="가입 시 등록한 이메일" aria-label="가입 이메일" autocomplete="email" required>
+                    </div>
+                    <button type="button" class="outline-btn" id="sendEmail">인증번호 발송</button>
+                </div>
+
+                <!-- 이메일 인증 영역 -->
+                <section class="verify-section">
+                    <h2 class="section-title">이메일 인증</h2>
+                    <div class="verify-row">
+                        <span class="code-label">인증번호</span>
+                        <!-- 6자리 인증번호 입력 -->
+                        <div class="code-group">
+                            <input type="text" class="code-input" inputmode="numeric" maxlength="1" autocomplete="one-time-code" aria-label="인증번호 첫 번째 숫자">
+                            <input type="text" class="code-input" inputmode="numeric" maxlength="1" aria-label="인증번호 두 번째 숫자">
+                            <input type="text" class="code-input" inputmode="numeric" maxlength="1" aria-label="인증번호 세 번째 숫자">
+                            <input type="text" class="code-input" inputmode="numeric" maxlength="1" aria-label="인증번호 네 번째 숫자">
+                            <input type="text" class="code-input" inputmode="numeric" maxlength="1" aria-label="인증번호 다섯 번째 숫자">
+                            <input type="text" class="code-input" inputmode="numeric" maxlength="1" aria-label="인증번호 여섯 번째 숫자">
+                        </div>
+                        <!-- 남은 인증 시간 -->
+                        <span class="timer">
+                            남은 시간
+                            <strong id="emailTimer">05:00</strong>
+                        </span>
+                    </div>
+
+                    <!-- 6자리 인증번호를 합쳐서 서버에 전송 -->
+                    <input type="hidden" id="verifyNum" name="verifyNum">
+                    <button type="button" class="resend-btn" id="resendEmail" disabled>인증번호 재전송</button>
+                </section>
+
+                <!-- 아이디 찾기 버튼 -->
+                <button type="submit" class="login-btn" id="findIdBtn" disabled>아이디 찾기</button>
+            </form>
+
+            <!-- 하단 이동 링크 -->
+            <nav class="login-links">
+                <a th:href="@{/member/login}">로그인</a>
+                <a th:href="@{/member/findPwd}">비밀번호 찾기</a>
+            </nav>
+        </div>
+
+        <footer class="login-footer">
+            EVI-ON · 전기차 충전 서비스 플랫폼
+        </footer>
+    </main>
+    <script>
+        
+    </script>
 </body>
 </html>
