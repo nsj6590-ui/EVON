@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC
+    "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kh.evion.charge.model.mapper.StationMapper">
+
+    <update id="mergeStation"
+            parameterType="kh.evion.charge.model.vo.Station">
+
+        MERGE INTO stat s
+
+        USING (
+            SELECT
+                #{statId} AS stat_id,
+                #{statNm} AS stat_nm,
+                #{lat} AS lat,
+                #{lng} AS lng,
+                #{zcode} AS zcode
+            FROM dual
+        ) a
+
+        ON (s.stat_id = a.stat_id)
+
+        WHEN MATCHED THEN
+            UPDATE SET
+                s.stat_nm = a.stat_nm,
+                s.lat = a.lat,
+                s.lng = a.lng,
+                s.zcode = a.zcode
+
+        WHEN NOT MATCHED THEN
+            INSERT (stat_id, stat_nm, lat, lng, zcode)
+            VALUES (
+                a.stat_id,
+                a.stat_nm,
+                a.lat,
+                a.lng,
+                a.zcode
+            )
+
+    </update>
+
+</mapper>
