@@ -2,6 +2,7 @@ package kh.evion.member.controller;
 
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -65,5 +66,25 @@ public class MemberController {
 	@GetMapping("/findPwd")
 	public String findPwd() {
 		return "views/member/findPwd";
+	}
+	
+	@GetMapping("/findIdResult")
+	public String findIdResult(HttpSession session, Model model) {
+		String id = (String)session.getAttribute("id");
+		String findIdEmail = (String)session.getAttribute("findIdEmail");
+	    String verifiedEmail = (String)session.getAttribute("verifiedEmail");
+	    Long verifiedEmailTime = (Long)session.getAttribute("verifiedEmailTime");
+
+	    if(id == null || findIdEmail == null || !findIdEmail.equals(verifiedEmail)
+	            || verifiedEmailTime == null || System.currentTimeMillis() >= verifiedEmailTime) {
+	        return "redirect:/member/findId";
+	    }
+
+	    model.addAttribute("id", id);
+	    session.removeAttribute("id");
+	    session.removeAttribute("findIdEmail");
+	    session.removeAttribute("verifiedEmail");
+	    session.removeAttribute("verifiedEmailTime");
+		return "views/member/findIdResult";
 	}
 }

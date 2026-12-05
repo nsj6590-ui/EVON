@@ -22,7 +22,7 @@ public class MemberService {
 		return mapper.checkValue(map);
 	}
 
-	public int findId(HashMap<String, String> map) {
+	public String findId(HashMap<String, String> map) {
 		return mapper.findId(map);
 	}
 	

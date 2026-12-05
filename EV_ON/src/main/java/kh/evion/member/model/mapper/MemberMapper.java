@@ -13,5 +13,5 @@ public interface MemberMapper {
 
 	int checkValue(HashMap<String, String> map);
 
-	int findId(HashMap<String, String> map);
+	String findId(HashMap<String, String> map);
 }

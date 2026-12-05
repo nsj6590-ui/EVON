@@ -14,9 +14,9 @@
 		where ${column} = #{value}
 	</select>
 	
-	<select id="findId" resultType="_int">
-		select count(*) 
+	<select id="findId" resultType="String">
+		select id 
 		from member
-		where name = #{name} and email = #{email}
+		where name = #{name} and email = #{email} and status = 'Y'
 	</select>
 </mapper>

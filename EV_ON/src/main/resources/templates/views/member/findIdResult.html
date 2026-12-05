@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아이디 조회 결과 | EVI-ON</title>
+<style>
+    * {box-sizing:border-box;}
+    body {margin:0; background:#fafcfb; color:#20332e; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; font-size:14px;}
+    .login-wrap {max-width:600px; margin:7vh auto 0; padding:0 20px;}
+    .login-card {background:#fff; border:1px solid #e2eae5; border-radius:18px; padding:32px 30px 35px; box-shadow:0 8px 30px rgba(26,64,47,.06);}
+    .result-content {width:90%; margin:0 auto;}
+    .page-title {text-align:center; margin-bottom:28px;}
+    .page-title h1 {margin:12px 0 8px; font-size:32px; font-weight:800; letter-spacing:-1.2px;}
+    .page-title p {margin:0; color:#68766e; font-size:13px; line-height:1.6;}
+    .login-logo {display:flex; justify-content:center; align-items:center; gap:10px; width:fit-content; margin:0 auto 20px; text-decoration:none;}
+    .login-logo span {font-family:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif; font-size:40px; font-weight:900; letter-spacing:-1.5px; color:#0a4329;}
+    .login-logo img {width:65px; height:65px; object-fit:contain;}
+    .login-logo:hover {opacity:.8;}
+    .result-box {margin:0 0 24px; padding:33px 16px; border:1px solid #dcefe3; border-radius:12px; background:#edf8f1; text-align:center;}
+    .result-icon {display:grid; place-items:center; width:58px; height:58px; margin:0 auto 16px; border-radius:50%; background:#d9f3e4; color:#087b49;}
+    .result-icon svg {width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round;}
+    .result-box p {margin:0; font-size:15px; line-height:1.7;}
+    .found-id {display:block; margin:7px 0 3px; color:#087b49; font-size:26px; font-weight:800; overflow-wrap:anywhere;}
+    .result-actions {display:flex; gap:10px;}
+    .result-actions a {display:flex; align-items:center; justify-content:center; flex:1; min-width:0; height:55px; padding:0 12px; border-radius:8px; font-size:14px; font-weight:800; text-decoration:none; text-align:center;}
+    .result-actions .login-btn {background:#0b985b; border:1px solid #0b985b; color:#fff;}
+    .result-actions .login-btn:hover {filter:brightness(.95);}
+    .result-actions .outline-btn {background:#fff; border:1px solid #55ad85; color:#087b49;}
+    .result-actions .outline-btn:hover {background:#edf8f1;}
+    .login-footer {text-align:center; color:#8b9790; font-size:12px; padding:25px 0 15px;}
+
+    @media (max-width:480px) {
+        .login-wrap {margin-top:50px; padding:0 16px;}
+        .login-card {padding:28px 20px;}
+        .result-content {width:100%;}
+        .login-logo span {font-size:36px;}
+        .result-actions a {font-size:13px; padding:0 8px;}
+    }
+</style>
+</head>
+<body>
+    <main class="login-wrap">
+        <a class="login-logo" href="/" th:href="@{/}" aria-label="메인 화면으로 이동">
+            <img src="/png/i-leaf-preview.png" th:src="@{/png/i-leaf-preview.png}" alt="">
+            <span>EVI-ON</span>
+        </a>
+
+        <div class="login-card">
+            <div class="page-title">
+                <h1>아이디 조회 결과</h1>
+                <p>이메일 인증을 통해 확인한 아이디입니다.</p>
+            </div>
+
+            <div class="result-content">
+                <div class="result-box">
+                    <span class="result-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="10.5" cy="10.5" r="6.5"/>
+                            <path d="m16 16 5 5"/>
+                        </svg>
+                    </span>
+
+                    <p>조회된 아이디는</p>
+                    <strong class="found-id" th:text="${id}"></strong>
+                    <p>입니다.</p>
+                </div>
+
+                <div class="result-actions">
+                    <a class="login-btn" th:href="@{/member/login}">로그인하러 가기</a>
+   					<a class="outline-btn" th:href="@{/member/findPwd}">비밀번호 찾기</a>
+                </div>
+            </div>
+        </div>
+
+        <footer class="login-footer">EVI-ON · 전기차 충전 서비스 플랫폼</footer>
+    </main>
+</body>
+</html>

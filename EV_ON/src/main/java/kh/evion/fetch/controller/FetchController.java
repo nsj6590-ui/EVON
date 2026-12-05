@@ -3,6 +3,7 @@ package kh.evion.fetch.controller;
 import java.io.UnsupportedEncodingException;
 import java.util.HashMap;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -24,6 +25,9 @@ public class FetchController {
 	
 	private final MemberService mService;
 	private final JavaMailSender mailSender;
+	
+	@Value("${spring.mail.username}")
+	private String mailUsername;
 	
 	@GetMapping("idNickname")
 	public int checkValue(@RequestParam HashMap<String, String> map) {
@@ -108,7 +112,7 @@ public class FetchController {
 		
 		MimeMessageHelper mimeMessageHepler = new MimeMessageHelper(mimeMessage);
 		try {
-			mimeMessageHepler.setFrom("howooram131@gmail.com", "EVI-ON");
+			mimeMessageHepler.setFrom(mailUsername, "EVI-ON");
 			mimeMessageHepler.setTo(email);
 			mimeMessageHepler.setSubject("[EVi-on] 이메일 인증번호 안내");
 			mimeMessageHepler.setText(body, true);
@@ -121,6 +125,7 @@ public class FetchController {
 		mailSender.send(mimeMessage);
 		
 		session.removeAttribute("verifiedEmail");
+		session.removeAttribute("verifiedEmailTime");
 
 		session.setAttribute("emailAuthCode", random);
 		session.setAttribute("emailAuthAddress", email);
@@ -131,8 +136,22 @@ public class FetchController {
 	@PostMapping("emailConfirm")
 	public boolean checkEmailVerifyNum(@RequestParam("verifyNum") String verifyNum, HttpSession session) {
 		String emailAuthCode = (String)session.getAttribute("emailAuthCode");
+		Long emailAuthTime = (Long)session.getAttribute("emailAuthTime");
+		
+		if(emailAuthCode == null || emailAuthTime == null) {
+	        return false;
+	    }
+
+	    if(System.currentTimeMillis() >= emailAuthTime) {
+	        session.removeAttribute("emailAuthCode");
+	        session.removeAttribute("emailAuthTime");
+	        session.removeAttribute("emailAuthAddress");
+	        return false;
+	    }
+	    
 		if(emailAuthCode.equals(verifyNum)) {
 			session.setAttribute("verifiedEmail", session.getAttribute("emailAuthAddress"));
+			session.setAttribute("verifiedEmailTime", System.currentTimeMillis() + 300000);
 
 			session.removeAttribute("emailAuthCode");
 			session.removeAttribute("emailAuthTime");
@@ -143,8 +162,21 @@ public class FetchController {
 	}
 	
 	@PostMapping("findId")
-	public int findId(@RequestParam HashMap<String, String> map) {
-		int result = mService.findId(map);
-		return result;
+	public boolean findId(@RequestParam HashMap<String, String> map, HttpSession session) {
+		session.removeAttribute("id");
+	    session.removeAttribute("findIdEmail");
+	    session.removeAttribute("verifiedEmail");
+	    session.removeAttribute("verifiedEmailTime");
+	    session.removeAttribute("emailAuthCode");
+	    session.removeAttribute("emailAuthTime");
+	    session.removeAttribute("emailAuthAddress");
+		
+	    String id = mService.findId(map);
+	    if(id != null) {
+	    	session.setAttribute("id", id);
+	    	session.setAttribute("findIdEmail", map.get("email"));
+	    	return true;
+	    }
+	    return false;
 	}
 }
