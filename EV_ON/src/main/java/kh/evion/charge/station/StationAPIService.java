@@ -12,7 +12,15 @@ public class StationAPIService {
 
     private final RestClient restClient = RestClient.create();
 
+    // 기존 호출 방식 유지
     public String getChargerInfo() {
+
+        return getChargerInfo(1, 50);
+
+    }
+
+    // 페이지 번호와 데이터 개수를 전달받는 메서드
+    public String getChargerInfo(int pageNo, int numOfRows) {
 
         String xmlData = restClient.get()
             .uri(uri -> uri
@@ -20,30 +28,12 @@ public class StationAPIService {
                 .host("apis.data.go.kr")
                 .path("/B552584/EvCharger/getChargerInfo")
                 .queryParam("ServiceKey", "{key}")
-                .queryParam("pageNo", 1)
-                .queryParam("numOfRows", 50)
-                .build(serviceKey))
+                .queryParam("pageNo", pageNo)
+                .queryParam("numOfRows", numOfRows)
+                .build(serviceKey.trim()))
             .retrieve()
             .body(String.class);
-    
-    System.out.println(xmlData);    
 
-    return xmlData;
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+        return xmlData;
     }
 }
