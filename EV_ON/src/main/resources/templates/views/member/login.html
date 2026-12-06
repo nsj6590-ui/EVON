@@ -38,6 +38,10 @@
 	.login-logo span {font-family:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif; font-size:40px; font-weight:900; letter-spacing:-1.5px; color:#0a4329;}
 	.login-logo img {width:65px; height:65px; object-fit:contain;}
 	.login-logo:hover {opacity:.8;}
+	.error-message {display:block; color:#dc3545; font-size:12px; line-height:1.5; margin:-6px 0 13px;}
+	.error-message:empty {display:none;}
+	.login-field input.input-error {border-color:#dc3545;}
+	.login-field input.input-error:focus {border-color:#dc3545; box-shadow:0 0 0 3px #fce8e8;}
     @media (max-width: 480px) {
         .login-wrap {margin-top: 50px; padding: 0 16px;}
         .login-card {padding: 28px 20px;}
@@ -61,7 +65,7 @@
             </div>
 
             <!-- 로그인 form -->
-            <form action="/member/login" method="post" autocomplete="off">
+            <form autocomplete="off">
 
                 <!-- 아이디 입력 -->
                 <div class="login-field">
@@ -83,7 +87,7 @@
                     <input type="password" id="pwd" name="pwd" placeholder="비밀번호를 입력해주세요" required>
 
                     <!-- 비밀번호 보기 버튼 -->
-                    <button type="button" class="password-toggle" id="togglePwd" aria-label="비밀번호 보기">
+                    <button type="button" class="password-toggle" id="togglePwd">
                         <svg viewBox="0 0 24 24">
                             <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
                             <circle cx="12" cy="12" r="3"/>
@@ -91,6 +95,8 @@
                         </svg>
                     </button>
                 </div>
+                
+                <span id="loginCheckResult" class="error-message"></span>
 
                 <!-- 아이디 저장 -->
                 <label class="save-id" for="saveId">
@@ -99,11 +105,11 @@
                 </label>
 
                 <!-- 로그인 버튼 -->
-                <button type="submit" class="login-btn">로그인</button>
+                <button type="button" id="loginBtn" class="login-btn">로그인</button>
             </form>
 
             <!-- 하단 이동 링크 -->
-            <nav class="login-links" aria-label="계정 메뉴">
+            <nav class="login-links">
                 <a th:href="@{/member/findId}">아이디 찾기</a>
                 <a th:href="@{/member/findPwd}">비밀번호 찾기</a>
                 <a th:href="@{/member/enroll}">회원가입</a>
@@ -122,9 +128,12 @@
 		    }
     	}
     	
+    	const id = document.getElementById('id');
         const pwd = document.getElementById('pwd');
         const togglePwd = document.getElementById('togglePwd');
         const eyeSlash = document.getElementById('eyeSlash');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginCheckResult = document.getElementById('loginCheckResult');
 
         togglePwd.addEventListener('click', () => {
             const show = pwd.type === 'password';
@@ -135,6 +144,51 @@
                 show ? '비밀번호 숨기기' : '비밀번호 보기'
             );
             togglePwd.setAttribute('aria-pressed', String(show));
+        });
+        
+        loginBtn.addEventListener('click', () => {
+        	if(id.value.trim() == ''){
+        		alert('아이디를 입력해주세요.');
+        		id.focus();
+        		return;
+        	}
+        	if(pwd.value.trim() == ''){
+        		alert('비밀번호를 입력해주세요.');
+        		pwd.focus();
+        		return;
+        	}
+        	fetch('/member/login', {
+        		method: 'post',
+        		headers: {'content-type': 'application/x-www-form-urlencoded'},
+        		body: 'id=' + id.value + '&pwd=' + pwd.value
+        	})
+        	.then(res => res.json())
+        	.then(data => {
+        		if(data > 0){
+        			location.href = '/';
+        		} else {
+        			loginCheckResult.innerText = '아이디 또는 비밀번호가 올바르지 않습니다.';
+                    pwd.classList.add('input-error');
+                    pwd.focus();
+        		}
+        	})
+        	.catch(err => console.log(err));
+        });
+        
+        [id, pwd].forEach(input => {
+            input.addEventListener('keydown', (e) => {
+                if(e.key == 'Enter' && !e.isComposing){
+                    e.preventDefault();
+                    loginBtn.click();
+                }
+            });
+        });
+        
+        [id, pwd].forEach(input => {
+            input.addEventListener('input', () => {
+                loginCheckResult.innerText = '';
+                pwd.classList.remove('input-error');
+            });
         });
     </script>
 </body>

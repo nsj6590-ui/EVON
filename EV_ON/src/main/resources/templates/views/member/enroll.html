@@ -439,6 +439,7 @@
 		    	.then(res => res.json())
 		    	.then(data => {
 		    		if(data){
+		    			clearInterval(emailTimerInterval);
 		    			verifiedEmail = email;
 		    			checkVerifyNum.innerText = '이메일 인증이 완료되었습니다.';
 		    			checkVerifyNum.style.color = 'green';
@@ -500,7 +501,7 @@
 					e.preventDefault();
 					alert('비밀번호는 8자 이상 입력하셔야 합니다.');
 					pwd.focus();
-				} else if(pwdCheckResult.style.color == 'red'){
+				} else if(pwd.value != pwdConfirm.value){
 					e.preventDefault();
 					alert('비밀번호가 일치하지 않습니다. 비밀번호를 다시 한번 확인해주세요.');
 					pwdConfirm.focus();

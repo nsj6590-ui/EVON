@@ -25,5 +25,17 @@ public class MemberService {
 	public String findId(HashMap<String, String> map) {
 		return mapper.findId(map);
 	}
+
+	public int findPwd(HashMap<String, String> map) {
+		return mapper.findPwd(map);
+	}
+
+	public int resetPwd(HashMap<String, String> map) {
+		return mapper.resetPwd(map);
+	}
+
+	public Member login(HashMap<String, String> map) {
+		return mapper.login(map);
+	}
 	
 }

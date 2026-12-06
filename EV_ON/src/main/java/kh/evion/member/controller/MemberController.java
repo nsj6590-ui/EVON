@@ -38,7 +38,9 @@ public class MemberController {
 		m.setPwd(bcrypt.encode(m.getPwd()));
 		
 		String verifiedEmail = (String)session.getAttribute("verifiedEmail");
-		if(verifiedEmail == null || !verifiedEmail.equals(m.getEmail())) {
+		Long verifiedEmailTime = (Long)session.getAttribute("verifiedEmailTime");
+		
+		if(verifiedEmail == null || !verifiedEmail.equals(m.getEmail())|| verifiedEmailTime == null || System.currentTimeMillis() >= verifiedEmailTime) {
 			ra.addFlashAttribute("msg", "이메일 인증을 진행해주세요");
 			return "redirect:/member/enroll";
 		}
@@ -86,5 +88,34 @@ public class MemberController {
 	    session.removeAttribute("verifiedEmail");
 	    session.removeAttribute("verifiedEmailTime");
 		return "views/member/findIdResult";
+	}
+	
+	@GetMapping("findPwdResult")
+	public String findPwdResult(HttpSession session) {
+
+	    String id = (String)session.getAttribute("id");
+	    String findIdEmail = (String)session.getAttribute("findIdEmail");
+	    String verifiedEmail = (String)session.getAttribute("verifiedEmail");
+	    Long verifiedEmailTime = (Long)session.getAttribute("verifiedEmailTime");
+
+	    if(id == null || findIdEmail == null || verifiedEmail == null || verifiedEmailTime == null) {
+	        return "redirect:/member/findPwd";
+	    }
+
+	    if(!findIdEmail.equals(verifiedEmail)) {
+	        return "redirect:/member/findPwd";
+	    }
+
+	    if(System.currentTimeMillis() >= verifiedEmailTime) {
+	        return "redirect:/member/findPwd";
+	    }
+
+	    return "views/member/findPwdResult";
+	}
+	
+	@GetMapping("logout")
+	public String logout(HttpSession session) {
+	    session.invalidate();
+	    return "redirect:/";
 	}
 }

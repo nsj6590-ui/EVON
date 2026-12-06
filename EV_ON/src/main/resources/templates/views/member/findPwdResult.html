@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>새 비밀번호 설정 | EVI-ON</title>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+    * {box-sizing:border-box;}
+    body {margin:0; background:#fafcfb; color:#20332e; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; font-size:14px;}
+    .login-wrap {max-width:600px; margin:15vh auto 0; padding:0 20px;}
+    .login-card {background:#fff; border:1px solid #e2eae5; border-radius:18px; padding:32px 30px 35px; box-shadow:0 8px 30px rgba(26,64,47,.06);}
+    .login-card form {width:90%; margin:0 auto;}
+    .page-title {text-align:center; margin-bottom:28px;}
+    .page-title h1 {margin:12px 0 8px; font-size:32px; font-weight:800; letter-spacing:-1.2px;}
+    .page-title p {margin:0; color:#68766e; font-size:13px; line-height:1.6;}
+    .login-logo {display:flex; justify-content:center; align-items:center; gap:10px; width:fit-content; margin:0 auto 30px; text-decoration:none;}
+    .login-logo span {font-family:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif; font-size:40px; font-weight:900; letter-spacing:-1.5px; color:#0a4329;}
+    .login-logo img {width:65px; height:65px; object-fit:contain;}
+    .login-logo:hover {opacity:.8;}
+    .section-title {margin:0 0 12px; padding-left:9px; border-left:3px solid #0b985b; color:#20332e; font-size:15px; font-weight:800;}
+    .login-field {position:relative; margin-bottom:13px; min-width:0;}
+    .login-field input {display:block; width:100%; height:55px; padding:0 14px 0 44px; border:1px solid #d9e1dc; border-radius:7px; background:#fff; color:#243b32; font:inherit;}
+    .login-field input::placeholder {color:#929e97;}
+    .login-field input:focus {outline:none; border-color:#21a46d; box-shadow:0 0 0 3px #dff4e9;}
+    .field-icon {position:absolute; left:14px; top:50%; transform:translateY(-50%); width:20px; height:20px; color:#87938c; pointer-events:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+    .error-message {display:block; color:#dc3545; font-size:12px; line-height:1.5; margin:-6px 0 13px;}
+    .error-message:empty {display:none;}
+    .login-field input.input-error {border-color:#dc3545;}
+    .login-field input.input-error:focus {border-color:#dc3545; box-shadow:0 0 0 3px #fce8e8;}
+    .login-btn {display:flex; align-items:center; justify-content:center; width:100%; height:55px; margin-top:24px; border:0; border-radius:30px; background:linear-gradient(100deg,#08ad5a,#0076b6); color:#fff; font:inherit; font-size:16px; font-weight:800; cursor:pointer;}
+    .login-btn:hover {filter:brightness(.95);}
+    button:disabled {opacity:.5; cursor:not-allowed;}
+    .login-links {display:flex; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:28px; font-size:13px;}
+    .login-links a {color:#64746b; text-decoration:none; padding:0 14px;}
+    .login-links a:hover {color:#07884e; text-decoration:underline;}
+    .login-footer {text-align:center; color:#8b9790; font-size:12px; padding:40px 0 30px;}
+    .login-links a+a {border-left:1px solid #d9e1dc;}
+    @media (max-width:480px) {
+        .login-wrap {margin-top:50px; padding:0 16px;}
+        .login-card {padding:28px 20px;}
+        .login-card form {width:100%;}
+        .login-links a {padding:0 9px; font-size:12px;}
+        .login-logo span {font-size:36px;}
+    }
+    @media (max-height:850px) and (min-width:481px) {
+        .login-wrap {margin-top:5vh;}
+        .login-logo {margin-bottom:20px;}
+        .login-footer {padding:24px 0 18px;}
+    }
+</style>
+</head>
+<body>
+    <main class="login-wrap">
+        <!-- 메인 화면 이동 로고 -->
+        <a class="login-logo" th:href="@{/}">
+            <img th:src="@{/png/i-leaf-preview.png}" alt="">
+            <span>EVI-ON</span>
+        </a>
+        <div class="login-card">
+            <!-- 페이지 제목 -->
+            <div class="page-title">
+                <h1>새 비밀번호 설정</h1>
+                <p>새로운 비밀번호를 설정해주세요.</p>
+            </div>
+            <form id="findPwdResultForm" autocomplete="off">
+
+                <h2 class="section-title">새 비밀번호 입력</h2>
+
+                <!-- 새 비밀번호 -->
+                <div class="login-field">
+                    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="10" width="16" height="11" rx="2"/>
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    </svg>
+                    <input type="password" id="pwd" name="pwd" minlength="8" placeholder="새 비밀번호를 입력해주세요" required>
+                </div>
+
+                <span id="pwdCheckResult" class="error-message"></span>
+
+                <!-- 새 비밀번호 확인 -->
+                <div class="login-field">
+                    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="4" y="10" width="16" height="11" rx="2"/>
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+                    </svg>
+                    <input type="password" id="pwdConfirm" name="pwdConfirm" placeholder="새 비밀번호를 다시 입력해주세요" required>
+                </div>
+
+                <span id="pwdConfirmResult" class="error-message"></span>
+
+                <!-- 비밀번호 변경 버튼 -->
+                <button type="button" class="login-btn" id="resetPwdBtn">비밀번호 변경</button>
+            </form>
+
+            <!-- 로그인 이동 링크 -->
+            <nav class="login-links">
+                <a th:href="@{/member/login}">로그인</a>
+                <a th:href="@{/member/enroll}">회원가입</a>
+            </nav>
+
+        </div>
+        <footer class="login-footer">
+            EVI-ON · 전기차 충전 서비스 플랫폼
+        </footer>
+    </main>
+    <script>
+		const pwd = document.getElementById('pwd');
+		const pwdConfirm = document.getElementById('pwdConfirm');
+		const pwdCheckResult = document.getElementById('pwdCheckResult');
+		const pwdConfirmResult = document.getElementById('pwdConfirmResult');
+		const resetPwdBtn = document.getElementById('resetPwdBtn');
+		
+		pwd.addEventListener('input', (e) => {
+			e.target.value = e.target.value.replace(/[^\x21-\x7E]/g, '');
+		});
+		
+		function checkPwd(){
+			if(pwd.value.length < pwd.minLength){
+		        pwdCheckResult.innerText = '비밀번호는 8자 이상 입력하셔야 합니다.';
+		        pwdCheckResult.style.color = 'red';
+		        pwd.classList.add('input-error');
+		        return false;
+		    } else{
+		        pwdCheckResult.innerText = '';
+		        pwd.classList.remove('input-error');
+		        return true;
+		    }
+		}
+		
+		function checkPwdConfirm(){
+		    if(pwdConfirm.value == ''){
+		        pwdConfirmResult.innerText = '비밀번호를 확인해주세요.';
+		        pwdConfirmResult.style.color = '#718078';
+		        pwdConfirm.classList.remove('input-error');
+		        return false;
+		    } else if(pwd.value == pwdConfirm.value){
+		        pwdConfirmResult.innerText = '비밀번호가 일치합니다.';
+		        pwdConfirmResult.style.color = 'green';
+		        pwdConfirm.classList.remove('input-error');
+		        return true;
+		    } else{
+		        pwdConfirmResult.innerText = '비밀번호가 일치하지 않습니다.';
+		        pwdConfirmResult.style.color = 'red';
+		        pwdConfirm.classList.add('input-error');
+		        return false;
+		    }
+		}
+		
+		pwd.addEventListener('change', () => {
+		    checkPwd();
+		    if(pwdConfirm.value != ''){
+		        checkPwdConfirm();
+		    }
+		});
+		
+		pwdConfirm.addEventListener('change', () => {
+		    checkPwdConfirm();
+		});
+		
+		resetPwdBtn.addEventListener('click', () => {
+			if(!checkPwd()){
+				pwd.focus();
+				return;
+			}
+			if(!checkPwdConfirm()){
+				pwdConfirm.focus();
+				return;
+			}
+			fetch('/member/resetPwd', {
+				method: 'patch',
+				headers: {'content-type': 'application/x-www-form-urlencoded'},
+				body: 'pwd=' + pwd.value + '&' + 'pwdConfirm=' + pwdConfirm.value
+			})
+			.then(res => res.json())
+			.then(data => {
+				if(data > 0){
+					alert('비밀번호가 정상적으로 변경되었습니다.');
+					location.href = '/member/login';
+				} else{
+					pwdConfirmResult.innerText = '비밀번호 변경에 실패했습니다. 다시 시도해주세요.';
+			        pwdConfirmResult.style.color = 'red';
+				}
+			})
+			.catch(err => console.log(err));
+		});
+    </script>
+</body>
+</html>

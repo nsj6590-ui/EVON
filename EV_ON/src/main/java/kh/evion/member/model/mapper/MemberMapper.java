@@ -14,4 +14,10 @@ public interface MemberMapper {
 	int checkValue(HashMap<String, String> map);
 
 	String findId(HashMap<String, String> map);
+
+	int findPwd(HashMap<String, String> map);
+
+	int resetPwd(HashMap<String, String> map);
+
+	Member login(HashMap<String, String> map);
 }

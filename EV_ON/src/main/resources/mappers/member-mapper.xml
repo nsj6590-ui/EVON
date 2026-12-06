@@ -11,12 +11,41 @@
 	<select id="checkValue">
 		select count(*)
 		from member
-		where ${column} = #{value}
+		where
+		<choose>
+	        <when test="column == 'id'">
+	            id = #{value}
+	        </when>
+	        <when test="column == 'nickName'">
+	            nickname = #{value}
+	        </when>
+	        <otherwise>
+	            1 = 1
+	        </otherwise>
+	    </choose>
 	</select>
 	
 	<select id="findId" resultType="String">
 		select id 
 		from member
 		where name = #{name} and email = #{email} and status = 'Y'
+	</select>
+	
+	<select id="findPwd">
+		select count(*)
+		from member
+		where id = #{id} and email= #{email} and status = 'Y'
+	</select>
+	
+	<update id="resetPwd">
+	    update member
+	    set pwd = #{pwd}, update_date = sysdate
+	    where id = #{id} and email = #{email} and status = 'Y'
+	</update>
+	
+	<select id="login" resultType="kh.evion.member.model.vo.Member">
+		select *
+		from member
+		where id = #{id} and status = 'Y'
 	</select>
 </mapper>

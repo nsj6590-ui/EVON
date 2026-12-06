@@ -6,7 +6,9 @@ import java.util.HashMap;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -16,6 +18,7 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import jakarta.servlet.http.HttpSession;
 import kh.evion.member.model.service.MemberService;
+import kh.evion.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -25,6 +28,7 @@ public class FetchController {
 	
 	private final MemberService mService;
 	private final JavaMailSender mailSender;
+	private final BCryptPasswordEncoder passwordEncoder;
 	
 	@Value("${spring.mail.username}")
 	private String mailUsername;
@@ -178,5 +182,90 @@ public class FetchController {
 	    	return true;
 	    }
 	    return false;
+	}
+	
+	@PostMapping("findPwd")
+	public boolean findPwd(@RequestParam HashMap<String, String> map, HttpSession session) {
+		session.removeAttribute("id");
+	    session.removeAttribute("findIdEmail");
+	    session.removeAttribute("verifiedEmail");
+	    session.removeAttribute("verifiedEmailTime");
+	    session.removeAttribute("emailAuthCode");
+	    session.removeAttribute("emailAuthTime");
+	    session.removeAttribute("emailAuthAddress");
+		
+	    int result = mService.findPwd(map);
+	    if(result > 0) {
+	    	session.setAttribute("id", map.get("id"));
+	    	session.setAttribute("findIdEmail", map.get("email"));
+	    	return true;
+	    }
+	    return false;
+	}
+	
+	@PatchMapping("resetPwd")
+	public int resetPwd(@RequestParam("pwd") String pwd,
+	                    @RequestParam("pwdConfirm") String pwdConfirm,
+	                    HttpSession session) {
+
+	    String id = (String)session.getAttribute("id");
+	    String findIdEmail = (String)session.getAttribute("findIdEmail");
+	    String verifiedEmail = (String)session.getAttribute("verifiedEmail");
+	    Long verifiedEmailTime = (Long)session.getAttribute("verifiedEmailTime");
+
+	    if(id == null || findIdEmail == null || verifiedEmail == null || verifiedEmailTime == null) {
+	        return 0;
+	    }
+
+	    if(!findIdEmail.equals(verifiedEmail)) {
+	        return 0;
+	    }
+
+	    if(System.currentTimeMillis() >= verifiedEmailTime) {
+	        return 0;
+	    }
+
+	    if(!pwd.matches("[!-~]{8,72}")) {
+	        return 0;
+	    }
+
+	    if(!pwd.equals(pwdConfirm)) {
+	        return 0;
+	    }
+
+	    HashMap<String, String> map = new HashMap<>();
+
+	    map.put("id", id);
+	    map.put("email", verifiedEmail);
+	    map.put("pwd", passwordEncoder.encode(pwd));
+
+	    int result = mService.resetPwd(map);
+
+	    if(result > 0) {
+	        session.removeAttribute("id");
+	        session.removeAttribute("findIdEmail");
+	        session.removeAttribute("verifiedEmail");
+	        session.removeAttribute("verifiedEmailTime");
+	    }
+
+	    return result;
+	}
+	
+	@PostMapping("login")
+	public int login(@RequestParam HashMap<String, String> map, HttpSession session) {
+		Member loginUser = mService.login(map);
+
+	    if(loginUser != null && passwordEncoder.matches(map.get("pwd"), loginUser.getPwd())) {
+	        session.removeAttribute("id");
+	        session.removeAttribute("findIdEmail");
+	        session.removeAttribute("verifiedEmail");
+	        session.removeAttribute("verifiedEmailTime");
+	        session.removeAttribute("recoveryPurpose");
+	        
+	        loginUser.setPwd(null);
+	        session.setAttribute("loginUser", loginUser);
+	        return 1;
+	    }
+	    return 0;
 	}
 }

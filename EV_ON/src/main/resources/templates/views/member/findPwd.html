@@ -1,10 +1,306 @@
+
 <!DOCTYPE html>
-<html>
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
 <meta charset="UTF-8">
-<title>Insert title here</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비밀번호 찾기 | EVI-ON</title>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<style>
+    * {box-sizing:border-box;}
+    body {margin:0; background:#fafcfb; color:#20332e; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; font-size:14px;}
+    .login-wrap {max-width:600px; margin:15vh auto 0; padding:0 20px;}
+    .login-card {background:#fff; border:1px solid #e2eae5; border-radius:18px; padding:32px 30px 35px; box-shadow:0 8px 30px rgba(26,64,47,.06);}
+    .login-card form,.result-content {width:90%; margin:0 auto;}
+    .page-title {text-align:center; margin-bottom:28px;}
+    .page-title h1 {margin:12px 0 8px; font-size:32px; font-weight:800; letter-spacing:-1.2px;}
+    .page-title p {margin:0; color:#68766e; font-size:13px; line-height:1.6;}
+    .login-logo {display:flex; justify-content:center; align-items:center; gap:10px; width:fit-content; margin:0 auto 30px; text-decoration:none;}
+    .login-logo span {font-family:'Pretendard','Noto Sans KR','Malgun Gothic',system-ui,sans-serif; font-size:40px; font-weight:900; letter-spacing:-1.5px; color:#0a4329;}
+    .login-logo img {width:65px; height:65px; object-fit:contain;}
+    .login-logo:hover {opacity:.8;}
+    .login-field {position:relative; margin-bottom:13px; min-width:0;}
+    .login-field input {display:block; width:100%; height:55px; padding:0 14px 0 44px; border:1px solid #d9e1dc; border-radius:7px; background:#fff; color:#243b32; font:inherit;}
+    .login-field input::placeholder {color:#929e97;}
+    .login-field input:focus,.code-input:focus {outline:none; border-color:#21a46d; box-shadow:0 0 0 3px #dff4e9;}
+    .field-icon {position:absolute; left:14px; top:50%; transform:translateY(-50%); width:20px; height:20px; color:#87938c; pointer-events:none; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;}
+    .section-title {margin:0 0 12px; padding-left:9px; border-left:3px solid #0b985b; color:#20332e; font-size:15px; font-weight:800;}
+    .email-row {display:flex; align-items:center; gap:8px; margin-bottom:13px;}
+    .email-row .login-field {flex:1; margin:0;}
+    .outline-btn {display:flex; align-items:center; justify-content:center; min-height:55px; padding:0 12px; border:1px solid #55ad85; border-radius:7px; background:#fff; color:#087b49; font:inherit; font-weight:700; cursor:pointer; text-decoration:none; white-space:nowrap;}
+    .outline-btn:hover {background:#edf8f1;}
+    .verify-section {margin:25px 0 24px;}
+    .verify-row {display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+    .code-label {font-size:13px; font-weight:700; white-space:nowrap;}
+    .code-group {display:flex; gap:5px; flex:1; min-width:0;}
+    .code-input {width:100%; min-width:0; max-width:44px; height:48px; padding:0; border:1px solid #d9e1dc; border-radius:7px; background:#fff; color:#243b32; font:inherit; font-size:19px; font-weight:700; text-align:center;}
+    .timer {display:flex; gap:4px; align-items:center; color:#68766e; font-size:11px; white-space:nowrap;}
+    .timer strong {color:#087b49; font-size:12px; font-variant-numeric:tabular-nums;}
+    .resend-btn {display:block; margin:14px auto 0; padding:4px; background:none; border:0; color:#53645a; font:inherit; font-size:12px; text-decoration:underline; cursor:pointer;}
+    .login-btn {display:flex; align-items:center; justify-content:center; width:100%; height:55px; border:0; border-radius:30px; background:linear-gradient(100deg,#08ad5a,#0076b6); color:#fff; font:inherit; font-size:16px; font-weight:800; cursor:pointer; text-decoration:none;}
+    .login-btn:hover {filter:brightness(.95);}
+    button:disabled {opacity:.5; cursor:not-allowed;}
+    .login-links {display:flex; flex-wrap:wrap; justify-content:center; align-items:center; margin-top:28px; font-size:13px;}
+    .login-links a {color:#64746b; text-decoration:none; padding:0 14px;}
+    .login-links a+a {border-left:1px solid #d9e1dc;}
+    .login-links a:hover {color:#07884e; text-decoration:underline;}
+    .login-message {margin:0 0 16px; padding:12px; border:1px solid #dcefe3; border-radius:8px; background:#edf8f1; color:#246446; font-size:13px; line-height:1.5;}
+    .login-message:empty {display:none;}
+    .login-message.error {background:#fff4f3; border-color:#f0d8d4; color:#a43c36;}
+    .login-footer {text-align:center; color:#8b9790; font-size:12px; padding:40px 0 30px;}
+    .result-box {margin:0 0 24px; padding:33px 16px; border:1px solid #dcefe3; border-radius:12px; background:#edf8f1; text-align:center;}
+    .result-icon {display:grid; place-items:center; width:58px; height:58px; margin:0 auto 16px; border-radius:50%; background:#d9f3e4; color:#087b49;}
+    .result-icon svg {width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round;}
+    .result-box p {margin:0; font-size:15px; line-height:1.7;}
+    .found-id {display:block; margin:7px 0 3px; color:#087b49; font-size:26px; font-weight:800; overflow-wrap:anywhere;}
+    .result-actions {display:flex; gap:10px;}
+    .result-actions a {flex:1; border-radius:8px; font-size:14px;}
+    .result-actions .login-btn {background:#0b985b;}
+    .error-message {display:block; color:#dc3545; font-size:12px; line-height:1.5; margin:-6px 0 13px;}
+	.error-message:empty {display:none;}
+	.login-field input.input-error {border-color:#dc3545;}
+	.login-field input.input-error:focus {border-color:#dc3545; box-shadow:0 0 0 3px #fce8e8;}
+	#verifyCheckResult {text-align:center;}
+    @media (max-width:480px) {
+        .login-wrap {margin-top:50px; padding:0 16px;}
+        .login-card {padding:28px 20px;}
+        .login-card form,.result-content {width:100%;}
+        .login-links a {padding:0 9px; font-size:12px;}
+        .email-row .outline-btn {padding:0 8px; font-size:12px;}
+        .verify-row {gap:7px;}
+        .timer {margin-left:auto;}
+        .login-logo span {font-size:36px;}
+    }
+    .verify-actions {display:flex; align-items:center; justify-content:center; gap:10px; margin-top:12px;}
+    .verify-actions .resend-btn {margin:0;}
+    .verify-actions .outline-btn {min-height:34px; font-size:12px;}
+    @media (max-height:850px) and (min-width:481px) {.login-wrap {margin-top:5vh;} .login-logo {margin-bottom:20px;} .login-footer {padding:24px 0 18px;}}
+</style>
 </head>
 <body>
+    <main class="login-wrap">
+        <a class="login-logo" th:href="@{/}">
+            <img th:src="@{/png/i-leaf-preview.png}" alt="">
+            <span>EVI-ON</span>
+        </a>
+        <div class="login-card">
+            <div class="page-title">
+                <h1>비밀번호 찾기</h1>
+                <p>가입 시 등록한 아이디와 이메일을 입력하시면<br>비밀번호를 재설정할 수 있습니다.</p>
+            </div>
 
+            <form id="findPwdForm" autocomplete="off">
+                <div class="login-field">
+                    <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="3.5"/>
+                        <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                    </svg>
+                    <input type="text" id="id" name="id" placeholder="아이디를 입력해주세요" required>
+                </div>
+
+                <div class="email-row" id="emailDiv" style="display:none">
+                    <div class="login-field">
+                        <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                            <path d="m4 7 8 6 8-6"/>
+                        </svg>
+                        <input type="email" id="email" name="email" placeholder="가입 시 등록한 이메일" required>
+                    </div>
+                    <button type="button" class="outline-btn" id="sendEmail">인증번호 발송</button>
+                </div>
+                
+                <span id="emailCheckResult" class="error-message"></span>
+
+                <!-- 이메일 인증 -->
+                <section class="verify-section" id="verifyDiv" style="display:none">
+                    <div class="verify-row">
+                        <span class="code-label" id="codeLabel">인증번호</span>
+                        <div class="code-group" role="group">
+                            <input type="text" class="code-input" inputmode="numeric" maxlength="1">
+                            <input type="text" class="code-input" inputmode="numeric" maxlength="1">
+                            <input type="text" class="code-input" inputmode="numeric" maxlength="1">
+                            <input type="text" class="code-input" inputmode="numeric" maxlength="1">
+                            <input type="text" class="code-input" inputmode="numeric" maxlength="1">
+                            <input type="text" class="code-input" inputmode="numeric" maxlength="1">
+                        </div>
+                        <span class="timer">남은 시간 <strong id="emailTimer">05:00</strong></span>
+                    </div>
+                    
+                    <br/>
+                    <span id="verifyCheckResult" class="error-message"></span>
+                    
+                    <input type="hidden" id="verifyNum" name="verifyNum">
+                    <div class="verify-actions">
+                        <button type="button" class="resend-btn" id="resendEmail" disabled>인증번호 재전송</button>
+                    </div>
+                </section>
+
+                <button type="button" class="login-btn" id="nextBtn" disabled>다음</button>
+            </form>
+
+            <nav class="login-links">
+                <a th:href="@{/member/login}">로그인</a>
+                <a th:href="@{/member/findId}">아이디 찾기</a>
+            </nav>
+        </div>
+        <footer class="login-footer">EVI-ON · 전기차 충전 서비스 플랫폼</footer>
+    </main>
+    <script>
+        const id = document.getElementById('id');
+        const email = document.getElementById('email');
+        const emailDiv = document.getElementById('emailDiv');
+        const verifyDiv = document.getElementById('verifyDiv');
+        const sendEmail = document.getElementById('sendEmail');
+        const codeInputs = document.querySelectorAll('.code-input');
+        const verifyNum = document.getElementById('verifyNum');
+        const emailTimer = document.getElementById('emailTimer');
+        const resendEmail = document.getElementById('resendEmail');
+        const nextBtn = document.getElementById('nextBtn');
+        const emailCheckResult = document.getElementById('emailCheckResult');
+        const verifyCheckResult = document.getElementById('verifyCheckResult');
+        
+        let emailTimerInterval;
+        let emailExpireTime = 0;
+        
+        id.addEventListener('change', () => {
+        	$(emailDiv).slideDown(300);
+        })
+        
+        sendEmail.addEventListener('click', () => {
+        	if(id.value.trim() == ''){
+        		alert('아이디를 입력해주세요.');
+        		id.focus();
+        		return;
+        	}
+        	if(email.value.trim() == ''){
+        		alert('이메일을 입력해주세요.');
+        		email.focus();
+        		return;
+        	}
+        	fetch('/member/findPwd', {
+        		method: 'post',
+        		headers: {'content-type': 'application/x-www-form-urlencoded'},
+        		body: 'id=' + id.value + '&' + 'email=' + email.value
+        	})
+        	.then(res => res.json())
+        	.then(data => {
+        		if(data){
+          			fetch('/member/email', {
+		    			method: 'post',
+		    			headers: {'content-type':'application/x-www-form-urlencoded'},
+		    			body: 'email=' + email.value
+		    		})
+		    		.then(res => res.json())
+		    		.then(data => {
+		    			if(data){
+		    				alert('성공적으로 인증번호가 발송되었습니다.');
+		           			emailCheckResult.innerText = '';
+		           		 	email.classList.remove('input-error');
+			           		id.readOnly = true;
+			           		email.readOnly = true;
+			           		$(verifyDiv).slideDown(300, () => {
+			                     codeInputs[0].focus();
+			                });
+			                startEmailTimer();          			
+		    			} else{
+		    				emailCheckResult.innerText = '인증번호 발송에 실패했습니다. 다시 시도해주세요.';
+		    			}
+		    		})
+		    		.catch(err => console.log(err));
+        		} else{
+        			emailCheckResult.innerText = '아이디 또는 이메일이 올바르지 않습니다. 입력한 정보를 다시 확인해 주세요.';
+                    email.classList.add('input-error');
+        		}
+        	})
+        	.catch(err => console.log(err));
+        })
+        
+        codeInputs.forEach((input, index) => {
+		    input.addEventListener('input', (e) => {
+		        e.target.value = e.target.value.replace(/\D/g, '');
+		        if(e.target.value != '' && index < codeInputs.length - 1){
+		            codeInputs[index + 1].focus();
+		        }
+		        setVerifyNum();
+		    });
+		    input.addEventListener('keydown', (e) => {
+		        if(e.key == 'Backspace' && e.target.value == '' && index > 0){
+		            codeInputs[index - 1].focus();
+		        }
+		    });
+		});
+        
+        function setVerifyNum(){
+            let code = '';
+            codeInputs.forEach(input => {
+                code += input.value;
+            });
+            verifyNum.value = code;
+            nextBtn.disabled = code.length != codeInputs.length || Date.now() >= emailExpireTime;
+        }
+        
+        codeInputs.forEach(input => {
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const code = e.clipboardData.getData('text').replace(/\D/g, '');
+                codeInputs.forEach((obj, index) => {
+                    obj.value = code[index] || '';
+                });
+                setVerifyNum();
+                codeInputs[Math.min(code.length, codeInputs.length - 1)].focus();
+            });
+        });
+        
+        function startEmailTimer(){
+        	verifyCheckResult.innerText = '';
+            clearInterval(emailTimerInterval);
+            emailExpireTime = Date.now() + 1000 * 60 * 5;
+            emailTimer.innerText = '05:00';
+            resendEmail.disabled = true;
+            sendEmail.disabled = true;
+            codeInputs.forEach(input => {
+                input.value = '';
+            });
+            setVerifyNum();
+            emailTimerInterval = setInterval(() => {
+                const remainingTime = Math.max(0, Math.ceil((emailExpireTime - Date.now()) / 1000));
+                const min = Math.floor(remainingTime / 60);
+                const sec = remainingTime % 60;
+                emailTimer.innerText = String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+                if(remainingTime <= 0){
+                    clearInterval(emailTimerInterval);
+                    nextBtn.disabled = true;
+                    resendEmail.disabled = false;
+                    sendEmail.disabled = false;
+                    alert('인증시간이 만료되었습니다. 인증번호를 다시 발송해주세요.');
+                }
+            }, 1000);
+        }
+        
+        resendEmail.addEventListener('click', () => {
+            sendEmail.click();
+        });
+        
+        nextBtn.addEventListener('click', () => {
+            fetch('/member/emailConfirm', {
+                method: 'post',
+                headers: {'content-type': 'application/x-www-form-urlencoded'},
+                body: 'verifyNum=' + verifyNum.value
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data){
+                    clearInterval(emailTimerInterval);
+                    location.href = '/member/findPwdResult';
+                } else{
+                    verifyCheckResult.innerText = '인증번호가 일치하지 않습니다. 다시 입력해주세요.';
+                }
+            })
+            .catch(err => {
+                verifyCheckResult.innerText = '인증 요청에 실패했습니다. 다시 시도해주세요.';
+                console.log(err);
+            });
+        });
+    </script>
 </body>
 </html>
