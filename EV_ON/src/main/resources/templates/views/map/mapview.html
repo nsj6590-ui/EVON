@@ -343,8 +343,68 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	// 지도 범위 내 충전소 조회: DB 연동 필요
 	function refresh(announce = false) {
 		if (!mapReady) return;
-		byId("count").textContent = "충전소 DB 연동 대기 중";
-		if (announce) message("DB 완성 후 이 지역의 충전소를 조회합니다.");
+		byId("count").textContent = "충전소 조회 중";
+		fetch('/charge/stations')
+			.then(response => {
+				if (!response.ok) {
+					throw new Error('요청 실패: ' + response.status);
+				}
+		        return response.text();
+			})
+	        .then(xmlData => {
+	            const parser = new DOMParser();
+	            const xmlDoc = parser.parseFromString(xmlData, "text/xml");
+	            if(xmlDoc.querySelector("parsererror")){
+	            	throw new Error("XML 파싱 실패");
+	            }
+	            const resultCode = xmlDoc.querySelector("resultCode")?.textContent;
+	            
+	            if(resultCode !== "00"){
+	            	throw new Error("API 응답 오류");
+	            }
+	            const items = xmlDoc.querySelectorAll("item");
+        		const rows = [];
+            	items.forEach(item => {
+            		const statNm = item.querySelector("statNm")?.textContent;
+            	    const statId = item.querySelector("statId")?.textContent;
+            	    const latText = item.querySelector("lat")?.textContent;
+            	    const lngText = item.querySelector("lng")?.textContent;
+            	    const lat = Number(latText);
+            	    const lng = Number(lngText);
+            	    const useTime = item.querySelector("useTime")?.textContent;
+            	    if (!statId?.trim() ||
+            	        !latText?.trim() ||
+            	        !lngText?.trim() ||
+            	        !Number.isFinite(lat) ||
+            	        !Number.isFinite(lng) ||
+            	        Math.abs(lat) > 90 ||
+            	        Math.abs(lng) > 180) {
+            	        return;
+            	    }
+            	    const station = {
+            	        statNm,statId,
+            	        lat,lng,useTime
+            	    };
+            	    //배열에 충전소 객체 추가
+            	    rows.push(station);
+            	});
+            	console.log("수신 데이터 개수:", items.length);
+            	console.log("변환 데이터 개수:", rows.length);
+            	console.table(rows);
+            	// 충전소 마커 생성 및 개수 반환
+            	const stationCount = drawStations(rows);
+            	console.log("생성된 충전소 마커 개수:", stationCount);
+            	// 충전소 목록 개수 표시
+            	byId("count").textContent = "충전소 " + stationCount + "곳";
+            	if (announce) {
+            	    message("충전소 데이터를 가져왔습니다.");
+            	}
+	        })
+		.catch(error => {
+			console.error(error);
+			byId("count").textContent = "충전소 조회 실패";
+			message(error.message);
+		});
 	}
 	// 공통 지도 이동: 주소 좌표/검색 결과/현재 위치 이동과 파란 위치 핀 처리
 	function showLocation(lat, lng, stationId) {
