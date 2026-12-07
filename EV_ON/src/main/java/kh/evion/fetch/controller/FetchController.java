@@ -35,8 +35,11 @@ public class FetchController {
 	
 	@GetMapping("checkValue")
 	public int checkValue(@RequestParam HashMap<String, String> map) {
-		int result = mService.checkValue(map);
-		return result;
+		String column = map.get("column");
+	    if("id".equals(column) || "nickName".equals(column) || "email".equals(column)) {
+	        return mService.checkValue(map);
+	    }
+	    return 1;
 	}
 	
 	@PostMapping("email")

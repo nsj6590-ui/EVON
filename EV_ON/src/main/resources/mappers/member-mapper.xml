@@ -11,21 +11,7 @@
 	<select id="checkValue">
 		select count(*)
 		from member
-		where
-		<choose>
-	        <when test="column == 'id'">
-	            id = #{value}
-	        </when>
-	        <when test="column == 'nickName'">
-	            nickname = #{value}
-	        </when>
-	        <when test="column == 'email'">
-	            email = #{value}
-	        </when>
-	        <otherwise>
-	            1 = 1
-	        </otherwise>
-	    </choose>
+		where ${column} = #{value}
 	</select>
 	
 	<select id="findId" resultType="String">
