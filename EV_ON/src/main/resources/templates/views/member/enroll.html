@@ -75,7 +75,7 @@
 	        </div>
 	
 	        <!-- 화면 구현 단계 -->
-	        <form class="needs-validation" action="/member/enroll" method="POST" autocomplete="off">
+	        <form id="enrollForm" class="needs-validation" th:action="@{/member/enroll}" method="POST" autocomplete="off">
 	
 	            <!-- 계정 정보 -->
 	            <section class="section">
@@ -251,11 +251,11 @@
 	            </div>
 	
 	            <!-- 회원가입 버튼 -->
-	            <button type="button" class="w-100 btn signup-btn" id="enrollBtn">회원가입</button>
+	            <button type="submit" class="w-100 btn signup-btn" id="enrollBtn">회원가입</button>
 	
 	            <p class="bottom-login">
 	                이미 회원이신가요? &nbsp;
-	                <a href="/member/login">로그인</a>
+	                <a th:href="@{/member/login}">로그인</a>
 	            </p>
 	        </form>
 	    </div>
@@ -274,7 +274,7 @@
 				checkResult.innerText = '아이디는 8자 이상 입력하셔야 합니다.';
 				checkResult.style.color = 'red';
 			} else{
-				fetch(`/member/idNickname?column=${obj.id}&value=${obj.value.trim()}`)
+				fetch(`/member/checkValue?column=${obj.id}&value=${obj.value.trim()}`)
 				.then(res => res.json())
 				.then(data => {
 					if(data == 0){
@@ -401,28 +401,46 @@
 		    let emailId;
 		    let email;
 		    document.getElementById('sendEmail').addEventListener('click', () => {
-		    	emailId = document.getElementById('emailId').value.trim();
-		    	if(emailId == ''){
-		    		alert('이메일을 입력해주세요');
-		    		document.getElementById('emailId').focus();
-		    	} else{
-		    		email = emailId + '@' + document.getElementById('emailDomain').value;
-		    		fetch('/member/email', {
-		    			method: 'post',
-		    			headers: {'content-type':'application/x-www-form-urlencoded'},
-		    			body: 'email=' + email
-		    		})
-		    		.then(res => res.json())
-		    		.then(data => {
-		    			if(data == true){
-		    				alert('성공적으로 인증번호가 발송되었습니다.');
-		    				const emailConfirmDiv = document.getElementById('emailConfirmDiv');
-		    				$(emailConfirmDiv).slideDown();
-		    				startEmailTimer();
-		    			}
-		    		})
-		    		.catch(err => console.log(err));
-		    	}
+		        emailId = document.getElementById('emailId').value.trim();
+		        if(emailId == ''){
+		            alert('이메일을 입력해주세요');
+		            document.getElementById('emailId').focus();
+		        } else{
+		            const currentEmail = emailId + '@' + document.getElementById('emailDomain').value;
+		            fetch(`/member/checkValue?column=email&value=${encodeURIComponent(currentEmail)}`)
+		            .then(res => res.json())
+		            .then(data => {
+		                if(data == 0){
+		                    fetch('/member/email', {
+		                        method: 'post',
+		                        headers: {'content-type': 'application/x-www-form-urlencoded'},
+		                        body: 'email=' + encodeURIComponent(currentEmail)
+		                    })
+		                    .then(res => res.json())
+		                    .then(data => {
+		                        if(data == true){
+		                            email = currentEmail;
+		                            verifiedEmail = '';
+		                            checkVerifyNum.innerText = '';
+		                            checkVerifyNum.style.color = '';
+
+		                            alert('성공적으로 인증번호가 발송되었습니다.');
+		                            const emailConfirmDiv = document.getElementById('emailConfirmDiv');
+		                            $(emailConfirmDiv).slideDown();
+		                            startEmailTimer();
+		                        } else{
+		                            alert('인증번호 발송에 실패했습니다.');
+		                        }
+		                    })
+		                    .catch(err => console.log(err));
+
+		                } else{
+		                    alert('이미 가입된 이메일입니다.');
+		                    document.getElementById('emailId').focus();
+		                }
+		            })
+		            .catch(err => console.log(err));
+		        }
 		    });
 		    
 		    let verifiedEmail = '';
@@ -488,12 +506,13 @@
 		        }, 1000);
 		    }
 			
-			document.getElementById('enrollBtn').addEventListener('click', (e) => {
+			document.getElementById('enrollForm').addEventListener('submit', (e) => {
+				const currentEmail = document.getElementById('emailId').value.trim() + '@' + document.getElementById('emailDomain').value;
 				if(id.value.length < id.minLength){
 					e.preventDefault();
 					alert('아이디는 8자 이상 입력하셔야 합니다.');
 					id.focus();
-				} else if(idCheckResult.innerText == '사용 불가능한 아이디입니다.'){
+				} else if(idCheckResult.style.color != 'green'){
 					e.preventDefault();
 					alert('아이디 중복 여부를 확인해 주세요.');
 					idCheckResult.focus();
@@ -517,7 +536,7 @@
 					e.preventDefault();
 					alert('이메일 인증을 완료해주세요.');
 					checkVerifyNum.focus();
-				} else if(verifiedEmail != email){
+				} else if(verifiedEmail != currentEmail){
 					e.preventDefault();
 					alert('인증받은 이메일과 입력한 이메일이 다릅니다. 다시 이메일 인증을 진행해주세요.');
 					document.getElementById('emailId').focus();
@@ -526,7 +545,6 @@
 					alert('이메일 인증을 진행해주세요.');
 					document.getElementById('emailId').focus();
 				}
-				e.target.type = 'submit';
 			});
 		}
 	</script>

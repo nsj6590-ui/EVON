@@ -168,7 +168,7 @@
 				return;
 			}
 			fetch('/member/resetPwd', {
-				method: 'patch',
+				method: 'PATCH',
 				headers: {'content-type': 'application/x-www-form-urlencoded'},
 				body: 'pwd=' + pwd.value + '&' + 'pwdConfirm=' + pwdConfirm.value
 			})

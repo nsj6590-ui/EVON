@@ -19,6 +19,9 @@
 	        <when test="column == 'nickName'">
 	            nickname = #{value}
 	        </when>
+	        <when test="column == 'email'">
+	            email = #{value}
+	        </when>
 	        <otherwise>
 	            1 = 1
 	        </otherwise>

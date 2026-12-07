@@ -83,10 +83,6 @@ public class MemberController {
 	    }
 
 	    model.addAttribute("id", id);
-	    session.removeAttribute("id");
-	    session.removeAttribute("findIdEmail");
-	    session.removeAttribute("verifiedEmail");
-	    session.removeAttribute("verifiedEmailTime");
 		return "views/member/findIdResult";
 	}
 	
