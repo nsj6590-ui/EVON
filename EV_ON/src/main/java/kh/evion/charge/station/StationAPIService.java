@@ -19,9 +19,20 @@ public class StationAPIService {
 
     }
 
-    // 페이지 번호와 데이터 개수를 전달받는 메서드
+    // 페이지별 API 호출
     public String getChargerInfo(int pageNo, int numOfRows) {
+    	//페이지 번호 검사
+    	 if (pageNo <= 0) {
+    	        throw new IllegalArgumentException(
+    	            "페이지 번호는 1 이상이어야 합니다."
+    	        );
+    	    }
 
+    	    if (numOfRows < 10 || numOfRows > 9999) {
+    	        throw new IllegalArgumentException(
+    	            "요청 건수는 10~9999 사이여야 합니다."
+    	        );
+    	    }
         String xmlData = restClient.get()
             .uri(uri -> uri
                 .scheme("https")

@@ -33,10 +33,13 @@ public class FetchController {
 	@Value("${spring.mail.username}")
 	private String mailUsername;
 	
-	@GetMapping("idNickname")
+	@GetMapping("checkValue")
 	public int checkValue(@RequestParam HashMap<String, String> map) {
-		int result = mService.checkValue(map);
-		return result;
+		String column = map.get("column");
+	    if("id".equals(column) || "nickName".equals(column) || "email".equals(column)) {
+	        return mService.checkValue(map);
+	    }
+	    return 1;
 	}
 	
 	@PostMapping("email")
@@ -204,10 +207,7 @@ public class FetchController {
 	}
 	
 	@PatchMapping("resetPwd")
-	public int resetPwd(@RequestParam("pwd") String pwd,
-	                    @RequestParam("pwdConfirm") String pwdConfirm,
-	                    HttpSession session) {
-
+	public int resetPwd(@RequestParam("pwd") String pwd, @RequestParam("pwdConfirm") String pwdConfirm, HttpSession session) {
 	    String id = (String)session.getAttribute("id");
 	    String findIdEmail = (String)session.getAttribute("findIdEmail");
 	    String verifiedEmail = (String)session.getAttribute("verifiedEmail");

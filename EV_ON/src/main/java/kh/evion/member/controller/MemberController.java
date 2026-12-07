@@ -83,10 +83,6 @@ public class MemberController {
 	    }
 
 	    model.addAttribute("id", id);
-	    session.removeAttribute("id");
-	    session.removeAttribute("findIdEmail");
-	    session.removeAttribute("verifiedEmail");
-	    session.removeAttribute("verifiedEmailTime");
 		return "views/member/findIdResult";
 	}
 	
@@ -117,5 +113,25 @@ public class MemberController {
 	public String logout(HttpSession session) {
 	    session.invalidate();
 	    return "redirect:/";
+	}
+	
+	@GetMapping("/myPage")
+	public String myPage(HttpSession session, RedirectAttributes ra) {
+
+	    if(session.getAttribute("loginUser") == null) {
+	    	ra.addFlashAttribute("msg", "해당 페이지는 로그인해야 접속 가능합니다.");
+	        return "redirect:/member/login";
+	    }
+
+	    return "views/member/myPage";
+	}
+	
+	@GetMapping("editMember")
+	public String editMember(HttpSession session, RedirectAttributes ra) {
+		if(session.getAttribute("loginUser") == null) {
+	    	ra.addFlashAttribute("msg", "해당 페이지는 로그인해야 접속 가능합니다.");
+	        return "redirect:/member/login";
+	    }
+		return "views/member/editMember";
 	}
 }

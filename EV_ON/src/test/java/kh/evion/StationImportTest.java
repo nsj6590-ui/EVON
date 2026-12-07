@@ -1,9 +1,12 @@
 package kh.evion;
 
+import java.util.ArrayList;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import kh.evion.charge.model.vo.Station;
 import kh.evion.charge.model.vo.StationPage;
 import kh.evion.charge.station.StationImportService;
 
@@ -24,7 +27,7 @@ class StationImportTest {
     @Test
     void pageTest() {
 
-        int numOfRows = 50;
+        int numOfRows = 700;
 
         StationPage page =
             stationImportService.parseStationPage(1, numOfRows);
@@ -46,4 +49,46 @@ class StationImportTest {
 
         System.out.println("전체 페이지 수: " + totalPages);
     }
+    @Test
+    void multiplePageTest() {
+
+        int numOfRows = 700;
+        int maxPages = 3;
+
+        ArrayList<Station> list =
+            stationImportService.fetchStationPages(
+                numOfRows, maxPages
+            );
+
+        System.out.println(
+            "최종 수집 결과: " + list.size()
+        );
+    }
+    @Test
+    void multiplePageImportTest() {
+
+        int numOfRows = 700;
+        int startPage = 1;
+        int maxPages = 10;
+
+        long startTime = System.nanoTime();
+
+        int result =
+            stationImportService.importStationPages(
+                numOfRows, startPage, maxPages
+            );
+
+        long elapsedTime =
+            (System.nanoTime() - startTime) / 1_000_000;
+
+        System.out.println(
+            "최종 MERGE 성공 처리 건수: " + result
+        );
+
+        System.out.println(
+            "전체 수집 및 저장 시간: " + elapsedTime + "ms"
+        );
+    }
+    
+    
 }

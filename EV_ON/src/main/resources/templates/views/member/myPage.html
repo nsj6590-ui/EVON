@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마이페이지 | EVI-ON</title>
+<style>
+    * {box-sizing:border-box;}
+    body {margin:0; background:#fbfdfb; color:#20332e; font:15px/1.55 'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;}
+    .mypage-wrap {width:min(1180px,calc(100% - 68px)); margin:32px auto 0;}
+    .mypage-breadcrumb {margin:0 0 12px; color:#74817c; font-size:12px;}
+    .mypage-breadcrumb a {color:inherit; text-decoration:none;}
+    .mypage-breadcrumb strong {color:#07884e;}
+    .mypage-title {margin-bottom:24px;}
+    .mypage-title h1 {margin:0 0 6px; font-size:32px; font-weight:900; letter-spacing:-1.3px;}
+    .mypage-title p {margin:0; color:#68766e; font-size:14px;}
+    .mypage-welcome {display:flex; align-items:center; gap:16px; padding:22px 26px; margin-bottom:22px; border:1px solid #deeee4; border-radius:14px; background:linear-gradient(110deg,#eaf8ef,#edf7f9);}
+    .mypage-avatar {display:grid; place-items:center; flex:none; width:55px; height:55px; border:1px solid #d9eee1; border-radius:50%; background:#fff; color:#158249;}
+    .mypage-icon {width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
+    .mypage-avatar .mypage-icon {width:31px; height:31px;}
+    .mypage-welcome h2 {margin:0 0 4px; font-size:19px; font-weight:850; letter-spacing:-.5px; overflow-wrap:anywhere;}
+    .mypage-welcome p {margin:0; color:#68766e; font-size:13px;}
+    .mypage-grid {display:grid; grid-template-columns:1fr 1fr; align-items:stretch; gap:22px;}
+    .mypage-card {display:flex; flex-direction:column; min-width:0; padding:24px 26px; background:#fff; border:1px solid #e2eae5; border-radius:18px; box-shadow:0 8px 30px rgba(26,64,47,.06);}
+    .mypage-card-title {display:flex; align-items:center; gap:9px; padding-bottom:14px; margin-bottom:8px; border-bottom:1px solid #e3ede6;}
+    .mypage-card-title .mypage-icon {color:#158249;}
+    .mypage-card-title h2 {margin:0; font-size:19px; font-weight:850; letter-spacing:-.5px;}
+    .mypage-count {margin-left:auto; color:#087b49; font-size:14px; font-weight:800; white-space:nowrap;}
+    .mypage-info {margin:0 0 24px;}
+    .mypage-info-row {display:grid; grid-template-columns:112px minmax(0,1fr); align-items:center; gap:8px; padding:11px 0; border-bottom:1px solid #edf1ee;}
+    .mypage-info-row:last-child {border-bottom:0;}
+    .info-label {color:#718078; font-size:13px; font-weight:600;}
+    .info-value {margin:0; color:#20332e; font-size:14px; font-weight:750; overflow-wrap:anywhere;}
+    .mypage-connector {display:inline-block; padding:3px 10px; border-radius:6px; background:#eaf8ef; color:#087b49; font-size:13px; font-weight:800;}
+    .mypage-actions {display:flex; gap:10px; margin-top:auto;}
+    .mypage-btn {display:flex; align-items:center; justify-content:center; gap:7px; flex:1; min-width:0; min-height:46px; padding:10px 12px; border:1px solid #d9e1dc; border-radius:8px; background:#fff; color:#20332e; font:inherit; font-size:14px; font-weight:800; text-align:center; text-decoration:none; cursor:pointer;}
+    .mypage-btn-primary {border:0; background:linear-gradient(100deg,#08ad5a,#0076b6); color:#fff;}
+    .mypage-btn-primary:hover {filter:brightness(.95);}
+    .mypage-btn-outline {border-color:#55ad85; color:#087b49;}
+    .mypage-btn-outline:hover {background:#edf8f1;}
+    .mypage-favorites {display:flex; flex-direction:column; gap:10px; margin:8px 0 20px; padding:0; list-style:none; max-height:365px; overflow:auto;}
+    .mypage-station {display:flex; align-items:flex-start; gap:12px; padding:15px 14px; border:1px solid #e7eee9; border-radius:10px; background:#f8fbf9;}
+    .mypage-star {margin-top:1px; width:19px; height:19px; color:#e2aa35; fill:#f6cb66;}
+    .mypage-station-content {flex:1; min-width:0;}
+    .mypage-station h3 {margin:0 0 3px; font-size:15px; font-weight:800; overflow-wrap:anywhere;}
+    .mypage-station p {margin:0 0 8px; color:#718078; font-size:12px; overflow-wrap:anywhere;}
+    .mypage-detail {display:inline-flex; align-items:center; gap:4px; color:#087b49; font-size:12px; font-weight:800; text-decoration:none;}
+    .mypage-detail:hover {text-decoration:underline;}
+    .mypage-detail .mypage-icon {width:15px; height:15px;}
+    .mypage-remove {display:grid; place-items:center; width:26px; height:26px; padding:0; border:0; border-radius:6px; background:transparent; color:#87958d; cursor:pointer;}
+    .mypage-remove .mypage-icon {width:18px; height:18px;}
+    .mypage-remove:hover {background:#fcebec; color:#c74b45;}
+    .mypage-empty {display:grid; place-items:center; align-content:center; flex:1; min-height:230px; margin:8px 0 20px; padding:25px 15px; border:1px dashed #dce8df; border-radius:10px; background:#f8fbf9; text-align:center; color:#718078;}
+    .mypage-empty .mypage-icon {width:34px; height:34px; color:#79b892; margin-bottom:10px;}
+    .mypage-empty strong {font-size:15px; color:#375145;}
+    .mypage-empty p {margin:5px 0 0; font-size:13px;}
+    .mypage-search .mypage-icon {width:17px; height:17px;}
+    .mypage-withdraw {display:flex; justify-content:flex-end; margin:15px 2px 0;}
+    .mypage-withdraw button {padding:5px 0; border:0; background:transparent; color:#87938c; font:inherit; font-size:12px; text-decoration:underline; cursor:pointer;}
+    .mypage-withdraw button:hover {color:#c74b45;}
+    .mypage-footer {margin-top:32px; padding:24px 16px 30px; border-top:1px solid #e3ede6; background:#fff; text-align:center; color:#8b9790; font-size:12px;}
+
+    @media (max-width:850px) {
+        .mypage-wrap {width:calc(100% - 36px); margin-top:24px;}
+        .mypage-grid {grid-template-columns:1fr;}
+        .mypage-favorites {max-height:none;}
+    }
+
+    @media (max-width:480px) {
+        .mypage-wrap {width:calc(100% - 28px);}
+        .mypage-title h1 {font-size:28px;}
+        .mypage-welcome {padding:17px 15px; gap:12px;}
+        .mypage-welcome h2 {font-size:17px;}
+        .mypage-card {padding:20px 17px;}
+        .mypage-info-row {grid-template-columns:96px minmax(0,1fr);}
+        .mypage-btn {font-size:13px;}
+    }
+
+    @media (max-width:620px) {
+        body .header .header-in {width:calc(100% - 28px); gap:8px;}
+        body .header .logo {font-size:23px; gap:5px; padding:0;}
+        body .header .logo img {width:29px; height:29px;}
+        body .header .header-right {gap:0;}
+        body .header .header-actions {gap:5px;}
+        body .header .header-actions .nav-login-btn, body .header .header-actions .nav-signup-btn {width:72px; height:34px; font-size:12px;}
+    }
+</style>
+<style th:replace="~{views/common/navbar :: navbarStyles}"></style>
+</head>
+<body>
+    <!-- 공통 상단바 -->
+    <header th:replace="~{views/common/navbar :: navbar}"></header>
+
+    <main class="mypage-wrap">
+        <!-- 페이지 경로 -->
+        <div class="mypage-breadcrumb">
+            <a th:href="@{/}">홈</a> &nbsp;›&nbsp; <strong>마이페이지</strong>
+        </div>
+
+        <!-- 페이지 제목 -->
+        <div class="mypage-title">
+            <h1>마이페이지</h1>
+            <p>내 회원 정보와 즐겨찾기 충전소를 관리할 수 있습니다.</p>
+        </div>
+
+        <!-- 회원 인사말 -->
+        <section class="mypage-welcome">
+            <div class="mypage-avatar">
+                <svg class="mypage-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10"/>
+                    <circle cx="12" cy="9" r="3"/>
+                    <path d="M6 19v-1a6 6 0 0 1 12 0v1"/>
+                </svg>
+            </div>
+
+            <div>
+                <h2><span th:text="${session.loginUser.nickName}">회원</span>님, 안녕하세요!</h2>
+                <p>EVI-ON과 함께 편리한 전기차 생활을 시작해 보세요.</p>
+            </div>
+        </section>
+
+        <div class="mypage-grid">
+
+            <!-- 내 회원 정보 -->
+            <section class="mypage-card">
+                <div class="mypage-card-title">
+                    <svg class="mypage-icon" viewBox="0 0 24 24">
+                        <circle cx="12" cy="8" r="4"/>
+                        <path d="M4 21c0-5 3.5-7 8-7s8 2 8 7"/>
+                    </svg>
+                    <h2>내 회원 정보</h2>
+                </div>
+
+                <div class="mypage-info">
+
+                    <!-- 아이디 -->
+                    <div class="mypage-info-row">
+                        <span class="info-label">아이디</span>
+                        <span class="info-value" th:text="${session.loginUser.id}">-</span>
+                    </div>
+
+                    <!-- 이름 -->
+                    <div class="mypage-info-row">
+                        <span class="info-label">이름</span>
+                        <span class="info-value" th:text="${session.loginUser.name}">-</span>
+                    </div>
+
+                    <!-- 닉네임 -->
+                    <div class="mypage-info-row">
+                        <span class="info-label">닉네임</span>
+                        <span class="info-value" th:text="${session.loginUser.nickName}">-</span>
+                    </div>
+
+                    <!-- 전화번호 -->
+                    <div class="mypage-info-row">
+                        <span class="info-label">전화번호</span>
+                        <span class="info-value" th:text="${#strings.substring(session.loginUser.phone, 0, 3) + '-' + #strings.substring(session.loginUser.phone, 3, 7) + '-' + #strings.substring(session.loginUser.phone, 7, 11)}">-</span>
+                    </div>
+
+                    <!-- 생년월일 -->
+                    <div class="mypage-info-row">
+                        <span class="info-label">생년월일</span>
+                        <span class="info-value" th:text="${#strings.substring(session.loginUser.birthDate, 0, 10)}">-</span>
+                    </div>
+
+                    <!-- 성별 -->
+                    <div class="mypage-info-row">
+                        <span class="info-label">성별</span>
+                        <span class="info-value" th:text="${session.loginUser.gender == 'M' ? '남성' : '여성'}">-</span>
+                    </div>
+
+                    <!-- 이메일 -->
+                    <div class="mypage-info-row">
+                        <span class="info-label">이메일</span>
+                        <span class="info-value" th:text="${session.loginUser.email}">-</span>
+                    </div>
+
+                    <!-- 내 차 커넥터 -->
+                    <div class="mypage-info-row">
+                        <span class="info-label">내 차 커넥터</span>
+                        <div class="info-value" th:switch="${session.loginUser.connectorType}">
+                            <span class="mypage-connector" th:case="'01'">DC차데모</span>
+                            <span class="mypage-connector" th:case="'02'">AC완속</span>
+                            <span class="mypage-connector" th:case="'04'">DC콤보</span>
+                            <span class="mypage-connector" th:case="'07'">AC3상</span>
+                            <span class="mypage-connector" th:case="'08'">DC콤보(완속)</span>
+                            <span class="mypage-connector" th:case="'09'">NACS</span>
+                            <span class="mypage-connector" th:case="*">미등록</span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- 회원 정보 수정 및 비밀번호 변경 -->
+                <div class="mypage-actions">
+                    <a class="mypage-btn mypage-btn-primary" th:href="@{/member/editMember}">회원 정보 수정</a>
+                    <button type="button" class="mypage-btn mypage-btn-outline" id="changePwdBtn">비밀번호 변경</button>
+                </div>
+            </section>
+
+            <!-- 즐겨찾기 충전소 -->
+            <section class="mypage-card">
+                <div class="mypage-card-title">
+                    <svg class="mypage-icon" viewBox="0 0 24 24">
+                        <path d="m12 2 3 6.5 7 .9-5.2 5 .9 7-5.7-3.4-5.7 3.4.9-7L2 9.4l7-.9Z"/>
+                    </svg>
+                    <h2>즐겨찾기 충전소</h2>
+                    <span class="mypage-count" th:text="${(favorites == null ? 0 : #lists.size(favorites)) + '개'}">0개</span>
+                </div>
+
+                <!-- 즐겨찾기 목록이 있는 경우 -->
+                <ul class="mypage-favorites" th:if="${favorites != null and !#lists.isEmpty(favorites)}">
+                    <li class="mypage-station" th:each="station : ${favorites}">
+                        <svg class="mypage-icon mypage-star" viewBox="0 0 24 24">
+                            <path d="m12 2 3 6.5 7 .9-5.2 5 .9 7-5.7-3.4-5.7 3.4.9-7L2 9.4l7-.9Z"/>
+                        </svg>
+
+                        <div class="mypage-station-content">
+                            <h3 th:text="${station.statNm}">충전소 이름</h3>
+                            <p th:text="${station.addr}">충전소 주소</p>
+
+                            <a class="mypage-detail" th:href="@{/map/mapview(statId=${station.statId},lat=${station.lat},lng=${station.lng},keyword=${station.statNm})}">
+                                상세 정보 보기
+                                <svg class="mypage-icon" viewBox="0 0 24 24">
+                                    <path d="m9 5 7 7-7 7"/>
+                                </svg>
+                            </a>
+                        </div>
+
+                        <button type="button" class="mypage-remove" title="즐겨찾기 삭제" th:data-station-id="${station.statId}">
+                            <svg class="mypage-icon" viewBox="0 0 24 24">
+                                <path d="M5 5l14 14M19 5 5 19"/>
+                            </svg>
+                        </button>
+                    </li>
+                </ul>
+
+                <!-- 즐겨찾기 목록이 없는 경우 -->
+                <div class="mypage-empty" th:if="${favorites == null or #lists.isEmpty(favorites)}">
+                    <svg class="mypage-icon" viewBox="0 0 24 24">
+                        <path d="m12 2 3 6.5 7 .9-5.2 5 .9 7-5.7-3.4-5.7 3.4.9-7L2 9.4l7-.9Z"/>
+                    </svg>
+
+                    <strong>등록된 즐겨찾기 충전소가 없습니다.</strong>
+                    <p>자주 이용하는 충전소를 즐겨찾기에 추가해 보세요.</p>
+                </div>
+
+                <!-- 충전소 찾기 화면 이동 -->
+                <div class="mypage-actions">
+                    <a class="mypage-btn mypage-btn-outline mypage-search" th:href="@{/map/mapview}">
+                        <svg class="mypage-icon" viewBox="0 0 24 24">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path d="m16.5 16.5 5 5"/>
+                        </svg>
+                        충전소 더 찾아보기
+                    </a>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- 회원 탈퇴 -->
+        <div class="mypage-withdraw">
+            <button type="button" id="withdrawBtn">회원 탈퇴</button>
+        </div>
+    </main>
+
+    <footer class="mypage-footer">
+        EVI-ON · 전기차 충전 서비스 플랫폼
+    </footer>
+
+    <script>
+        // 비밀번호 변경
+        document.getElementById('changePwdBtn').addEventListener('click', () => {
+            alert('비밀번호 변경 기능은 구현 예정입니다.');
+        });
+
+        // 회원 탈퇴
+        document.getElementById('withdrawBtn').addEventListener('click', () => {
+            alert('회원 탈퇴 기능은 구현 예정입니다.');
+        });
+
+        // 즐겨찾기 삭제
+        for(const btn of document.querySelectorAll('.mypage-remove')){
+            btn.addEventListener('click', () => {
+                alert('즐겨찾기 삭제 기능은 구현 예정입니다.');
+            });
+        }
+    </script>
+</body>
+</html>

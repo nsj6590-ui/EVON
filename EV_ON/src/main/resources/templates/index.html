@@ -624,7 +624,7 @@ justify-content:center;gap:13px;
 	
 <!--heaader-right 에있는 버튼 누를시 연결  -->
 <div id="transition-line" aria-hidden="true"></div>
-<main id="app" class="main"></main>
+<main id="app" class="main" th:data-map-url="@{/map/mapview}"></main>
 
 <footer class="footer">
 	<div class="footer-in wrap">
@@ -644,6 +644,7 @@ justify-content:center;gap:13px;
 
 <script th:inline="none">(()=>{'use strict';
 const $=s=>document.querySelector(s);
+const mapUrl = $('#app').dataset.mapUrl || '/map/mapview';
 const icon=(n,cls='')=>`
 	<svg class="icon ${cls}" aria-hidden="true"><use href="#i-${n}"></use></svg>`;
 const esc=s=>
@@ -692,7 +693,7 @@ const home=()=>`
 					<p class="backgroundcar-desc">전국 충전소 정보부터 전기차 생활 팁까지, EVI-ON에서 한눈에 확인하세요.</p>
 				</div>
 				
-				<form class="search-box backgroundcar-search">
+				<form id="home-map-search" class="search-box backgroundcar-search" action="${mapUrl}" method="get" data-form="map-search">
 					<span>
 						${icon('pin')}
 					</span>
@@ -705,12 +706,12 @@ const home=()=>`
 				<div class="quick-cities">
 					${['서울','경기','인천','부산']
 						.map(c=>`
-							<button class="city-chip" >
+							<button class="city-chip" type="submit" form="home-map-search" data-map-keyword="${c}">
 								${icon('pin','sm')} ${c}
 							</button>
 						`).join('')}
-					<button class="city-chip" >
-						전체 보기 ${icon('arrow','sm')}
+					<button class="city-chip" type="submit" form="home-map-search" data-map-keyword="">
+						지도 보기 ${icon('arrow','sm')}
 					</button>
 				</div>
 			</div>
@@ -936,7 +937,26 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.modal){state.
 document.addEventListener('change',e=>{if(e.target.id==='region-select'){state.region=e.target.value;render()}if(e.target.id==='sort-select'){state.sort=e.target.value;render()}if(e.target.id==='fast-only'){state.fast=e.target.checked;render()}
 if(e.target.id==='available-only'){state.available=e.target.checked;render()}});
 document.addEventListener('input',e=>{if(['calc-kwh','calc-rate'].includes(e.target.id)){const num=Number($('#calc-kwh')?.value)||0,rate=Number($('#calc-rate')?.value)||0;$('#calc-result').textContent=fmt(Math.round(num*rate))+'원'}});
-document.addEventListener('submit',e=>{const form=e.target.closest('[data-form]');if(!form)return;e.preventDefault();
+document.addEventListener('submit', e => {
+    const form = e.target.closest('[data-form]');
+    if (!form) return;
+    if (form.dataset.form === 'map-search') {
+        const input = form.elements.namedItem('keyword');
+        const city = e.submitter?.dataset.mapKeyword;
+        if (city === '') {
+            e.preventDefault();
+            window.location.assign(form.action);
+            return;
+        }
+        input.value = (city ?? input.value).trim();
+        if (!input.value) {
+            e.preventDefault();
+            window.alert('검색어를 입력해 주세요.');
+            input.focus();
+        }
+        return;
+    }
+    e.preventDefault();
 const kind=form.dataset.form;const data=new FormData(form);
 if(kind==='search'){state.query=String(data.get('keyword')||'').trim();state.visible=6;go('search')}
 if(kind==='write'){const title=String(data.get('title')||'').trim(),body=String(data.get('body')||'').trim();

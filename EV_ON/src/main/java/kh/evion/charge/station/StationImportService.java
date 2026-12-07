@@ -2,20 +2,18 @@ package kh.evion.charge.station;
 
 import java.io.StringReader;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.ResourceAccessException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 
-import kh.evion.charge.model.mapper.StationMapper;
 import kh.evion.charge.model.vo.Station;
 import kh.evion.charge.model.vo.StationPage;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +23,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class StationImportService {
 	private final StationAPIService stationAPIService;
-	private final StationMapper stationMapper;
+	private final StationSaveService stationSaveService;
 	// API 데이터 수신 및 XML 파싱
     public ArrayList<Station> parseStations() {
 
@@ -179,51 +177,11 @@ public class StationImportService {
 
         return nodes.item(0).getTextContent().trim();
     }
- // API에서 가져온 충전소를 DB에 저장
-    @Transactional
+    // API에서 가져온 충전소를 DB에 저장
     public int importStations() {
+    	ArrayList<Station> list = parseStations();
 
-        // 1. API 데이터 수신 및 파싱
-        ArrayList<Station> list = parseStations();
-
-        // 2. 중복 제거에 사용할 Map 생성
-        Map<String, Station> stationMap =
-                new LinkedHashMap<>();
-
-        // 3. statId 기준 중복 제거
-        for (Station station : list) {
-
-            stationMap.putIfAbsent(
-                station.getStatId(),
-                station
-            );
-        }
-
-        // 4. DB 처리 결과를 저장할 변수
-        int result = 0;
-
-        // 5. 중복 제거된 충전소 DB 저장
-        for (Station station : stationMap.values()) {
-
-            result += stationMapper.mergeStation(station);
-        }
-
-        // 6. 저장 결과 확인
-        System.out.println("파싱 데이터: " + list.size());
-
-        System.out.println(
-            "중복 제외 건수: " +
-            (list.size() - stationMap.size())
-        );
-
-        System.out.println(
-            "저장 대상 충전소: " + stationMap.size()
-        );
-
-        System.out.println("MERGE 처리 행 수: " + result);
-
-        return result;
-        
+        return stationSaveService.saveStations(list);
     }
     // 전체 API 페이지 수 계산
     public int calculateTotalPages(
@@ -241,5 +199,255 @@ public class StationImportService {
 
         return totalPages;
     }
+ // 여러 페이지의 충전소 데이터 수집
+    public ArrayList<Station> fetchStationPages(
+            int numOfRows, int maxPages) {
+
+        // 매개변수 검사
+        if (numOfRows <= 0 || maxPages <= 0) {
+            throw new IllegalArgumentException(
+                "잘못된 페이지 요청 값"
+            );
+        }
+
+        // 전체 수집 데이터를 저장할 목록
+        ArrayList<Station> allStations = new ArrayList<>();
+
+        // 첫 번째 페이지 호출
+        StationPage firstPage =
+        	    parseStationPageWithRetry(1, numOfRows);
+
+        // 전체 페이지 수 계산
+        int totalCount = firstPage.totalCount();
+
+        int totalPages =
+            calculateTotalPages(totalCount, numOfRows);
+
+        // 이번에 호출할 마지막 페이지
+        int endPage = Math.min(totalPages, maxPages);
+
+        System.out.println("전체 페이지: " + totalPages);
+        System.out.println("이번 수집 범위: " + endPage);
+
+        if (totalPages == 0) {
+            return allStations;
+        }
+
+        // 첫 번째 페이지 재사용
+        allStations.addAll(firstPage.stations());
+
+        // 두 번째 페이지부터 반복 호출
+        for (int pageNo = 2; pageNo <= endPage; pageNo++) {
+
+            // 다음 API 요청 전 1초 대기
+            waitBeforeNextRequest();
+
+            StationPage page =
+            	    parseStationPageWithRetry(pageNo, numOfRows);
+
+            allStations.addAll(page.stations());
+
+            System.out.println(
+                "수집 진행: " + pageNo + "/" + endPage
+            );
+        }
+
+        System.out.println(
+            "최종 수집 객체 수: " + allStations.size()
+        );
+
+        return allStations;
+    }
+ // 여러 페이지의 충전소 데이터를 페이지별로 DB에 저장
+    public int importStationPages(
+            int numOfRows, int maxPages) {
+
+        return importStationPages(
+            numOfRows, 1, maxPages
+        );
+    }
+ // 지정한 페이지부터 API 수집 및 DB 저장
+    public int importStationPages(
+            int numOfRows, int startPage, int maxPages) {
+
+        // 1. 매개변수 유효성 검사
+        if (numOfRows <= 0
+            || startPage <= 0
+            || maxPages <= 0) {
+
+            throw new IllegalArgumentException(
+                "잘못된 페이지 요청 값"
+            );
+        }
+
+        // 2. 시작 페이지 호출
+        System.out.println(
+            "API 요청 시작: " + startPage + "페이지"
+        );
+
+        StationPage firstPage =
+            parseStationPageWithRetry(startPage, numOfRows);
+
+        // 3. 전체 페이지 수 계산
+        int totalCount = firstPage.totalCount();
+
+        int totalPages =
+            calculateTotalPages(totalCount, numOfRows);
+
+        if (totalPages == 0 && startPage == 1) {
+            return 0;
+        }
+
+        // 4. 시작 페이지 범위 검사
+        if (startPage > totalPages) {
+
+            throw new IllegalArgumentException(
+                "시작 페이지가 전체 페이지 수를 초과했습니다."
+            );
+        }
+
+        // 5. 마지막 수집 페이지 계산
+        int endPage = (int) Math.min(
+            totalPages,
+            (long) startPage + maxPages - 1
+        );
+
+        int totalResult = 0;
+
+        System.out.println("전체 페이지: " + totalPages);
+        System.out.println("시작 페이지: " + startPage);
+        System.out.println("종료 페이지: " + endPage);
+
+        // 6. 시작 페이지 저장
+        totalResult += stationSaveService.saveStations(
+            firstPage.stations()
+        );
+
+        System.out.println(
+            "저장 완료 페이지: " + startPage
+        );
+
+        // 7. 다음 페이지부터 반복 호출 및 저장
+        for (int pageNo = startPage + 1;
+                 pageNo <= endPage;
+                 pageNo++) {
+
+            waitBeforeNextRequest();
+
+            System.out.println(
+                "API 요청 시작: " + pageNo + "페이지"
+            );
+
+            StationPage page =
+                parseStationPageWithRetry(pageNo, numOfRows);
+
+            int result =
+                stationSaveService.saveStations(
+                    page.stations()
+                );
+
+            totalResult += result;
+
+            System.out.println(
+                "저장 완료 페이지: " + pageNo
+            );
+
+            System.out.println(
+            	    "누적 MERGE 성공 처리 건수: " + totalResult
+            );
+        }
+
+        // 8. 최종 결과 반환
+        System.out.println("수집 및 저장 작업 완료");
+
+        return totalResult;
+    }
+ // API 요청 간격 조절
+    private void waitBeforeNextRequest() {
+
+        try {
+            Thread.sleep(1000);
+
+        } catch (InterruptedException e) {
+
+            Thread.currentThread().interrupt();
+
+            throw new IllegalStateException(
+                "API 수집 작업이 중단되었습니다.", e
+            );
+        }
+    }
+ // API 호출 실패 시 제한적으로 재시도
+    private StationPage parseStationPageWithRetry(
+            int pageNo, int numOfRows) {
+
+        int maxRetries = 2;
+        int retryCount = 0;
+
+        while (true) {
+
+            try {
+
+                return parseStationPage(pageNo, numOfRows);
+
+            } catch (HttpServerErrorException
+                    | ResourceAccessException e) {
+
+                // 재시도할 서버 오류인지 확인
+                if (e instanceof HttpServerErrorException serverError) {
+
+                    int status = serverError.getStatusCode().value();
+
+                    if (status != 500 && status != 502
+                        && status != 503 && status != 504) {
+
+                        throw e;
+                    }
+                }
+
+                // 최대 재시도 횟수 초과 여부 확인
+                if (retryCount >= maxRetries) {
+
+                    System.out.println(
+                        "API 수집 최종 실패: " + pageNo + "페이지"
+                    );
+
+                    throw e;
+                }
+
+                retryCount++;
+
+                System.out.println(
+                    "API 호출 실패: " + pageNo + "페이지"
+                );
+
+                System.out.println(
+                    "재시도 진행: " + retryCount + "/" + maxRetries
+                );
+
+                waitBeforeRetry(retryCount);
+            }
+        }
+    }
+ // 재시도 횟수에 따른 대기 시간 조절
+    private void waitBeforeRetry(int retryCount) {
+
+        long delay = 2000L * retryCount;
+
+        try {
+
+            Thread.sleep(delay);
+
+        } catch (InterruptedException e) {
+
+            Thread.currentThread().interrupt();
+
+            throw new IllegalStateException(
+                "API 재시도 작업이 중단되었습니다.", e
+            );
+        }
+    }
+    
+    
 }
 
