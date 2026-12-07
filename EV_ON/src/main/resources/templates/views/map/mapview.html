@@ -88,6 +88,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 /* 모바일 전용 UI: 배치만 변경 */
 #map-dock { display: contents; }
 #station-toggle { display: none; }
+#station-list.region-select #count, #station-list.region-select #stations { display: none; }
+#station-list.region-select #station-toggle { display: inline-block; }
 @media (max-width: 660px) {
 	/* 검색창 */
 	.search-pane { top: 8px; left: 8px; right: 8px; width: auto; max-height: 42%; padding: 9px; background: rgba(255, 255, 255, .96); }
@@ -105,7 +107,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	.search-pane section { margin-top: 8px; padding-top: 8px; }
 	#station-list h2 { display: none; }
 	#station-list .station-summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-	#station-list #count { margin: 0; font-size: .78rem; }
+	#station-list #count, #station-list #region-prompt { margin: 0; font-size: .78rem; }
+	#station-list.region-select h2 { display: block; }
 	#station-toggle { display: inline-block; padding: 4px 8px; min-height: 36px; font-size: .8rem; white-space: nowrap; }
 	#station-list:not(.expanded) #stations { display: none; }
 	/* 상세 정보 */
@@ -148,7 +151,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 				<div id="map" aria-label="네이버 충전소 지도"></div>
 				<div id="map-note"><strong>지도 로딩 중</strong><p>네이버 지도를 불러오는 중입니다.</p></div>
 				<aside class="search-pane" aria-label="충전소 검색">
-					<!-- 검색 UI: 지역명/충전소명 DB 검색은 보류, 주소(도로명/지번) 좌표 변환 코드만 유지. -->
+					<!-- 검색 UI: 지역명과 주소는 Geocoding 좌표 검색, 충전소명 DB 검색은 보류. -->
 					<form id="search-form">
 						<fieldset id="controls" disabled>
 							<legend>검색 기준</legend>
@@ -167,7 +170,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 					</section>
 					<!-- 검색 후보와 지도 범위 내 충전소 목록: 실제 DB 응답 형식 확정 후 연결 -->
 					<section id="candidates" hidden><h2 id="candidate-title">검색 후보</h2><ul id="choices"></ul></section>
-					<section id="station-list"><h2>지도 내 충전소</h2><div class="station-summary"><p id="count" class="muted">충전소 조회 대기 중</p><button id="station-toggle" type="button" aria-controls="stations" aria-expanded="false">목록 보기</button></div><ul id="stations"></ul></section>
+					<section id="station-list" hidden><h2 id="station-title">지도 내 충전소</h2><div class="station-summary"><p id="count" class="muted">충전소 조회 대기 중</p><p id="region-prompt" class="muted" hidden>이동할 지역을 선택해 주세요.</p><button id="station-toggle" type="button" aria-controls="stations" aria-expanded="false">목록 보기</button></div><ul id="stations"></ul><ul id="region-choices" hidden></ul></section>
 				</aside>
 			</div>
 			<!-- 지도 조작 및 범례 -->
@@ -188,9 +191,19 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	const config = {
 		styleId: ""
 	};
-	// 지역명 검색: 미완성, DB의 지역명 컬럼과 조회 규칙 확정 후 구현
+	// 지역명 검색: 네이버 Geocoding으로 지역 좌표 조회
 	async function requestRegionSearch(keyword) {
-		throw new Error("지역명 검색은 DB 연동 대기 중입니다.");
+		if (!naver.maps.Service?.geocode) throw new Error("Geocoding을 사용할 수 없습니다.");
+		return new Promise((resolve, reject) => {
+			naver.maps.Service.geocode({ query: keyword }, (status, response) => {
+				const rows = response?.v2?.addresses;
+				if (status !== naver.maps.Service.Status.OK || !Array.isArray(rows)) {
+					reject(new Error("지역명 조회 실패"));
+					return;
+				}
+				resolve(rows.map(a => ({ name: a.jibunAddress || a.roadAddress, addr: a.jibunAddress && a.roadAddress !== a.jibunAddress ? a.roadAddress : "", lat: a.y, lng: a.x })));
+			});
+		});
 	}
 	// 충전소명 검색: 미완성, DB의 충전소명 조회 및 응답 형식 확정 후 구현
 	async function requestStationSearch(keyword) {
@@ -211,8 +224,27 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	}
 	window.addEventListener("resize", measureMobile);
 	measureMobile();
-	// 모바일 충전소 목록 펼치기/접기: PC에서는 항상 목록을 표시
+	// 목록 창 닫기 및 충전소 목록 모드 복원
+	function closeStationList() {
+		const panel = byId("station-list");
+		panel.hidden = true;
+		panel.classList.remove("region-select", "expanded");
+		byId("station-title").textContent = "지도 내 충전소";
+		byId("region-prompt").hidden = true;
+		byId("region-choices").hidden = true;
+		byId("region-choices").replaceChildren();
+		byId("station-toggle").setAttribute("aria-controls", "stations");
+		byId("station-toggle").setAttribute("aria-expanded", "false");
+		byId("station-toggle").textContent = "목록 보기";
+	}
+	function closeRegionChoices() {
+		if (byId("station-list").classList.contains("region-select")) closeStationList();
+	}
 	byId("station-toggle").addEventListener("click", () => {
+		if (byId("station-list").classList.contains("region-select")) {
+			closeRegionChoices();
+			return;
+		}
 		const expanded = byId("station-list").classList.toggle("expanded");
 		byId("station-toggle").setAttribute("aria-expanded", String(expanded));
 		byId("station-toggle").textContent = expanded ? "목록 닫기" : "목록 보기";
@@ -343,6 +375,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	// 지도 범위 내 충전소 조회: DB 연동 필요
 	function refresh(announce = false) {
 		if (!mapReady) return;
+		const token = navigation;
+		if (announce) message("");
 		byId("count").textContent = "충전소 조회 중";
 		fetch('/charge/stations')
 			.then(response => {
@@ -396,22 +430,20 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
             	console.log("생성된 충전소 마커 개수:", stationCount);
             	// 충전소 목록 개수 표시
             	byId("count").textContent = "충전소 " + stationCount + "곳";
-            	if (announce) {
-            	    message("충전소 데이터를 가져왔습니다.");
-            	}
+				if (announce && token === navigation) byId("station-list").hidden = false;
 	        })
 		.catch(error => {
 			console.error(error);
 			byId("count").textContent = "충전소 조회 실패";
-			message(error.message);
 		});
 	}
 	// 공통 지도 이동: 주소 좌표/검색 결과/현재 위치 이동과 파란 위치 핀 처리
-	function showLocation(lat, lng, stationId) {
+	function showLocation(lat, lng, stationId, keepZoom = false) {
 		if (!mapReady || lat == null || lng == null || !String(lat).trim() || !String(lng).trim()) return false;
 		lat = Number(lat); lng = Number(lng);
 		if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180) return false;
 		const token = ++navigation;
+		closeRegionChoices();
 		closeDetail();
 		const point = new naver.maps.LatLng(lat, lng);
 		if (stationId && markers.has(String(stationId))) {
@@ -430,7 +462,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			if (token === navigation) refresh();
 		};
 		const listener = naver.maps.Event.addListener(map, "idle", settled);
-		map.setZoom(14, false);
+		if (!keepZoom) map.setZoom(14, false);
 		map.setCenter(point);
 		window.setTimeout(settled, 350);
 		return true;
@@ -439,17 +471,48 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	window.EvOnMap = { showLocation };
 	window.addEventListener("evon:station-selected", (event) => {
 		const result = event.detail ?? {};
-		if (!showLocation(result.lat, result.lng, result.statId ?? result.stat_id)) message("검색 결과의 좌표 또는 지도 연결 상태를 확인하세요.");
+		if (!showLocation(result.lat, result.lng, result.statId ?? result.stat_id)) console.warn("검색 결과의 좌표 또는 지도 연결 상태를 확인하세요.");
 	});
 	// 지역 검색 결과의 좌표 수신 지점: DB 검색 구현 후 활용 여부 결정
 	window.addEventListener("evon:region-selected", (event) => {
 		const result = event.detail ?? {};
-		if (!showLocation(result.lat, result.lng)) message("지역 검색 결과의 좌표 또는 지도 연결 상태를 확인하세요.");
+		if (!showLocation(result.lat, result.lng)) console.warn("지역 검색 결과의 좌표 또는 지도 연결 상태를 확인하세요.");
 	});
 	// 검색 후보 목록과 선택 이벤트: 지역명/충전소명 실제 응답 확정 필요
 	function candidates(rows, token, kind) {
 		if (navigation !== token) return;
 		if (!Array.isArray(rows)) throw new Error("검색 결과 응답 형식을 확인하세요.");
+		if (kind === "region") {
+			if (!rows.length) {
+				message("검색 결과가 없습니다.");
+				alert("검색 결과가 없습니다.");
+				return;
+			}
+			const select = item => {
+				if (token !== navigation) return;
+				if (showLocation(item.lat, item.lng, undefined, true)) {
+					message("검색한 위치로 이동했습니다.");
+				} else {
+					console.warn("이 결과에는 유효한 좌표가 없습니다.");
+				}
+			};
+			if (rows.length === 1) {
+				select(rows[0]);
+				return;
+			}
+			const list = byId("region-choices");
+			list.replaceChildren();
+			for (const item of rows) listButton(list, item.name, item.addr ?? "", () => select(item));
+			byId("station-title").textContent = "지역 선택";
+			byId("station-list").classList.add("region-select", "expanded");
+			byId("station-list").hidden = false;
+			byId("region-prompt").hidden = false;
+			list.hidden = false;
+			byId("station-toggle").setAttribute("aria-controls", "region-choices");
+			byId("station-toggle").setAttribute("aria-expanded", "true");
+			byId("station-toggle").textContent = "목록 닫기";
+			return;
+		}
 		const list = byId("choices");
 		list.replaceChildren();
 		const titles = { region: "지역명 검색 결과", station: "충전소명 검색 결과", address: "주소 검색 결과" };
@@ -461,26 +524,27 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			listButton(list, name, item.addr ?? "", () => {
 				if (token !== navigation) return;
 				if (kind === "station" && (stationId == null || !String(stationId).trim())) {
-					message("충전소 ID가 누락되었습니다. 검색 결과 형식을 확인하세요.");
+					console.warn("충전소 ID가 누락되었습니다. 검색 결과 형식을 확인하세요.");
 					return;
 				}
 				if (showLocation(item.lat, item.lng, stationId)) {
 					byId("candidates").hidden = true;
-					message("선택한 위치로 이동했습니다.");
+					message("검색한 위치로 이동했습니다.");
 				} else {
-					message("이 결과에는 유효한 좌표가 없습니다.");
+					console.warn("이 결과에는 유효한 좌표가 없습니다.");
 				}
 			});
 		}
-		message(rows.length ? "목록에서 지도에 표시할 위치를 선택하세요." : "검색 결과가 없습니다.");
+		message(rows.length ? "" : "검색 결과가 없습니다.");
 	}
 	// 새 검색을 시작하면 이전 검색 응답과 후보를 무효화
 	function beginSearch() {
 		const token = ++navigation;
 		byId("candidates").hidden = true;
 		byId("choices").replaceChildren();
+		closeStationList();
 		closeDetail();
-		message("검색 중입니다.");
+		message("");
 		return token;
 	}
 	// 주소 검색: 도로명/지번 좌표 확인, DB 및 추가 API 조회는 미구현
@@ -492,7 +556,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		const token = beginSearch();
 		if (mode === "address") {
 			if (!naver.maps.Service?.geocode) {
-				message("주소 검색을 사용할 수 없습니다. 네이버 Geocoding 설정을 확인하세요.");
+				console.warn("주소 검색을 사용할 수 없습니다. 네이버 Geocoding 설정을 확인하세요.");
 				return;
 			}
 			naver.maps.Service.geocode({ query: word }, (status, response) => {
@@ -506,7 +570,11 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		try {
 			const rows = mode === "region" ? await requestRegionSearch(word) : await requestStationSearch(word);
 			candidates(rows, token, mode);
-		} catch (error) { if (token === navigation) message(error.message); }
+		} catch (error) {
+			if (token !== navigation) return;
+			console.error(error);
+			if (mode === "region") alert("검색 중 오류가 발생했습니다.");
+		}
 	});
 	// 라디오 버튼을 변경하면 이전 검색 후보를 무효화하고 입력창 안내 문구만 변경
 	controls.addEventListener("change", (event) => {
@@ -514,25 +582,25 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		++navigation;
 		byId("candidates").hidden = true;
 		byId("choices").replaceChildren();
+		closeRegionChoices();
 		const placeholders = { region: "지역명 입력", station: "충전소명 입력", address: "도로명/지번 주소 입력" };
 		byId("word").placeholder = placeholders[event.target.value];
 		message("");
 	});
 	// 현재 위치 확인 및 지도 이동
 	byId("locate").addEventListener("click", () => {
-		if (!navigator.geolocation) { message("이 브라우저에서는 현재 위치를 사용할 수 없습니다."); return; }
-		const token = ++navigation;
-		message("현재 위치를 확인하는 중입니다.");
+		const token = beginSearch();
+		if (!navigator.geolocation) { message("현재 위치를 확인할 수 없습니다."); return; }
 		navigator.geolocation.getCurrentPosition(p => {
 			if (token !== navigation) return;
 			if (showLocation(p.coords.latitude, p.coords.longitude)) message("현재 위치로 이동했습니다.");
-			else message("현재 위치 좌표를 확인할 수 없습니다.");
+			else message("현재 위치를 확인할 수 없습니다.");
 		}, () => {
-			if (token === navigation) message("현재 위치를 확인할 수 없습니다. 위치 권한을 확인하거나 주소로 검색하세요.");
+			if (token === navigation) message("현재 위치를 확인할 수 없습니다.");
 		}, { timeout: 10000 });
 	});
 	// 수동 범위 갱신 및 상세 닫기: 자동 조회 정책은 아직 미확정
-	byId("refresh").addEventListener("click", () => { ++navigation; closeDetail(); refresh(true); });
+	byId("refresh").addEventListener("click", () => { beginSearch(); refresh(true); });
 	byId("close").addEventListener("click", closeDetail);
 	document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
 	// 지도 초기화 및 인증 실패 처리
@@ -558,9 +626,18 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 				note.hidden = true;
 				controls.disabled = byId("locate").disabled = false;
 				byId("refresh").disabled = false;
-				const incoming = new URLSearchParams(location.search);
-				byId("word").value = incoming.get("keyword") ?? "";
-				if (!showLocation(incoming.get("lat"), incoming.get("lng"), incoming.get("statId"))) refresh();
+				const url = new URL(location.href);
+				const incoming = url.searchParams;
+				const word = (incoming.get("keyword") ?? "").trim();
+				byId("word").value = word;
+				if (incoming.has("keyword")) {
+					incoming.delete("keyword");
+					history.replaceState(history.state, "", url);
+				}
+				if (!showLocation(incoming.get("lat"), incoming.get("lng"), incoming.get("statId"))) {
+					refresh();
+					if (word) byId("search-form").requestSubmit();
+				}
 			});
 		} catch { mapError(); }
 	}
