@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -66,8 +67,7 @@
         .result-count {font-size:14px;color:var(--sub);}
         .result-count strong {color:var(--green);}
         .search-form {display:flex;gap:8px;align-items:center;}
-        .search-form input,.sort-select {border:1px solid #cfddd3;background:white;color:var(--text);height:42px;border-radius:9px;padding:0 13px;}
-        .search-form input {width:260px;}
+        .search-form input {border:1px solid #cfddd3;background:white;color:var(--text);height:42px;border-radius:9px;padding:0 13px;width:260px;}
         .search-button {height:42px;background:var(--green);color:white;border:0;border-radius:9px;padding:0 20px;font-weight:750;}
         .search-button:hover {background:var(--deep);}
         .reset-button {height:42px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--sub);padding:0 13px;}
@@ -94,18 +94,15 @@
         .detail-body {padding:34px 44px;color:#35483b;font-size:16px;line-height:1.9;}
         .detail-body h3 {font-size:21px;color:var(--forest);margin:25px 0 8px;}
         .detail-body p {margin:0 0 17px;}
+        .detail-content {white-space:pre-wrap;overflow-wrap:break-word;}
         .detail-warning {background:#f1f7f2;padding:16px 18px;border-radius:10px;color:var(--sub);font-size:13px;margin-top:25px;}
         .detail-bottom {padding:0 44px 32px;display:flex;justify-content:space-between;align-items:center;}
         .tips-footer {border-top:1px solid var(--line);padding:25px 0;background:white;color:var(--sub);font-size:12px;}
         .tips-footer .tips-wrap {display:flex;justify-content:space-between;align-items:center;}
         .tips-footer strong {color:var(--forest);font-size:17px;display:block;}
         [hidden] {display:none!important;}
-        
-        
     </style>
 </head>
-
-
 
 <body>
     <!-- 팀 공용 상단바 사용 -->
@@ -121,109 +118,124 @@
                 <div class="edition">EVI-ON EDITORIAL<strong>SMART EV LIFE</strong>활용 팁 매거진</div>
             </div>
         </section>
-        
-        
+
         <section id="listView" aria-label="활용 팁 목록">
             <nav id="categoryBar" class="category-bar" aria-label="활용 팁 카테고리"></nav>
-            <section id="featuredSection" class="featured" aria-label="추천 및 인기 기사">
+            <section id="featuredSection" class="featured" aria-label="추천 및 최근 기사">
                 <div id="featuredArticle"></div>
                 <aside class="popular">
-                    <p class="section-kicker">TRENDING NOW</p>
-                    <h2>많이 읽는 활용 팁</h2>
+                    <p class="section-kicker">RECENT STORIES</p>
+                    <h2>최근 등록된 활용 팁</h2>
                     <div id="popularList" class="popular-list"></div>
                 </aside>
             </section>
-            
-            
-            <section id="editorSection" class="editor-picks" aria-label="에디터 추천">
+
+            <section id="editorSection" class="editor-picks" aria-label="추천 게시글">
                 <div class="section-heading">
-                    <div><p class="section-kicker">EDITOR'S PICK</p><h2>에디터가 고른 이야기</h2></div>
+                    <div><p class="section-kicker">MORE STORIES</p><h2>함께 읽으면 좋은 이야기</h2></div>
                     <p class="section-note">알아두면 좋은 전기차 생활 가이드</p>
                 </div>
                 <div id="editorPicks" class="pick-grid"></div>
             </section>
-            
-            
+
             <section id="latestSection" class="latest" aria-labelledby="latestTitle">
                 <div class="section-heading">
                     <div><p class="section-kicker">ALL STORIES</p><h2 id="latestTitle">최신 활용 팁</h2></div>
                     <p class="section-note">나에게 필요한 정보를 찾아보세요.</p>
                 </div>
-                
-                
                 <div class="list-controls">
                     <span id="resultCount" class="result-count" aria-live="polite"></span>
                     <form id="searchForm" class="search-form">
-                        <input id="searchInput" type="search" placeholder="제목 또는 내용 검색" aria-label="활용 팁 검색">
+                        <input id="searchInput" type="search" maxlength="100" placeholder="제목 또는 내용 검색" aria-label="활용 팁 검색">
                         <button class="search-button" type="submit">검색</button>
                         <button id="resetButton" class="reset-button" type="button">초기화</button>
-                        <select id="sortSelect" class="sort-select" aria-label="정렬 방식">
-                            <option value="latest">최신순</option>
-                            <option value="views">조회순</option>
-                        </select>
                     </form>
                 </div>
-                
-                
                 <div id="articleGrid" class="article-grid"></div>
                 <nav id="pagination" class="pagination" aria-label="목록 페이지"></nav>
             </section>
         </section>
-        
-        
+
         <section id="detailView" class="detail" aria-label="활용 팁 상세" hidden>
             <button id="backButton" class="back-button" type="button">← 목록으로 돌아가기</button>
             <article id="detailArticle" class="detail-box"></article>
         </section>
     </main>
-    
-    
-    <footer class="tips-footer"><div class="tips-wrap"><div><strong>EVI-ON</strong>함께 만드는 편리한 전기차 충전 생활.</div><span>매거진 시연 화면 · 게시글 및 조회수는 가상 데이터입니다.</span></div></footer>
-  
-  
+
+    <footer class="tips-footer"><div class="tips-wrap"><div><strong>EVI-ON</strong>함께 만드는 편리한 전기차 충전 생활.</div><span>EVI-ON MAGAZINE · EV LIFE GUIDE</span></div></footer>
+
     <script th:inline="none">
         var nav = document.getElementById("nav");
         if (nav) {
             nav.innerHTML = '<a class="nav-link" href="/">홈</a><a class="nav-link" href="/map/mapview">충전소 찾기</a><a class="nav-link active" href="/tips/list" aria-current="page">활용 팁</a><a class="nav-link" href="/board/list">자유 게시판</a>';
         }
 
-        
-        
-        // 가상 게시글
+        // 활용팁 게시글
         var articles = [
-            {id:1,category:"차량 관리",title:"겨울철 전기차, 얼마나 알고 계신가요?",description:"추운 날씨에도 당황하지 않도록 출발 전 준비부터 충전까지 살펴봅니다.",image:"/assets/winter.webp",date:"2026.12.04",views:1240,sections:[{title:"출발하기 전 준비",body:"차량에서 지원하는 예약 공조 기능을 확인해 보세요. 출발 전 실내 온도를 맞추고, 차량이 지원한다면 배터리 사전 온도 조절 기능도 활용할 수 있습니다."},{title:"주행 계획 세우기",body:"낮은 온도에서는 평소와 다른 주행 가능 거리가 표시될 수 있습니다. 장거리 주행 전 충전소 위치와 이용 가능 여부를 확인하고 여유 있게 계획을 세워 보세요."},{title:"충전하기 전에",body:"차량의 배터리 온도 조절 기능과 충전 안내를 확인하세요. 눈이나 얼음이 쌓인 충전구는 차량 설명서의 관리 방법에 따라 처리합니다."}]},
-            {id:2,category:"충전",title:"전기차 충전 요금을 아끼는 습관",description:"충전 요금표와 주차 조건을 함께 확인하는 실용적인 방법.",image:"/assets/charging.webp",date:"2026.12.03",views:1082,sections:[{title:"충전 단가 비교하기",body:"충전 사업자와 회원 여부에 따라 요금이 다를 수 있습니다. 충전 전 앱이나 충전기에 표시된 단가를 확인해 보세요."},{title:"주차 비용도 확인하기",body:"충전 요금 외에 주차 요금이나 충전 완료 후 추가 요금이 있는지 확인하면 전체 비용을 파악하는 데 도움이 됩니다."}]},
-            {id:3,category:"배터리",title:"배터리 수명을 생각한 충전 습관",description:"차량별 권장 충전 범위를 확인하고 내 생활 패턴에 맞춰 충전하세요.",image:"/assets/battery.webp",date:"2026.12.02",views:982,sections:[{title:"차량의 권장 충전 설정",body:"배터리 종류와 차량 제조사에 따라 권장 충전 방식이 다릅니다. 차량 설명서의 일상 충전 및 장거리 충전 권장 사항을 먼저 확인하세요."},{title:"필요한 만큼 계획적으로",body:"평소 이동 거리와 충전 가능 장소를 고려해 충전 일정을 정하면 불필요한 충전 대기를 줄일 수 있습니다."}]},
-            {id:4,category:"주행",title:"회생제동 제대로 이해하기",description:"차량이 감속할 때 에너지를 회수하는 기능의 기본을 알아봅니다.",image:"/assets/road.webp",date:"2026.12.01",views:856,sections:[{title:"회생제동의 기본",body:"회생제동은 감속 과정에서 운동 에너지의 일부를 전기 에너지로 회수하는 기능입니다. 회수량은 차량과 주행 상황에 따라 달라집니다."},{title:"안전이 먼저",body:"회생제동의 감속감은 설정과 노면 상황에 따라 다를 수 있습니다. 필요한 경우 브레이크 페달을 사용하고 충분한 안전거리를 유지하세요."}]},
-            {id:5,category:"충전",title:"급속 충전과 완속 충전, 무엇이 다를까?",description:"주차 시간과 이동 목적에 맞는 충전 방식을 선택해 보세요.",image:"/assets/station.webp",date:"2026.11.30",views:762,sections:[{title:"충전 방식 선택",body:"장시간 주차할 수 있는 곳에서는 완속 충전이 편리할 수 있으며 이동 중에는 급속 충전을 고려할 수 있습니다."},{title:"차량과 충전기 확인",body:"실제 충전 속도는 차량의 지원 출력, 충전기, 배터리 상태 등에 따라 달라집니다. 호환 여부를 먼저 확인하세요."}]},
-            {id:6,category:"차량 관리",title:"전기차 타이어 관리 체크리스트",description:"안전한 주행을 위해 공기압과 마모 상태를 꾸준히 살펴보세요.",image:"/assets/hero.webp",date:"2026.11.29",views:691,sections:[{title:"공기압 확인",body:"차량에 표시된 권장 공기압을 기준으로 확인하고, 측정 조건은 제조사의 안내를 따르세요."},{title:"타이어 상태 살피기",body:"마모가 고르지 않거나 손상이 의심된다면 정비소에서 점검을 받으세요."}]},
-            {id:7,category:"주행",title:"장거리 여행 전 충전 계획 세우기",description:"여행 경로의 충전소와 대체 충전 장소까지 준비하는 방법.",image:"/assets/coast.webp",date:"2026.11.28",views:580,sections:[{title:"경로 미리 확인",body:"주행 가능 거리와 목적지를 고려해 중간 충전 장소를 정하세요."},{title:"대체 장소 확보",body:"충전기 고장이나 대기가 있을 수 있으므로 주변의 다른 충전소도 함께 확인해 두세요."}]},
-            {id:8,category:"전기차 상식",title:"처음 전기차를 타는 분들을 위한 가이드",description:"충전구, 차량 표시 정보, 충전 앱을 차근차근 알아봅니다.",image:"/assets/hero.webp",date:"2026.11.27",views:463,sections:[{title:"기본 기능 익히기",body:"충전구 위치와 충전 상태 표시, 차량의 주행 모드를 설명서에서 확인하세요."},{title:"충전 앱 준비",body:"주로 이용하는 충전소의 사업자와 결제 방법을 확인하면 첫 충전이 한결 편해집니다."}]},
-            {id:9,category:"충전",title:"공용 충전소에서 지켜야 할 에티켓",description:"다른 운전자와 함께 쓰는 충전 공간을 배려하는 방법.",image:"/assets/station.webp",date:"2026.11.26",views:412,sections:[{title:"충전 공간 배려",body:"충전이 완료되면 현장 이용 규정에 따라 차량을 이동하고 다음 이용자가 사용할 수 있도록 배려하세요."},{title:"충전기 정리",body:"충전 종료 후 커넥터와 케이블을 지정된 위치에 정리하고 이상이 있으면 운영사에 알리세요."}]},
-            {id:10,category:"배터리",title:"장기간 주차할 때 확인할 사항",description:"차량을 오래 사용하지 않을 때 필요한 기본 점검 사항.",image:"/assets/battery.webp",date:"2026.11.25",views:389,sections:[{title:"보관 조건 확인",body:"장기 주차 전 제조사가 권장하는 배터리 충전 상태와 보관 방법을 확인하세요."},{title:"다시 운행하기 전",body:"차량 경고 표시와 타이어 상태, 충전량을 확인한 뒤 운행하세요."}]},
-            {id:11,category:"차량 관리",title:"비 오는 날 충전 전 확인할 사항",description:"충전 설비 상태와 현장의 안전 안내를 먼저 확인하세요.",image:"/assets/charging.webp",date:"2026.11.24",views:348,sections:[{title:"충전 설비 확인",body:"충전기와 케이블의 손상 여부를 살펴보고 현장과 제조사의 사용 안내를 따르세요."},{title:"위험 상황 피하기",body:"침수되었거나 파손된 충전 설비는 사용하지 말고 운영사에 문의하세요."}]},
-            {id:12,category:"전기차 상식",title:"전비는 어떤 의미일까요?",description:"전기차의 에너지 소비 효율을 이해하는 첫걸음.",image:"/assets/road.webp",date:"2026.11.23",views:301,sections:[{title:"전비 이해하기",body:"전비는 전기 에너지 사용량과 이동 거리의 관계를 나타냅니다. 표시 단위와 기준은 차량마다 다를 수 있습니다."},{title:"나의 주행 기록 살피기",body:"날씨와 주행 환경에 따라 전비가 달라질 수 있으므로 비슷한 조건에서의 기록을 비교해 보세요."}]}
+            {id:1,category:"차량 관리",title:"겨울철 전기차, 얼마나 알고 계신가요?",description:"추운 날씨에도 당황하지 않도록 출발 전 준비부터 충전까지 살펴봅니다.",image:"/assets/winter.webp",date:"2026.12.04",sections:[
+                {title:"출발하기 전 준비",body:"차량에서 지원하는 예약 공조 기능을 확인해 보세요. 출발 전 실내 온도를 맞추고, 차량이 지원한다면 배터리 사전 온도 조절 기능도 활용할 수 있습니다."},
+                {title:"주행 계획 세우기",body:"낮은 온도에서는 평소와 다른 주행 가능 거리가 표시될 수 있습니다. 장거리 주행 전 충전소 위치와 이용 가능 여부를 확인하고 여유 있게 계획을 세워 보세요."},
+                {title:"충전하기 전에",body:"차량의 배터리 온도 조절 기능과 충전 안내를 확인하세요. 눈이나 얼음이 쌓인 충전구는 차량 설명서의 관리 방법에 따라 처리합니다."}
+            ]},
+            {id:2,category:"충전",title:"전기차 충전 요금을 아끼는 습관",description:"충전 요금표와 주차 조건을 함께 확인하는 실용적인 방법.",image:"/assets/charging.webp",date:"2026.12.03",sections:[
+                {title:"충전 단가 비교하기",body:"충전 사업자와 회원 여부에 따라 요금이 다를 수 있습니다. 충전 전 앱이나 충전기에 표시된 단가를 확인해 보세요."},
+                {title:"주차 비용도 확인하기",body:"충전 요금 외에 주차 요금이나 충전 완료 후 추가 요금이 있는지 확인하면 전체 비용을 파악하는 데 도움이 됩니다."}
+            ]},
+            {id:3,category:"배터리",title:"배터리 수명을 생각한 충전 습관",description:"차량별 권장 충전 범위를 확인하고 내 생활 패턴에 맞춰 충전하세요.",image:"/assets/battery.webp",date:"2026.12.02",sections:[
+                {title:"차량의 권장 충전 설정",body:"배터리 종류와 차량 제조사에 따라 권장 충전 방식이 다릅니다. 차량 설명서의 일상 충전 및 장거리 충전 권장 사항을 먼저 확인하세요."},
+                {title:"필요한 만큼 계획적으로",body:"평소 이동 거리와 충전 가능 장소를 고려해 충전 일정을 정하면 불필요한 충전 대기를 줄일 수 있습니다."}
+            ]},
+            {id:4,category:"주행",title:"회생제동 제대로 이해하기",description:"차량이 감속할 때 에너지를 회수하는 기능의 기본을 알아봅니다.",image:"/assets/road.webp",date:"2026.12.01",sections:[
+                {title:"회생제동의 기본",body:"회생제동은 감속 과정에서 운동 에너지의 일부를 전기 에너지로 회수하는 기능입니다. 회수량은 차량과 주행 상황에 따라 달라집니다."},
+                {title:"안전이 먼저",body:"회생제동의 감속감은 설정과 노면 상황에 따라 다를 수 있습니다. 필요한 경우 브레이크 페달을 사용하고 충분한 안전거리를 유지하세요."}
+            ]},
+            {id:5,category:"충전",title:"급속 충전과 완속 충전, 무엇이 다를까?",description:"주차 시간과 이동 목적에 맞는 충전 방식을 선택해 보세요.",image:"/assets/station.webp",date:"2026.11.30",sections:[
+                {title:"충전 방식 선택",body:"장시간 주차할 수 있는 곳에서는 완속 충전이 편리할 수 있으며 이동 중에는 급속 충전을 고려할 수 있습니다."},
+                {title:"차량과 충전기 확인",body:"실제 충전 속도는 차량의 지원 출력, 충전기, 배터리 상태 등에 따라 달라집니다. 호환 여부를 먼저 확인하세요."}
+            ]},
+            {id:6,category:"차량 관리",title:"전기차 타이어 관리 체크리스트",description:"안전한 주행을 위해 공기압과 마모 상태를 꾸준히 살펴보세요.",image:"/assets/hero.webp",date:"2026.11.29",sections:[
+                {title:"공기압 확인",body:"차량에 표시된 권장 공기압을 기준으로 확인하고, 측정 조건은 제조사의 안내를 따르세요."},
+                {title:"타이어 상태 살피기",body:"마모가 고르지 않거나 손상이 의심된다면 정비소에서 점검을 받으세요."}
+            ]},
+            {id:7,category:"주행",title:"장거리 여행 전 충전 계획 세우기",description:"여행 경로의 충전소와 대체 충전 장소까지 준비하는 방법.",image:"/assets/coast.webp",date:"2026.11.28",sections:[
+                {title:"경로 미리 확인",body:"주행 가능 거리와 목적지를 고려해 중간 충전 장소를 정하세요."},
+                {title:"대체 장소 확보",body:"충전기 고장이나 대기가 있을 수 있으므로 주변의 다른 충전소도 함께 확인해 두세요."}
+            ]},
+            {id:8,category:"전기차 상식",title:"처음 전기차를 타는 분들을 위한 가이드",description:"충전구, 차량 표시 정보, 충전 앱을 차근차근 알아봅니다.",image:"/assets/hero.webp",date:"2026.11.27",sections:[
+                {title:"기본 기능 익히기",body:"충전구 위치와 충전 상태 표시, 차량의 주행 모드를 설명서에서 확인하세요."},
+                {title:"충전 앱 준비",body:"주로 이용하는 충전소의 사업자와 결제 방법을 확인하면 첫 충전이 한결 편해집니다."}
+            ]},
+            {id:9,category:"충전",title:"공용 충전소에서 지켜야 할 에티켓",description:"다른 운전자와 함께 쓰는 충전 공간을 배려하는 방법.",image:"/assets/station.webp",date:"2026.11.26",sections:[
+                {title:"충전 공간 배려",body:"충전이 완료되면 현장 이용 규정에 따라 차량을 이동하고 다음 이용자가 사용할 수 있도록 배려하세요."},
+                {title:"충전기 정리",body:"충전 종료 후 커넥터와 케이블을 지정된 위치에 정리하고 이상이 있으면 운영사에 알리세요."}
+            ]},
+            {id:10,category:"배터리",title:"장기간 주차할 때 확인할 사항",description:"차량을 오래 사용하지 않을 때 필요한 기본 점검 사항.",image:"/assets/battery.webp",date:"2026.11.25",sections:[
+                {title:"보관 조건 확인",body:"장기 주차 전 제조사가 권장하는 배터리 충전 상태와 보관 방법을 확인하세요."},
+                {title:"다시 운행하기 전",body:"차량 경고 표시와 타이어 상태, 충전량을 확인한 뒤 운행하세요."}
+            ]},
+            {id:11,category:"차량 관리",title:"비 오는 날 충전 전 확인할 사항",description:"충전 설비 상태와 현장의 안전 안내를 먼저 확인하세요.",image:"/assets/charging.webp",date:"2026.11.24",sections:[
+                {title:"충전 설비 확인",body:"충전기와 케이블의 손상 여부를 살펴보고 현장과 제조사의 사용 안내를 따르세요."},
+                {title:"위험 상황 피하기",body:"침수되었거나 파손된 충전 설비는 사용하지 말고 운영사에 문의하세요."}
+            ]},
+            {id:12,category:"전기차 상식",title:"전비는 어떤 의미일까요?",description:"전기차의 에너지 소비 효율을 이해하는 첫걸음.",image:"/assets/road.webp",date:"2026.11.23",sections:[
+                {title:"전비 이해하기",body:"전비는 전기 에너지 사용량과 이동 거리의 관계를 나타냅니다. 표시 단위와 기준은 차량마다 다를 수 있습니다."},
+                {title:"나의 주행 기록 살피기",body:"날씨와 주행 환경에 따라 전비가 달라질 수 있으므로 비슷한 조건에서의 기록을 비교해 보세요."}
+            ]}
         ];
-        
+
         var categories = ["전체","충전","배터리","차량 관리","주행","전기차 상식"];
         var selectedCategory = "전체";
         var keyword = "";
-        var sortType = "latest";
         var currentPage = 1;
         var pageSize = 6;
         var previousScroll = 0;
         var previousFocus = "";
 
-        
-        
         // HTML 코드와 일반 문자 구분
         function escapeHtml(value) {
             return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
         }
-   
-        
-   
-        
+
         // ID를 기준으로 게시글 찾기
         function getArticle(id) {
             for (var i = 0; i < articles.length; i++) {
@@ -233,18 +245,7 @@
             }
             return null;
         }
-        
-        
-        
-        
-        
-        
-        
-        function formatViews(views) {
-            return views.toLocaleString("ko-KR");
-        }
-        
-        
+
         function renderCategories() {
             var html = "";
             for (var i = 0; i < categories.length; i++) {
@@ -258,22 +259,21 @@
             }
             document.getElementById("categoryBar").innerHTML = html;
         }
-        
-        
-        
-        
-        
+
+        // 대표 게시글 및 추천 게시글
         function renderFeatured() {
             var item = getArticle(1);
-            document.getElementById("featuredArticle").innerHTML = '<button id="featureButton" type="button" class="feature-card" onclick="openArticle(1,this.id)"><img class="feature-photo" src="' + escapeHtml(item.image) + '" alt=""><div class="feature-copy"><div class="feature-kicker">FEATURED STORY · 이달의 추천</div><h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.description) + '</p><span class="feature-link">자세히 읽기 <span aria-hidden="true">→</span></span></div></button>';
+            document.getElementById("featuredArticle").innerHTML = '<button id="featureButton" type="button" class="feature-card" onclick="openArticle(1,this.id)"><img class="feature-photo" src="' + escapeHtml(item.image) + '" alt=""><div class="feature-copy"><div class="feature-kicker">FEATURED STORY · 최신 이야기</div><h2>' + escapeHtml(item.title) + '</h2><p>' + escapeHtml(item.description) + '</p><span class="feature-link">자세히 읽기 <span aria-hidden="true">→</span></span></div></button>';
+
             var popular = articles.slice();
-            popular.sort(function(a,b) {return b.views-a.views;});
+            popular.sort(function(a,b) {return b.date.localeCompare(a.date);});
             var html = "";
             for (var i = 0; i < 5 && i < popular.length; i++) {
                 var post = popular[i];
-                html += '<button id="popular' + post.id + '" type="button" class="popular-item" onclick="openArticle(' + post.id + ',this.id)"><span class="rank">0' + (i+1) + '</span><span class="popular-copy"><span class="popular-title">' + escapeHtml(post.title) + '</span><span class="popular-meta">' + escapeHtml(post.category) + ' · 조회 ' + formatViews(post.views) + '</span></span><img class="popular-thumb" src="' + escapeHtml(post.image) + '" alt=""></button>';
+                html += '<button id="popular' + post.id + '" type="button" class="popular-item" onclick="openArticle(' + post.id + ',this.id)"><span class="rank">0' + (i+1) + '</span><span class="popular-copy"><span class="popular-title">' + escapeHtml(post.title) + '</span><span class="popular-meta">' + escapeHtml(post.category) + ' · ' + escapeHtml(post.date) + '</span></span><img class="popular-thumb" src="' + escapeHtml(post.image) + '" alt=""></button>';
             }
             document.getElementById("popularList").innerHTML = html;
+
             var picks = [getArticle(2),getArticle(3)];
             html = "";
             for (var j = 0; j < picks.length; j++) {
@@ -282,9 +282,8 @@
             }
             document.getElementById("editorPicks").innerHTML = html;
         }
-        
-        
-        
+
+        // 검색 조건에 맞는 게시글 찾기
         function getFilteredArticles() {
             var result = [];
             for (var i = 0; i < articles.length; i++) {
@@ -301,16 +300,10 @@
                 }
                 result.push(item);
             }
-            if (sortType === "views") {
-                result.sort(function(a,b) {return b.views-a.views;});
-            } else {
-                result.sort(function(a,b) {return b.date.localeCompare(a.date);});
-            }
+            result.sort(function(a,b) {return b.date.localeCompare(a.date);});
             return result;
         }
-        
-        
-        
+
         function renderList() {
             var showHighlights = selectedCategory === "전체" && keyword === "";
             document.getElementById("featuredSection").hidden = !showHighlights;
@@ -320,17 +313,19 @@
             } else {
                 document.getElementById("latestTitle").textContent = "활용 팁 검색 결과";
             }
+
             var result = getFilteredArticles();
             var totalPages = Math.max(1,Math.ceil(result.length/pageSize));
             if (currentPage > totalPages) {
                 currentPage = totalPages;
             }
             document.getElementById("resultCount").innerHTML = '전체 <strong>' + result.length + '</strong>개의 이야기';
+
             var html = "";
             var start = (currentPage-1)*pageSize;
             for (var i = start; i < Math.min(start+pageSize,result.length); i++) {
                 var item = result[i];
-                html += '<button id="article' + item.id + '" type="button" class="article-card" onclick="openArticle(' + item.id + ',this.id)"><img src="' + escapeHtml(item.image) + '" alt=""><div class="article-copy"><span class="article-category">' + escapeHtml(item.category) + '</span><h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.description) + '</p><div class="article-meta"><span>' + escapeHtml(item.date) + '</span><span>조회 ' + formatViews(item.views) + '</span></div></div></button>';
+                html += '<button id="article' + item.id + '" type="button" class="article-card" onclick="openArticle(' + item.id + ',this.id)"><img src="' + escapeHtml(item.image) + '" alt=""><div class="article-copy"><span class="article-category">' + escapeHtml(item.category) + '</span><h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.description) + '</p><div class="article-meta"><span>' + escapeHtml(item.date) + '</span><span>자세히 읽기 →</span></div></div></button>';
             }
             if (result.length === 0) {
                 html = '<div class="empty">검색 조건에 맞는 활용 팁이 없습니다.<br>다른 검색어나 카테고리를 선택해 보세요.</div>';
@@ -338,10 +333,7 @@
             document.getElementById("articleGrid").innerHTML = html;
             renderPagination(totalPages,result.length);
         }
-        
-        
-        
-        
+
         function renderPagination(totalPages,count) {
             var html = "";
             if (count > 0) {
@@ -360,9 +352,7 @@
             }
             document.getElementById("pagination").innerHTML = html;
         }
-        
-        
-        
+
         function selectCategory(index) {
             selectedCategory = categories[index];
             currentPage = 1;
@@ -370,9 +360,7 @@
             renderList();
             document.getElementById("categoryBar").children[index].focus();
         }
-        
-        
-        
+
         function changePage(page) {
             var totalPages = Math.max(1,Math.ceil(getFilteredArticles().length/pageSize));
             if (page < 1 || page > totalPages) {return;}
@@ -380,31 +368,28 @@
             renderList();
             document.getElementById("latestSection").scrollIntoView({block:"start"});
         }
-        
-        
-        
-        
+
+        // 게시글 상세보기
         function openArticle(id,sourceId) {
             var item = getArticle(id);
             if (!item) {return;}
             previousScroll = window.scrollY;
             previousFocus = sourceId;
-            item.views++;
-            var html = '<div class="detail-head"><span class="article-category">' + escapeHtml(item.category) + '</span><h2>' + escapeHtml(item.title) + '</h2><p class="detail-description">' + escapeHtml(item.description) + '</p><div class="article-meta"><span>EVI-ON 편집부 · ' + escapeHtml(item.date) + '</span><span>조회 ' + formatViews(item.views) + '</span></div></div><img class="detail-image" src="' + escapeHtml(item.image) + '" alt=""><div class="detail-body">';
+
+            var html = '<div class="detail-head"><span class="article-category">' + escapeHtml(item.category) + '</span><h2>' + escapeHtml(item.title) + '</h2><p class="detail-description">' + escapeHtml(item.description) + '</p><div class="article-meta"><span>EVI-ON MAGAZINE</span><span>' + escapeHtml(item.date) + '</span></div></div><img class="detail-image" src="' + escapeHtml(item.image) + '" alt=""><div class="detail-body">';
             for (var i = 0; i < item.sections.length; i++) {
                 html += '<h3>' + escapeHtml(item.sections[i].title) + '</h3><p>' + escapeHtml(item.sections[i].body) + '</p>';
             }
-            html += '<div class="detail-warning">시연용 콘텐츠입니다. 차량별 세부 사용 방법과 안전 수칙은 제조사의 공식 사용설명서를 우선해 주세요.</div></div><div class="detail-bottom"><button class="back-button" type="button" onclick="closeArticle()">← 목록으로</button><span class="section-note">EVI-ON MAGAZINE</span></div>';
+            html += '<div class="detail-warning">차량별 세부 사용 방법과 안전 수칙은 제조사의 공식 사용설명서를 우선해 주세요.</div></div><div class="detail-bottom"><button class="back-button" type="button" onclick="closeArticle()">← 목록으로</button><span class="section-note">EVI-ON MAGAZINE</span></div>';
+
             document.getElementById("detailArticle").innerHTML = html;
             document.getElementById("listView").hidden = true;
             document.getElementById("detailView").hidden = false;
             window.scrollTo(0,0);
             document.getElementById("backButton").focus({preventScroll:true});
         }
-        
-        
-        
-        
+
+        // 목록으로 돌아가기
         function closeArticle() {
             document.getElementById("detailView").hidden = true;
             document.getElementById("listView").hidden = false;
@@ -414,54 +399,27 @@
             if (focusTarget) {focusTarget.focus({preventScroll:true});}
             window.scrollTo(0,previousScroll);
         }
-        
+
         document.getElementById("searchForm").addEventListener("submit",function(event) {
             event.preventDefault();
             keyword = document.getElementById("searchInput").value.trim();
             currentPage = 1;
             renderList();
         });
-        
-        document.getElementById("sortSelect").addEventListener("change",function() {
-            sortType = this.value;
-            currentPage = 1;
-            renderList();
-        });
-        
+
         document.getElementById("resetButton").addEventListener("click",function() {
             selectedCategory = "전체";
             keyword = "";
-            sortType = "latest";
             currentPage = 1;
             document.getElementById("searchInput").value = "";
-            document.getElementById("sortSelect").value = "latest";
             renderCategories();
             renderList();
         });
-        
-        
-        
+
         document.getElementById("backButton").addEventListener("click",closeArticle);
         renderCategories();
         renderFeatured();
         renderList();
-        
-        
     </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

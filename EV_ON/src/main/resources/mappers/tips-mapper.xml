@@ -1,8 +1,121 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE mapper
-    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="kh.evion.tips.model.mapper.TipsMapper">
+
+    <!-- 게시글 데이터 연결 -->
+    <resultMap id="tipsMap" type="java.util.HashMap">
+        <id property="id" column="BOARD_NO" javaType="long"/>
+        <result property="title" column="BOARD_TITLE" javaType="string"/>
+        <result property="description" column="DESCRIPTION" javaType="string"/>
+        <result property="category" column="CATEGORY" javaType="string"/>
+        <result property="image" column="IMAGE" javaType="string"/>
+        <result property="date" column="WRITE_DATE" javaType="string"/>
+    </resultMap>
+
+    <!-- 게시글 상세 데이터 -->
+    <resultMap id="detailMap" type="java.util.HashMap" extends="tipsMap">
+        <result property="content" column="BOARD_CONTENT" javaType="string" jdbcType="CLOB"/>
+    </resultMap>
+
+    <!-- 게시글 조회 컬럼 -->
+    <sql id="tipColumns">
+        BOARD_NO,
+        BOARD_TITLE,
+        DBMS_LOB.SUBSTR(BOARD_CONTENT, 120, 1) AS DESCRIPTION,
+        TO_CHAR(BOARD_DATE, 'YYYY.MM.DD') AS WRITE_DATE,
+
+        CASE BOARD_CATEGORY
+            WHEN 'TIP_CHARGING' THEN '충전'
+            WHEN 'TIP_BATTERY' THEN '배터리'
+            WHEN 'TIP_CARE' THEN '차량 관리'
+            WHEN 'TIP_DRIVING' THEN '주행'
+            WHEN 'TIP_INFO' THEN '전기차 상식'
+        END AS CATEGORY,
+
+        CASE BOARD_CATEGORY
+            WHEN 'TIP_CHARGING' THEN '/assets/charging.webp'
+            WHEN 'TIP_BATTERY' THEN '/assets/battery.webp'
+            WHEN 'TIP_CARE' THEN '/assets/winter.webp'
+            WHEN 'TIP_DRIVING' THEN '/assets/road.webp'
+            WHEN 'TIP_INFO' THEN '/assets/hero.webp'
+        END AS IMAGE
+    </sql>
+
+    <!-- 활용팁 게시글 구분 -->
+    <sql id="tipCondition">
+        BOARD_CATEGORY IN (
+            'TIP_CHARGING',
+            'TIP_BATTERY',
+            'TIP_CARE',
+            'TIP_DRIVING',
+            'TIP_INFO'
+        )
+    </sql>
+
+    <!-- 검색 조건 -->
+    <sql id="searchCondition">
+        WHERE <include refid="tipCondition"/>
+
+        <if test="category != null and category != ''">
+            AND BOARD_CATEGORY =
+            CASE #{category}
+                WHEN '충전' THEN 'TIP_CHARGING'
+                WHEN '배터리' THEN 'TIP_BATTERY'
+                WHEN '차량 관리' THEN 'TIP_CARE'
+                WHEN '주행' THEN 'TIP_DRIVING'
+                WHEN '전기차 상식' THEN 'TIP_INFO'
+            END
+        </if>
+
+        <if test="keyword != null and keyword != ''">
+            AND (
+                INSTR(LOWER(BOARD_TITLE), LOWER(#{keyword})) > 0
+                OR DBMS_LOB.INSTR(LOWER(BOARD_CONTENT), LOWER(#{keyword})) > 0
+            )
+        </if>
+    </sql>
+
+    <!-- 전체 게시글 개수 조회 -->
+    <select id="count" resultType="long">
+        SELECT COUNT(*)
+        FROM BOARD
+        <include refid="searchCondition"/>
+    </select>
+
+    <!-- 게시글 목록 조회 -->
+    <select id="list" resultMap="tipsMap">
+        SELECT <include refid="tipColumns"/>
+        FROM BOARD
+        <include refid="searchCondition"/>
+        ORDER BY BOARD_DATE DESC NULLS LAST, BOARD_NO DESC
+        OFFSET #{offset} ROWS FETCH NEXT 6 ROWS ONLY
+    </select>
+
+    <!-- 대표 게시글 및 추천 게시글 조회 -->
+    <select id="highlights" resultMap="tipsMap">
+        SELECT <include refid="tipColumns"/>
+        FROM BOARD
+        WHERE <include refid="tipCondition"/>
+        ORDER BY BOARD_DATE DESC NULLS LAST, BOARD_NO DESC
+
+        <choose>
+            <when test="type == 'featured'">
+                FETCH FIRST 1 ROWS ONLY
+            </when>
+            <otherwise>
+                OFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 게시글 상세 조회 -->
+    <select id="detail" resultMap="detailMap">
+        SELECT <include refid="tipColumns"/>,
+               BOARD_CONTENT
+        FROM BOARD
+        WHERE BOARD_NO = #{id}
+        AND <include refid="tipCondition"/>
+    </select>
 
 </mapper>
