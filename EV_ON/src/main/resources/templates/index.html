@@ -657,14 +657,11 @@ const save=(key,v)=>{
 	catch{}
 };
 
-const stations=[
-//	{id:'s1',name:'서울숲 공영주차장 충전소',city:'서울',district:'성동구',addr:'서울특별시 성동구 서울숲 일대 (가상)',distance:1.2,stars:4.8,reviews:312,fast:4,slow:6,available:8,price:340,parking:'무료',method:'DC 콤보 / AC 완속',x:53,y:39},
+const stations=[//전기차 정보.소식
 ];
-const articles=[
-//	{id:'a1',type:'info',category:'전기차 기초',title:'완속 충전과 급속 충전, 무엇이 다를까요?',desc:'충전기 출력과 주행 패턴에 맞춘 충전 방식 선택하기',img:'assets/coast.webp',date:'2026.11.18',content:'완속 충전은 장시간 주차하는 동안 배터리를 충전할 때 유용합니다. 급속 충전은 이동 중 빠르게 에너지를 보충할 때 활용할 수 있습니다. 실제 충전 속도는 차량, 배터리 온도, 충전 상태 및 충전기에 따라 달라집니다.'},
+const articles=[//자유 게시판
 ];
-const seedPosts=[
-//	{id:1001,category:'후기',title:'',author:'초록드라이브',date:'2026.11.20',likes:12,comments:[{author:'충전초보',body:'정보 감사합니다!'}],body:'시연용 게시글입니다. 충전소를 방문할 때는 충전기 상태와 주차 조건을 먼저 확인해 보세요.'},
+const seedPosts=[//검색하기
 ];
 
 const state={page:'home',query:'',region:'전체',sort:'distance',fast:false,available:false,selected:'s1',visible:6,infoCat:'전체',tipCat:'전체',postCat:'전체',
@@ -672,7 +669,7 @@ const state={page:'home',query:'',region:'전체',sort:'distance',fast:false,ava
 			admin:{active:false,expires:0,timer:null,reads:0,cpu:21.4,ram:43.8,conn:7,last:''}};
 	if(!state.posts.some(p=>p.id===1005)) state.posts.push({...seedPosts[4]});
 
-const pages=[['info','전기차 정보'],['tips','활용 팁'],['intro','EVI-ON 소개']];
+const pages=[['info','전기차 정보'],['berry','블랙베리기능'],['intro','EVI-ON 소개']];
 
 const navRender=()=>
 	$('#nav').innerHTML=pages.map(([k,v])=>`
@@ -793,12 +790,7 @@ return `
 const stationCard=s=>`<div class="station-item ${state.selected===s.id?'selected':''}" tabindex="0" role="button" aria-label="${esc(s.name)} 선택">
 <img class="station-photo" src="assets/station.webp" alt="충전소 예시 이미지">
 <div class="station-meta"><h3>${esc(s.name)}</h3><p>${esc(s.addr)}</p>
-	<div class="info-line">
-		<span class="tag ${s.available?'':'orange'}">${s.available?'사용 가능 '+s.available+'기':'모두 사용 중'}</span>
-		<span class="muted">${icon('star','sm')} ${s.stars}</span>
-		<span class="muted">${s.fast?'급속 '+s.fast+'기':'완속 전용'}</span>
-		<span class="muted">${s.distance}km</span>
-	</div>
+
 </div>
 <div class="station-actions">
 	<button class="tiny-button ${state.favorites.has(s.id)?'active':''}" title="즐겨찾기" aria-label="즐겨찾기">${icon('heart','sm')}</button>
