@@ -1,16 +1,45 @@
 package kh.evion.map.controller;
 
+import java.util.List;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import kh.evion.charge.model.vo.Station;
+import kh.evion.map.model.service.MapService;
+import kh.evion.map.model.vo.Maps;
+import lombok.RequiredArgsConstructor;
 
 @Controller
+@RequiredArgsConstructor
 @RequestMapping("/map")
 public class MapController {
 
-    @GetMapping("/mapview")
-    public String mapView() {
+	private final MapService mService;
 
-        return "views/map/mapview";
-    }
+	@GetMapping("/mapview")
+	public String mapView() {
+		return "views/map/mapview";
+	}
+
+	// 지도 범위 내 충전소 및 충전기 정보 조회
+	@ResponseBody
+	@GetMapping("/stations")
+	public List<Maps> selectStationsInArea(
+			@RequestParam("south") double south,
+			@RequestParam("north") double north,
+			@RequestParam("west") double west,
+			@RequestParam("east") double east) {
+		return mService.selectStationsWithChargers(south, north, west, east);
+	}
+
+	// 충전소명 검색
+	@ResponseBody
+	@GetMapping("/searchStation")
+	public List<Station> searchStation(@RequestParam("keyword") String keyword) {
+		return mService.searchStation(keyword);
+	}
 }
