@@ -86,10 +86,32 @@ public class StationImportService {
             //모든 item 요소 선택
             NodeList items =
                     xmlDoc.getElementsByTagName("item");
+         // 현재 페이지에서 예상되는 데이터 개수 계산
+            long offset = (long) (pageNo - 1) * numOfRows;
 
+            long remainingCount = totalCount - offset;
+
+            int expectedCount = (int) Math.max(
+                0,
+                Math.min(numOfRows, remainingCount)
+            );
+
+            // 실제 API 수신 데이터 개수
+            int receivedCount = items.getLength();
+
+            // 응답 데이터 개수 검사
+            if (receivedCount != expectedCount) {
+
+                throw new IllegalStateException(
+                    "API 응답 건수 불일치"
+                    + " / 페이지: " + pageNo
+                    + " / 예상: " + expectedCount
+                    + " / 실제: " + receivedCount
+                );
+            }
             //반복문을 통한 데이터 추출
             for (int i = 0; i < items.getLength(); i++) {
-
+            	
                 Element item = (Element) items.item(i);
 
                 String statId = getTagValue(item, "statId");

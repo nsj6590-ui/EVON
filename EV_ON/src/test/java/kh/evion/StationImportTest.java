@@ -89,6 +89,25 @@ class StationImportTest {
             "전체 수집 및 저장 시간: " + elapsedTime + "ms"
         );
     }
-    
+    @Test
+    void nationalStationImportTest() {
+
+        int numOfRows = 700;
+        int startPage = 1;
+        int maxPages = Integer.MAX_VALUE;
+
+        long startTime = System.nanoTime();
+
+        int result =
+            stationImportService.importStationPages(
+                numOfRows, startPage, maxPages
+            );
+
+        long elapsedTime =
+            (System.nanoTime() - startTime) / 1_000_000;
+
+        System.out.println("최종 MERGE 성공 처리 건수: " + result);
+        System.out.println("전체 수집 및 저장 시간: " + elapsedTime + "ms");
+    }
     
 }
