@@ -1,9 +1,12 @@
 package kh.evion;
 
+import java.util.ArrayList;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import kh.evion.charge.model.vo.Station;
 import kh.evion.charge.model.vo.StationPage;
 import kh.evion.charge.station.StationImportService;
 
@@ -45,5 +48,20 @@ class StationImportTest {
         System.out.println("페이지당 요청 개수: " + numOfRows);
 
         System.out.println("전체 페이지 수: " + totalPages);
+    }
+    @Test
+    void multiplePageTest() {
+
+        int numOfRows = 50;
+        int maxPages = 3;
+
+        ArrayList<Station> list =
+            stationImportService.fetchStationPages(
+                numOfRows, maxPages
+            );
+
+        System.out.println(
+            "최종 수집 결과: " + list.size()
+        );
     }
 }

@@ -2,20 +2,16 @@ package kh.evion.charge.station;
 
 import java.io.StringReader;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 
-import kh.evion.charge.model.mapper.StationMapper;
 import kh.evion.charge.model.vo.Station;
 import kh.evion.charge.model.vo.StationPage;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +21,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class StationImportService {
 	private final StationAPIService stationAPIService;
-	private final StationMapper stationMapper;
+	private final StationSaveService stationSaveService;
 	// API 데이터 수신 및 XML 파싱
     public ArrayList<Station> parseStations() {
 
@@ -179,51 +175,11 @@ public class StationImportService {
 
         return nodes.item(0).getTextContent().trim();
     }
- // API에서 가져온 충전소를 DB에 저장
-    @Transactional
+    // API에서 가져온 충전소를 DB에 저장
     public int importStations() {
+    	ArrayList<Station> list = parseStations();
 
-        // 1. API 데이터 수신 및 파싱
-        ArrayList<Station> list = parseStations();
-
-        // 2. 중복 제거에 사용할 Map 생성
-        Map<String, Station> stationMap =
-                new LinkedHashMap<>();
-
-        // 3. statId 기준 중복 제거
-        for (Station station : list) {
-
-            stationMap.putIfAbsent(
-                station.getStatId(),
-                station
-            );
-        }
-
-        // 4. DB 처리 결과를 저장할 변수
-        int result = 0;
-
-        // 5. 중복 제거된 충전소 DB 저장
-        for (Station station : stationMap.values()) {
-
-            result += stationMapper.mergeStation(station);
-        }
-
-        // 6. 저장 결과 확인
-        System.out.println("파싱 데이터: " + list.size());
-
-        System.out.println(
-            "중복 제외 건수: " +
-            (list.size() - stationMap.size())
-        );
-
-        System.out.println(
-            "저장 대상 충전소: " + stationMap.size()
-        );
-
-        System.out.println("MERGE 처리 행 수: " + result);
-
-        return result;
-        
+        return stationSaveService.saveStations(list);
     }
     // 전체 API 페이지 수 계산
     public int calculateTotalPages(
@@ -240,6 +196,62 @@ public class StationImportService {
         );
 
         return totalPages;
+    }
+ // 여러 페이지의 충전소 데이터 수집
+    public ArrayList<Station> fetchStationPages(
+            int numOfRows, int maxPages) {
+
+        // 매개변수 검사
+        if (numOfRows <= 0 || maxPages <= 0) {
+            throw new IllegalArgumentException(
+                "잘못된 페이지 요청 값"
+            );
+        }
+
+        // 전체 수집 데이터를 저장할 목록
+        ArrayList<Station> allStations = new ArrayList<>();
+
+        // 첫 번째 페이지 호출
+        StationPage firstPage =
+            parseStationPage(1, numOfRows);
+
+        // 전체 페이지 수 계산
+        int totalCount = firstPage.totalCount();
+
+        int totalPages =
+            calculateTotalPages(totalCount, numOfRows);
+
+        // 이번에 호출할 마지막 페이지
+        int endPage = Math.min(totalPages, maxPages);
+
+        System.out.println("전체 페이지: " + totalPages);
+        System.out.println("이번 수집 범위: " + endPage);
+
+        if (totalPages == 0) {
+            return allStations;
+        }
+
+        // 첫 번째 페이지 재사용
+        allStations.addAll(firstPage.stations());
+
+        // 두 번째 페이지부터 반복 호출
+        for (int pageNo = 2; pageNo <= endPage; pageNo++) {
+
+            StationPage page =
+                parseStationPage(pageNo, numOfRows);
+
+            allStations.addAll(page.stations());
+
+            System.out.println(
+                "수집 진행: " + pageNo + "/" + endPage
+            );
+        }
+
+        System.out.println(
+            "최종 수집 객체 수: " + allStations.size()
+        );
+
+        return allStations;
     }
 }
 
