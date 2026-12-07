@@ -205,7 +205,7 @@
 	                    <div class="full" id="emailConfirmDiv" style="display:none;">
 	                        <div class="input-group">
 	                        	<div class="email-input-wrap">
-		                            <input type="text" class="form-control" id="verifyNum" placeholder="인증번호 입력" required>
+		                            <input type="text" class="form-control" id="verifyNum" placeholder="인증번호 입력">
 		                            <span id="emailTimer">05:00</span>
 	                        	</div>
 	                            
@@ -274,7 +274,7 @@
 				checkResult.innerText = '아이디는 8자 이상 입력하셔야 합니다.';
 				checkResult.style.color = 'red';
 			} else{
-				fetch(`/member/checkValue?column=${obj.id}&value=${obj.value.trim()}`)
+				fetch(`/member/checkValue?column=${obj.id}&value=${encodeURIComponent(obj.value.trim())}`)
 				.then(res => res.json())
 				.then(data => {
 					if(data == 0){
@@ -329,22 +329,25 @@
 					pwdLengthCheck.style.color = 'red';
 				} else{
 					pwdLengthCheck.innerText = '';
-					pwdLengthCheck.style.color = 'none';
+					pwdLengthCheck.style.color = '';
 				}
 			});
 			
-			document.getElementById('pwdConfirm').addEventListener('change', (e) => {
-				if(e.target.value.trim() == ''){
-					pwdCheckResult.innerText = '비밀번호를 확인해주세요.';
-					pwdCheckResult.style.color = '#718078';
-				}else if(pwd.value == e.target.value){
-					pwdCheckResult.innerText = '비밀번호가 일치합니다.';
-					pwdCheckResult.style.color = 'green';
-				} else {
-					pwdCheckResult.innerText = '비밀번호가 일치하지 않습니다.';
-					pwdCheckResult.style.color = 'red';
-				}
-			});
+			const checkPwd = () => {
+			    if(pwdConfirm.value == ''){
+			        pwdCheckResult.innerText = '비밀번호를 확인해주세요.';
+			        pwdCheckResult.style.color = '#718078';
+			    } else if(pwd.value == pwdConfirm.value){
+			        pwdCheckResult.innerText = '비밀번호가 일치합니다.';
+			        pwdCheckResult.style.color = 'green';
+			    } else{
+			        pwdCheckResult.innerText = '비밀번호가 일치하지 않습니다.';
+			        pwdCheckResult.style.color = 'red';
+			    }
+			};
+
+			pwd.addEventListener('input', checkPwd);
+			pwdConfirm.addEventListener('input', checkPwd);
 			
 			phone.addEventListener('input', (e) => {
 				e.target.value = e.target.value.replace(/\D/g, '');
@@ -447,8 +450,16 @@
 		    const checkVerifyNum = document.getElementById('checkVerifyNum');
 		    document.getElementById('verifyBtn').addEventListener('click', () => {
 		    	const verifyNum = document.getElementById('verifyNum').value;
+		    	
+		    	if(verifyNum.trim() == ''){
+		    	    alert('인증번호를 입력해주세요.');
+		    	    document.getElementById('verifyNum').focus();
+		    	    return;
+		    	}
+		    	
+		    	verifiedEmail = '';
 		    	checkVerifyNum.innerText = '';
-		    	checkVerifyNum.style.color = 'none';
+		    	checkVerifyNum.style.color = '';
 		    	fetch('/member/emailConfirm', {
 		    		method: 'post',
 		    	    headers: {'content-type': 'application/x-www-form-urlencoded'},
@@ -515,8 +526,8 @@
 				} else if(idCheckResult.style.color != 'green'){
 					e.preventDefault();
 					alert('아이디 중복 여부를 확인해 주세요.');
-					idCheckResult.focus();
-				} else if(pwdLengthCheck.style.color == 'red'){
+					id.focus();
+				} else if(pwd.value.length < pwd.minLength){
 					e.preventDefault();
 					alert('비밀번호는 8자 이상 입력하셔야 합니다.');
 					pwd.focus();
@@ -527,24 +538,20 @@
 				} else if(nickNameCheckResult.style.color != 'green'){
 					e.preventDefault();
 					alert('닉네임 중복 여부를 확인해 주세요.');
-					nickNameCheckResult.focus();
+					document.getElementById('nickName').focus();
 				} else if(phone.value.length < phone.maxLength){
 					e.preventDefault();
 					alert('전화번호를 입력해 주세요.');
 					phone.focus();
-				} else if(checkVerifyNum.style.color != 'green'){
-					e.preventDefault();
-					alert('이메일 인증을 완료해주세요.');
-					checkVerifyNum.focus();
-				} else if(verifiedEmail != currentEmail){
-					e.preventDefault();
-					alert('인증받은 이메일과 입력한 이메일이 다릅니다. 다시 이메일 인증을 진행해주세요.');
-					document.getElementById('emailId').focus();
 				} else if(verifiedEmail == ''){
 					e.preventDefault();
 					alert('이메일 인증을 진행해주세요.');
 					document.getElementById('emailId').focus();
-				}
+				} else if(verifiedEmail != currentEmail){
+					e.preventDefault();
+					alert('인증받은 이메일과 입력한 이메일이 다릅니다. 다시 이메일 인증을 진행해주세요.');
+					document.getElementById('emailId').focus();
+				} 
 			});
 		}
 	</script>
