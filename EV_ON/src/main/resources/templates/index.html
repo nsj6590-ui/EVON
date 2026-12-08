@@ -664,13 +664,6 @@ const state={page:'home',query:'',region:'전체',sort:'distance',fast:false,ava
 			};
 	if(!state.posts.some(p=>p.id===1005)) state.posts.push({...seedPosts[4]});
 
-const pages=[['info','전기차 정보'],['berry','블랙베리기능'],['intro','EVI-ON 소개']];
-
-const navRender=()=>
-	$('#nav').innerHTML=pages.map(([k,v])=>`
-			<button class="nav-link ${state.page===k?'active':''}" data-page="${k}">
-			${v}</button>`)
-			.join('');
 const demoText={};
 const sampleCity=(city)=>{
 	state.query='';state.region=city;state.visible=6;go('search')};
@@ -758,7 +751,6 @@ const home=()=>`
 </div>
 </section>`;
 
-
 const filtered=()=>{
 	let rows=stations.filter(s=>(state.region==='전체'||s.city===state.region)&&(!state.fast||s.fast>0)&&(!state.available||s.available>0));
 	const q=state.query.trim().toLowerCase();
@@ -772,8 +764,7 @@ return `
 			<button 
 				title="${esc(s.name)}" 
 				class="map-pin ${state.selected===s.id?'active':''}" 
-				style="left:${s.x}%;top:${s.y}%;" 
-				
+				style="left:${s.x}%;top:${s.y}%;" 				
 			>
 				${icon('zap','sm')}
 			</button>
@@ -798,8 +789,6 @@ function search(){const list=filtered();const s=list.find(v=>v.id===state.select
 return `<h1>충전소 검색</h1>
 <div class="filter-bar">
 </div>`}
-
-
 
 const catTabs=(cats,current,key)=>`<div class="category-pills">
 	${cats.map(c=>`<button class="pill ${current===c?'active':''}" data-action="${key}:${c}">${c}
@@ -839,16 +828,16 @@ const about=()=>{};
 return `<div class="modal-backdrop" data-action="close-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-label="상세 화면">${body}</div></div>`;}
 
 const modalRender=()=>{const root=$('#modal-root');root.innerHTML=modalHTML();document.body.style.overflow=state.modal?'hidden':''};
-function render(){
-	navRender();
-	$('#nav').classList.toggle('open',state.menu);
-	$('#user-label').textContent=state.nickname?'마이정보':'로그인';
-	const views={home,search,info,tips,community,about};
-	$('#app').innerHTML=(views[state.page]||home)();
-	
-	modalRender();
-	
-	}
+function render() {
+
+    const views = {
+        home, search, info, tips, community, about
+    };
+    $('#app').innerHTML =
+        (views[state.page] || home)();
+
+    modalRender();
+}
 function go(page){
 	state.page=page;
 	state.menu=false;
@@ -885,8 +874,6 @@ if(action==='calculator'){state.modal={type:'calculator'};modalRender();return}
 if(action==='clear-search'){state.query='';state.region='전체';
 	state.fast=false;state.available=false;state.visible=6;render();return}
 if(action==='more'){state.visible+=6;render();return}
-
-
 
 if(action.startsWith('favorite:')){favorite(action.slice(9));return}
 if(action.startsWith('detail:')){state.modal={type:'detail',id:action.slice(7)};modalRender();return}
