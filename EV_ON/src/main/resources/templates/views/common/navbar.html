@@ -1,38 +1,7 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-
 <head>
-    <meta charset="UTF-8">
-</head>
-
-<body>
-	<th:block th:replace="~{views/common/adminSymbol}"></th:block>
-<header class="header" th:fragment="navbar">
-	<div class="header-in">
-		<button type="button" class="logo" aria-label="EVI-ON 홈"
-        	th:data-home-url="@{/}" onclick="window.location.href = this.dataset.homeUrl">
-	  		<img th:src="@{/png/i-leaf-preview.png}" width="35" height="35" alt="">
-	  		EVI-ON
-	  	</button>
-	  	
-		<div class="header-right"><nav class="nav" id="nav" aria-label="서비스 메뉴"></nav>
-		 	 <div class="header-actions">
-		 	 	<!-- nav:전체 태그 -->
-		 	 	<a class="btn white sm nav-login-btn" 
-		 	 		href="/community" th:href="@{/member/login}">
-		 	 		<span id="user-label">로그인</span>
-		 	 	</a> 
-		 	 		
-		 	 	<a class="btn sm nav-signup-btn"
-  					th:href="@{/member/enroll}">
-  					<span id="newUser-label">회원가입</span>
-  				</a>
-  				
-				
-			</div>
-		</div>
-	</div>
-</header>
+<meta charset="UTF-8">
 <!-- 상단바 & 검색버튼 디자인  -->
 <style th:fragment="navbarStyles">
 
@@ -145,6 +114,36 @@
 	    width: 104px;height: 38px;padding: 0;margin: 0;display: inline-flex;align-items: center;
 	    justify-content: center; font-size: 13px;line-height: 1; border-radius: 9px;box-sizing: border-box}
 </style>
+</head>
+
+<body>
+	<th:block th:replace="~{views/common/adminSymbol}"></th:block>
+<header class="header" th:fragment="navbar">
+	<div class="header-in">
+		<button type="button" class="logo" aria-label="EVI-ON 홈"
+        	th:data-home-url="@{/}" onclick="window.location.href = this.dataset.homeUrl">
+	  		<img th:src="@{/png/i-leaf-preview.png}" width="35" height="35" alt="">
+	  		EVI-ON
+	  	</button>
+	  	
+		<div class="header-right">
+			<nav class="nav" id="nav" aria-label="서비스 메뉴"></nav>
+		 	<div class="header-actions" >
+		 	 	
+		 	 	<a class="btn white sm nav-login-btn" 
+		 	 	th:href="@{/member/login}">
+		 	 		<span id="user-label">로그인</span>
+		 	 	</a> 
+		 	 		
+		 	 	<a class="btn sm nav-signup-btn"
+  					th:href="@{/member/enroll}">
+  					<span id="newUser-label">회원가입</span>
+  				</a>
+  								
+			</div>
+		</div>
+	</div>
+</header>
 
 </body>
 </html>

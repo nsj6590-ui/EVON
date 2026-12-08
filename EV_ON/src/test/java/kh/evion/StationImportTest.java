@@ -27,7 +27,7 @@ class StationImportTest {
     @Test
     void pageTest() {
 
-        int numOfRows = 700;
+        int numOfRows = 800;
 
         StationPage page =
             stationImportService.parseStationPage(1, numOfRows);
@@ -52,7 +52,7 @@ class StationImportTest {
     @Test
     void multiplePageTest() {
 
-        int numOfRows = 700;
+        int numOfRows = 800;
         int maxPages = 3;
 
         ArrayList<Station> list =
@@ -92,21 +92,29 @@ class StationImportTest {
     @Test
     void nationalStationImportTest() {
 
-        int numOfRows = 700;
-        int startPage = 1;
+        int numOfRows = 800;
+
+        // 50페이지까지 저장 완료했으므로 51페이지부터 시작
+        int startPage = 51;
+
+        // 실제 전체 페이지 수를 넘지 않도록
+        // Service의 Math.min()에서 제한함
         int maxPages = Integer.MAX_VALUE;
 
         long startTime = System.nanoTime();
 
         int result =
             stationImportService.importStationPages(
-                numOfRows, startPage, maxPages
+                numOfRows,
+                startPage,
+                maxPages
             );
 
         long elapsedTime =
             (System.nanoTime() - startTime) / 1_000_000;
 
-        System.out.println("최종 MERGE 성공 처리 건수: " + result);
+        System.out.println("재시작 페이지: " + startPage);
+        System.out.println("최종 MERGE 처리 건수: " + result);
         System.out.println("전체 수집 및 저장 시간: " + elapsedTime + "ms");
     }
     
