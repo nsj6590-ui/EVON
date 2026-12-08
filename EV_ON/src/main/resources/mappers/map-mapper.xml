@@ -1,20 +1,25 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kh.evion.map.model.mapper.MapMapper">
-
 	<!-- 지도 범위 내 충전소 조회 -->
 	<select id="selectStationsInArea" resultType="kh.evion.charge.model.vo.Station">
 		select stat_id, stat_nm, lat, lng, zcode
-		from stat
-		where lat between #{south} and #{north}
-		and lng between #{west} and #{east}
+		from (
+			select stat_id, stat_nm, lat, lng, zcode
+			from stat
+			where lat between #{south} and #{north}
+			and lng between #{west} and #{east}
+			order by power(lat - (#{south} + #{north}) / 2, 2)
+			       + power((lng - (#{west} + #{east}) / 2)
+			               * cos((#{south} + #{north}) * acos(-1) / 360), 2),
+			         stat_id
+		)
+		where rownum &lt;= 100
 	</select>
-
 	<!-- 충전소명 검색 -->
 	<select id="searchStation" resultType="kh.evion.charge.model.vo.Station">
 		select stat_id, stat_nm, lat, lng, zcode
 		from stat
 		where stat_nm like '%' || #{keyword} || '%'
 	</select>
-
 </mapper>
