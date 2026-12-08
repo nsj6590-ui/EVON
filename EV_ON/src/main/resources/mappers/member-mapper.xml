@@ -5,7 +5,7 @@
 	<insert id="insertMember">
 		insert into member
 		values(#{id}, #{pwd}, #{name}, #{phone}, #{birthDate}, #{gender}, #{email}, sysdate, sysdate,
-				'Y', #{nickName}, #{connectorType})
+				'Y', #{nickName}, #{connectorType}, null, 'N')
 	</insert>
 
 	<select id="checkValue">
@@ -37,4 +37,10 @@
 		from member
 		where id = #{id} and status = 'Y'
 	</select>
+	
+	<update id="updateProfile">
+		update member
+		set profile = #{profile}
+		where id = #{id} and status = 'Y'
+	</update>
 </mapper>

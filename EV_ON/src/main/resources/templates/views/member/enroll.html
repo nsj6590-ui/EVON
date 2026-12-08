@@ -298,18 +298,30 @@
 			const pwdCheckResult = document.getElementById('pwdCheckResult');
 			const phone = document.getElementById('phone');
 			
+			id.addEventListener('keydown', (e) => {
+			    if(e.ctrlKey || e.metaKey) return;
+			    if(e.isComposing || e.keyCode == 229 || e.key == 'Process'){
+			        e.preventDefault();
+			        return;
+			    }
+			    if(e.key.length == 1 && !/^[a-zA-Z0-9]$/.test(e.key)){
+			        e.preventDefault();
+			    }
+			});
+
 			id.addEventListener('input', (e) => {
-				if(e.isComposing) return;
+			    if(e.isComposing) return;
 			    e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
 			});
-			
+
 			id.addEventListener('compositionend', (e) => {
 			    e.target.value = e.target.value.replace(/[^a-zA-Z0-9]/g, '');
 			});
-			
+
 			id.addEventListener('change', (e) => {
-				checkValue(e.target);
+			    checkValue(e.target);
 			});
+			
 			document.getElementById('nickName').addEventListener('change', (e) => {
 				checkValue(e.target);
 			});

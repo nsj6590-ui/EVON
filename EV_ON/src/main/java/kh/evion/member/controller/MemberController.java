@@ -1,5 +1,11 @@
 package kh.evion.member.controller;
 
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -8,6 +14,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
@@ -21,7 +28,10 @@ import lombok.RequiredArgsConstructor;
 public class MemberController {
 	
 	private final MemberService mService;
-	private final BCryptPasswordEncoder bcrypt; 
+	private final BCryptPasswordEncoder bcrypt;
+	
+	@Value("${file.upload.path}")
+	private String uploadPath;
 	
 	@GetMapping("/enroll")
 	public String enroll() {
@@ -116,22 +126,116 @@ public class MemberController {
 	}
 	
 	@GetMapping("/myPage")
-	public String myPage(HttpSession session, RedirectAttributes ra) {
-
-	    if(session.getAttribute("loginUser") == null) {
-	    	ra.addFlashAttribute("msg", "해당 페이지는 로그인해야 접속 가능합니다.");
-	        return "redirect:/member/login";
-	    }
-
+	public String myPage(HttpSession session) {
 	    return "views/member/myPage";
 	}
 	
 	@GetMapping("editMember")
-	public String editMember(HttpSession session, RedirectAttributes ra) {
-		if(session.getAttribute("loginUser") == null) {
-	    	ra.addFlashAttribute("msg", "해당 페이지는 로그인해야 접속 가능합니다.");
-	        return "redirect:/member/login";
-	    }
+	public String editMember(HttpSession session) {
 		return "views/member/editMember";
+	}
+	
+	@PostMapping("updateProfile")
+	public String updateProfile(@RequestParam("profileFile") MultipartFile file, HttpSession session, RedirectAttributes ra) {
+		 Member m = (Member)session.getAttribute("loginUser");
+
+		 if(file.isEmpty()){
+		        ra.addFlashAttribute("msg", "이미지를 선택해주세요.");
+		        return "redirect:/member/myPage";
+	    }
+
+	    File folder = new File(uploadPath, "profile");
+
+	    if(!folder.exists()){
+	        folder.mkdirs();
+	    }
+
+	    String oldProfile = m.getProfile();
+
+	    SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
+	    int ranNum = (int)(Math.random()*100000);
+
+	    String originFileName = file.getOriginalFilename();
+
+	    if(originFileName == null || originFileName.lastIndexOf(".") == -1){
+	        ra.addFlashAttribute("msg", "올바른 이미지 파일을 선택해주세요.");
+	        return "redirect:/member/myPage";
+	    }
+
+	    String extension = originFileName.substring(originFileName.lastIndexOf(".")).toLowerCase();
+
+	    if(!extension.equals(".jpg") && !extension.equals(".jpeg") && !extension.equals(".png") && !extension.equals(".webp")){
+	        ra.addFlashAttribute("msg", "이미지 파일만 등록할 수 있습니다.");
+	        return "redirect:/member/myPage";
+	    }
+
+	    String renameFileName = sdf.format(new Date()) + ranNum + extension;
+
+	    File saveFile = new File(folder, renameFileName);
+	    try{
+	        file.transferTo(saveFile);
+	    }catch(IllegalStateException | IOException e){
+	        e.printStackTrace();
+	        saveFile.delete();
+
+	        ra.addFlashAttribute("msg", "이미지 저장에 실패했습니다.");
+	        return "redirect:/member/myPage";
+	    }
+	    m.setProfile(renameFileName);
+	    int result;
+	    try{
+	        result = mService.updateProfile(m);
+	    }catch(RuntimeException e){
+	        e.printStackTrace();
+	        result = 0;
+	    }
+	    if(result > 0){
+	    	if(oldProfile != null){
+	            File f = new File(folder, oldProfile);
+	            if(f.isFile() && !f.delete()){
+	                System.err.println("기존 프로필 이미지 삭제 실패");
+	            }
+	        }
+	        session.setAttribute("loginUser", m);
+	        ra.addFlashAttribute("msg", "프로필 이미지가 변경되었습니다.");
+	    }else{
+	        saveFile.delete();
+	        m.setProfile(oldProfile);
+	        ra.addFlashAttribute("msg", "프로필 이미지 변경에 실패했습니다.");
+	    }
+
+	    return "redirect:/member/myPage";
+	}
+	
+	@PostMapping("deleteProfile")
+	public String deleteProfileImage(HttpSession session, RedirectAttributes ra) {
+
+	    Member m = (Member)session.getAttribute("loginUser");
+
+	    String oldProfile = m.getProfile();
+
+	    if(oldProfile == null){
+	        return "redirect:/member/myPage";
+	    }
+
+	    Member updateMember = new Member();
+	    updateMember.setId(m.getId());
+	    updateMember.setProfile(null);
+
+	    int result = mService.updateProfile(updateMember);
+
+	    if(result > 0){
+	        File folder = new File(uploadPath, "profile");
+	        if(oldProfile.matches("[a-zA-Z0-9-]+\\.(jpg|jpeg|png|webp)")){
+	            File f = new File(folder, oldProfile);
+	            f.delete();
+	        }
+	        m.setProfile(null);
+	        session.setAttribute("loginUser", m);
+	        ra.addFlashAttribute("msg", "기본 이미지로 변경되었습니다.");
+	    }else{
+	        ra.addFlashAttribute("msg", "프로필 이미지 변경에 실패했습니다.");
+	    }
+	    return "redirect:/member/myPage";
 	}
 }

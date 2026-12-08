@@ -21,4 +21,5 @@ public class Member {
 	private String email;
 	private String nickName;
 	private String connectorType;
+	private String profile;
 }
