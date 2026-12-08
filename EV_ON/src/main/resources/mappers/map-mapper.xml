@@ -4,17 +4,16 @@
 	<!-- 지도 범위 내 충전소 조회 -->
 	<select id="selectStationsInArea" resultType="kh.evion.charge.model.vo.Station">
 		select stat_id, stat_nm, lat, lng, zcode
-		from (
-			select stat_id, stat_nm, lat, lng, zcode
-			from stat
-			where lat between #{south} and #{north}
-			and lng between #{west} and #{east}
-			order by power(lat - (#{south} + #{north}) / 2, 2)
-			       + power((lng - (#{west} + #{east}) / 2)
-			               * cos((#{south} + #{north}) * acos(-1) / 360), 2),
-			         stat_id
-		)
-		where rownum &lt;= 100
+		from stat
+		where lat between #{south} and #{north}
+		and lng between #{west} and #{east}
+		<if test="zoom &lt; 15"> and rownum &lt;= 100 </if>
+	</select>
+	<!-- 선택한 충전소 ID 조회 -->
+	<select id="selectStationById" resultType="kh.evion.charge.model.vo.Station">
+		select stat_id, stat_nm, lat, lng, zcode
+		from stat
+		where stat_id = #{statId}
 	</select>
 	<!-- 충전소명 검색 -->
 	<select id="searchStation" resultType="kh.evion.charge.model.vo.Station">

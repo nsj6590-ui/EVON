@@ -41,18 +41,22 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 :where(#app) li button { width: 100%; margin-top: 5px; text-align: left; }
 :where(#app) li small { display: block; color: var(--muted); }
 /* 지도 조작 버튼, 지도 영역, 로딩 안내와 마커 디자인 */
-.map-tools, .legend { display: flex; align-items: center; flex-wrap: wrap; }
+.map-tools { display: flex; align-items: center; flex-wrap: wrap; }
 .map-tools { justify-content: flex-end; gap: 8px; }
 .map-stage { position: relative; width: 100%; height: 100%; }
 #map { position: relative; z-index: 0; height: 100%; background-color: #edf3ee; }
 #map-note { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; padding: 20px; color: #405b49; }
 #map-note strong { font-size: 1.2rem; }
-.legend span { display: inline-flex; gap: 5px; align-items: center; }
-.legend b, .marker { display: inline-grid; place-items: center; border-radius: 50%; color: #fff; font: bold 16px/1 system-ui; width: 21px; height: 21px; }
-.available { background: #167447; }
+.status-icon, .marker { display: inline-grid; place-items: center; border-radius: 50%; color: #fff; font: bold 16px/1 system-ui; width: 21px; height: 21px; }
+.available { background: #83BD42; }
 .blocked { background: #ab4a08; }
 .unknown { background: #5f6c65; }
-.marker { width: 32px; height: 32px; border: 2px solid white; box-shadow: 0 1px 5px #1235; font-size: 22px; }
+.status-line { display: flex; align-items: center; gap: 6px; }
+.marker { background: #167447; width: 32px; height: 32px; border: 2px solid white; box-shadow: 0 1px 5px #1235; font-size: 22px; }
+.station-marker { display: inline-block; line-height: 0; transform-origin: center; transition: transform 0.15s ease; }
+.station-marker.emphasized { transform: scale(1.25); }
+.station-marker .selection-ring { opacity: 0; pointer-events: none; }
+.station-marker.selected .selection-ring { opacity: 1; }
 .location-pin { display: block; width: 15px; height: 15px; border: 2px solid white; border-radius: 50%; background: #2459b8; box-shadow: 0 0 0 3px #286bd444; }
 .tooltip { padding: 5px 10px; font-size: .88rem; }
 /* 상세 패널: 실제 상세 정보는 DB/API 연동 후 표시 */
@@ -78,12 +82,11 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 #app > h1 { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
 .layout, .map-pane { width: 100%; height: 100%; }
 .layout { overflow: hidden; background: white; }
-.map-tools, .legend, #message:not(:empty) {
+.map-tools, #message:not(:empty) {
 	position: absolute; z-index: 1001; background: rgba(255, 255, 255, .82);
 	border: 1px solid rgba(185, 203, 191, .85); border-radius: 8px;
 }
 .map-tools { top: 12px; right: 12px; padding: 6px; }
-.legend { bottom: 24px; left: 12px; padding: 8px; gap: 10px; font-size: .85rem; }
 #message:not(:empty) { right: 12px; bottom: 24px; max-width: calc(100% - 390px); padding: 6px 10px; font-size: .88rem; }
 /* 모바일 전용 UI: 배치만 변경 */
 #map-dock { display: contents; }
@@ -126,7 +129,6 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	#map-dock .map-tools { display: flex; padding: 0; border: 0; background: transparent; }
 	#locate { width: 48px; height: 48px; border-radius: 50%; padding: 0; font-size: .78rem; font-weight: 700; background: white; box-shadow: 0 2px 8px #182c2222; }
 	#refresh { position: absolute; top: calc(var(--search-height, 150px) + 16px); left: 50%; transform: translateX(-50%); min-height: 44px; border-radius: 22px; white-space: nowrap; background: white; box-shadow: 0 2px 8px #182c2222; }
-	#map-dock .legend { align-self: stretch; justify-content: center; gap: 5px 10px; padding: 6px; font-size: .75rem; }
 }
 /* 화면 높이가 짧으면 재검색을 하단 버튼 옆에 배치 */
 @media (max-width: 660px) and (max-height: 480px) {
@@ -163,7 +165,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 							<div class="search-row"><input id="word" type="search" maxlength="100" placeholder="지역명 또는 주소 입력" required><button class="primary">검색</button></div>
 						</fieldset>
 					</form>
-					<!-- 상세 패널: 조회한 충전소 및 충전기 정보 재사용 -->
+					<!-- 상세 패널: 선택한 충전소의 정보 조회 -->
 					<section id="detail" aria-labelledby="detail-title" hidden>
 						<button id="close" type="button">닫기</button><h2 id="detail-title" tabindex="-1">충전소 상세</h2><div id="detail-body"></div>
 					</section>
@@ -172,11 +174,10 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 					<section id="station-list" hidden><h2 id="station-title">지도 내 충전소</h2><div class="station-summary"><p id="count" class="muted">충전소 조회 대기 중</p><p id="region-prompt" class="muted" hidden>이동할 지역을 선택해 주세요.</p><button id="station-toggle" type="button" aria-controls="stations" aria-expanded="false">목록 보기</button></div><ul id="stations"></ul><ul id="region-choices" hidden></ul></section>
 				</aside>
 			</div>
-			<!-- 지도 조작 및 범례 -->
+			<!-- 지도 조작 -->
 			<div id="map-dock">
 				<p id="message" role="status" aria-live="polite"></p>
 				<div class="map-tools"><button type="button" id="locate" disabled>내 위치</button><button type="button" id="refresh" disabled>이 지역 재검색</button></div>
-				<div class="legend" aria-label="마커 범례"><span><b class="available">ϟ</b>충전 가능</span><span><b class="blocked">−</b>충전 불가</span><span><b class="unknown">?</b>정보 미확인</span></div>
 			</div>
 		</div>
 	</div>
@@ -257,7 +258,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	const note = byId("map-note");
 	const message = (text) => { byId("message").textContent = text; };
 	const states = {
-		AVAILABLE: { label: "충전 가능", icon: "ϟ", css: "available" }, BLOCKED: { label: "충전 불가", icon: "−", css: "blocked" }, UNKNOWN: { label: "정보 미확인", icon: "?", css: "unknown" }
+		AVAILABLE: { label: "충전 가능", icon: "O", css: "available" }, BLOCKED: { label: "충전 불가", icon: "−", css: "blocked" }, UNKNOWN: { label: "정보 미확인", icon: "?", css: "unknown" }
 	};
 	const types = {
 		"01": "DC 차데모", "02": "AC 완속", "03": "DC 차데모 + AC 3상", "04": "DC 콤보", "05": "DC 차데모 + DC 콤보", "06": "DC 차데모 + AC 3상 + DC 콤보", "07": "AC 3상", "08": "DC 콤보(완속)", "09": "NACS", "10": "DC 콤보 + NACS"
@@ -265,6 +266,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	const statuses = { "0": "알 수 없음", "1": "통신 이상", "2": "충전대기", "3": "충전 중", "4": "운영 중지", "5": "점검 중", "6": "예약 중", "9": "상태 미확인" };
 	let map, locationPin, tooltip;
 	let detailStationId = null;
+	let hoveredStationId = null;
+	let detailVersion = 0;
 	let navigation = 0;
 	let refreshVersion = 0;
 	let mapReady = false;
@@ -283,15 +286,30 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		const row = element("li");
 		const button = element("button", name);
 		button.type = "button";
-		button.append(element("small", caption));
+		if (caption) button.append(element("small", caption));
 		button.addEventListener("click", callback);
 		row.append(button);
 		parent.append(row);
 	}
+	// 마커 확대 및 복원
+	function updateMarkerHighlight(id) {
+		if (id == null) return;
+		const selected = id === detailStationId;
+		const active = selected || id === hoveredStationId;
+		document.querySelectorAll(
+			`.station-marker[data-station-id="${encodeURIComponent(id)}"]`).forEach(node => {
+			node.classList.toggle("emphasized", active);
+			node.classList.toggle("selected", selected);
+		});
+		markers.get(id)?.setZIndex(selected ? 200 : active ? 100 : 0);
+	}
 	// 상세 패널 닫기
 	function closeDetail() {
-		detailStationId = null;
-		byId("detail").hidden = true;
+	    ++detailVersion;
+	    const previousId = detailStationId;
+	    detailStationId = null;
+	    updateMarkerHighlight(previousId);
+	    byId("detail").hidden = true;
 	}
 	// 상세 정보의 항목/값 표시용 공통 함수.
 	function fields(pairs) {
@@ -303,11 +321,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	function chargerCount(s) {
 		return (s.availableCount == null ? "미확인" : s.availableCount + "대") + " / " + (s.total == null ? "미확인" : s.total + "대");
 	}
-	function stationCaption(s) {
-		const label = (states[s.availability] ?? states.UNKNOWN).label;
-		return label + (s.total == null ? "" : " · 가능 / 전체 " + chargerCount(s));
-	}
-	// 상세 정보 표시: 범위 조회 때 받은 데이터 재사용
+	// 상세 정보 표시: 상태 아이콘은 상세 창에서만 사용
 	function renderDetail(s) {
 		const chargers = s.chargers;
 		const body = byId("detail-body");
@@ -315,7 +329,12 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		const parking = { Y: "무료", N: "유료" }[s.parkingFree] ?? "현장 확인";
 		const restriction = { Y: "이용 제한", N: "제한 없음" }[s.limitYn];
 		const floor = [{ F: "지상", B: "지하" }[s.floorType], s.floorNum && s.floorNum + "층"].filter(Boolean).join(" ");
-		body.replaceChildren(element("p", (states[s.availability] ?? states.UNKNOWN).label), fields([
+		const state = states[s.availability] ?? states.UNKNOWN;
+		const statusLine = element("p", null, "status-line");
+		const icon = element("span", state.icon, "status-icon " + state.css);
+		icon.setAttribute("aria-hidden", "true");
+		statusLine.append(icon, element("span", state.label));
+		body.replaceChildren(statusLine, fields([
 			["주소", s.addr], ["운영 시간", s.useTime], ["운영기관", s.busiNm], ["주차", parking], ["이용 조건", restriction], ["설치 층", floor || null], ["가능 / 전체", chargerCount(s)]
 		]));
 		if (!s.fresh) body.append(element("p", "상태 정보 미확인", "muted"));
@@ -328,18 +347,35 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			body.append(block);
 		}
 	}
-	// 마커 및 충전소 목록 클릭: 보관된 데이터로 상세 표시 (추가 조회 없음)
-	function showDetail(id) {
+	// 마커 및 충전소 목록 클릭: 선택한 충전소만 상세 조회
+	async function showDetail(id) {
 		const station = stationRows.get(String(id));
 		if (!station) return;
 		tooltip?.close();
+		const previousId = detailStationId;
 		detailStationId = station.statId;
-		renderDetail(station);
+		updateMarkerHighlight(previousId);
+		updateMarkerHighlight(detailStationId);
+		const version = ++detailVersion;
+		byId("detail-title").textContent = station.statNm;
+		byId("detail-body").replaceChildren(element("p", "충전기 정보 조회 중"));
 		byId("detail").hidden = false;
 		byId("detail-title").focus({ preventScroll: true });
 		byId("detail").closest(".search-pane").scrollTop = 0;
+		try {
+			const params = new URLSearchParams({ statId: station.statId });
+			const response = await fetch('/map/stationDetail?' + params);
+			if (!response.ok) throw new Error("충전소 상세 조회 실패: " + response.status);
+			const data = await response.json();
+			if (version !== detailVersion || detailStationId !== station.statId) return;
+			renderDetail({ ...station, ...data, chargers: Array.isArray(data.chargers) ? data.chargers : [] });
+		} catch (error) {
+			if (version !== detailVersion || detailStationId !== station.statId) return;
+			console.error(error);
+			renderDetail({ ...station, availability: "UNKNOWN", chargers: [] });
+		}
 	}
-	// 마커 생성/갱신/제거: 서버 집계 결과와 상세 데이터를 충전소 ID별로 보관
+	// 마커 생성/갱신/제거: DB 충전소 위치만 사용
 	function drawStations(rows) {
 		if (!Array.isArray(rows)) throw new Error("충전소 목록 응답 형식을 확인하세요.");
 		tooltip.close();
@@ -347,15 +383,12 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		list.replaceChildren();
 		const visible = new Set();
 		stationRows.clear();
-		for (const row of rows) {
-			// Maps의 station(DB 정보)과 최상위 충전기 정보를 화면용 객체로 통합
-			const station = row?.station;
+		for (const station of rows) {
 			if (!station || station.statId == null || !String(station.statId).trim() || station.lat == null || station.lng == null || !String(station.lat).trim() || !String(station.lng).trim()) continue;
-			const s = { ...row, ...station, statId: String(station.statId), lat: Number(station.lat), lng: Number(station.lng), chargers: Array.isArray(row.chargers) ? row.chargers : [] };
+			const s = { ...station, statId: String(station.statId), lat: Number(station.lat), lng: Number(station.lng) };
 			if (!Number.isFinite(s.lat) || Math.abs(s.lat) > 90 || !Number.isFinite(s.lng) || Math.abs(s.lng) > 180 || visible.has(s.statId)) continue;
 			visible.add(s.statId);
 			stationRows.set(s.statId, s);
-			const state = states[s.availability] ?? states.UNKNOWN;
 			const point = new naver.maps.LatLng(s.lat, s.lng);
 			let marker = markers.get(s.statId);
 			if (!marker) {
@@ -364,17 +397,37 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 				naver.maps.Event.addListener(marker, "click", () => showDetail(s.statId));
 				naver.maps.Event.addListener(marker, "mouseover", () => {
 					if (window.matchMedia("(hover: none)").matches) return;
+					const previousId = hoveredStationId;
+					hoveredStationId = s.statId;
+					updateMarkerHighlight(previousId);
+					updateMarkerHighlight(s.statId);
 					const current = stationRows.get(s.statId);
 					if (!current) return;
-					tooltip.setContent(element("div", current.statNm + " · " + stationCaption(current), "tooltip"));
+					tooltip.setContent(element("div", current.statNm, "tooltip"));
 					tooltip.open(map, marker);
 				});
-				naver.maps.Event.addListener(marker, "mouseout", () => tooltip.close());
+				naver.maps.Event.addListener(marker, "mouseout", () => {
+					if (hoveredStationId === s.statId) {
+						hoveredStationId = null;
+					}
+					updateMarkerHighlight(s.statId);
+					tooltip.close();
+				});
 			}
 			marker.setTitle(s.statNm);
 			marker.setPosition(point);
-			marker.setIcon({ content: element("span", state.icon, "marker " + state.css), anchor: new naver.maps.Point(16, 16) });
-			listButton(list, s.statNm, stationCaption(s), () => showDetail(s.statId));
+			marker.setIcon({
+				content: `
+					<svg xmlns="http://www.w3.org/2000/svg" class="station-marker${s.statId === detailStationId || s.statId === hoveredStationId ? " emphasized" : ""}${s.statId === detailStationId ? " selected" : ""}" data-station-id="${encodeURIComponent(s.statId)}" width="40" height="40" viewBox="0 0 40 40">
+						<circle class="selection-ring" cx="20" cy="20" r="18.8" fill="none" stroke="#F5B700" stroke-width="2.4"/>
+						<circle cx="20" cy="20" r="16" fill="#167447" stroke="white" stroke-width="2"/>
+						<path d="M22 8 L11 22 H19 L17 32 L29 17 H21 Z" fill="white"/>
+					</svg>
+				`,
+				anchor: new naver.maps.Point(20, 20)
+			});
+			updateMarkerHighlight(s.statId);
+			listButton(list, s.statNm, "", () => showDetail(s.statId));
 		}
 		for (const [id, marker] of markers) {
 			if (visible.has(id)) continue;
@@ -382,11 +435,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			marker.setMap(null);
 			markers.delete(id);
 		}
-		if (detailStationId !== null) {
-			const current = stationRows.get(detailStationId);
-			if (current) renderDetail(current);
-			else closeDetail();
-		}
+		if (detailStationId !== null && !stationRows.has(detailStationId)) closeDetail();
 		return visible.size;
 	}
 	// 현재 화면의 남/서/북/동 경계 계산: DB 조회 범위
@@ -395,7 +444,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		const sw = bounds.getSW(), ne = bounds.getNE();
 		return { south: sw.lat(), west: sw.lng(), north: ne.lat(), east: ne.lng() };
 	}
-	// 지도 범위 내 충전소 및 충전기 통합 조회: Maps JSON 응답으로 마커와 목록 갱신
+	// 지도 범위 내 DB 충전소 조회: Station JSON 응답으로 마커와 목록 갱신
 	async function refresh(announce = false) {
 		if (!mapReady) return;
 		const token = navigation;
@@ -404,6 +453,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("count").textContent = "충전소 조회 중";
 		try {
 			const params = new URLSearchParams(getArea());
+			params.set("zoom", map.getZoom());
 			const response = await fetch('/map/stations?' + params);
 			if (!response.ok) throw new Error("충전소 조회 실패: " + response.status);
 			const rows = await response.json();
