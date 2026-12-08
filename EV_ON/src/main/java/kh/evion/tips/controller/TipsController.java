@@ -1,3 +1,4 @@
+
 package kh.evion.tips.controller;
 
 import org.springframework.stereotype.Controller;
@@ -11,5 +12,10 @@ public class TipsController {
     @GetMapping({"/list", "/lis"})
     public String tipsList() {
         return "views/tips/list";
+    }
+
+    @GetMapping("/magazine")
+    public String tipsMagazine() {
+        return "views/tips/magazine";
     }
 }
