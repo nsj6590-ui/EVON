@@ -7,7 +7,7 @@
 		from stat
 		where lat between #{south} and #{north}
 		and lng between #{west} and #{east}
-		<if test="zoom &lt; 15"> and rownum &lt;= 100 </if>
+		<if test="zoom &lt; 15"> and rownum &lt;= 1000 </if>
 	</select>
 	<!-- 선택한 충전소 ID 조회 -->
 	<select id="selectStationById" resultType="kh.evion.charge.model.vo.Station">

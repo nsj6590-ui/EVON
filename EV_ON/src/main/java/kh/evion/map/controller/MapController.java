@@ -27,12 +27,12 @@ public class MapController {
 	@ResponseBody
 	@GetMapping("/stations")
 	public List<Station> selectStationsInArea(
-	        @RequestParam("south") double south,
-	        @RequestParam("north") double north,
-	        @RequestParam("west") double west,
-	        @RequestParam("east") double east,
-	        @RequestParam("zoom") int zoom) {
-	    return mService.selectStationsInArea(south, north, west, east, zoom);
+			@RequestParam("south") double south,
+			@RequestParam("north") double north,
+			@RequestParam("west") double west,
+			@RequestParam("east") double east,
+			@RequestParam("zoom") int zoom) {
+		return mService.selectStationsInArea(south, north, west, east, zoom);
 	}
 	// 선택한 충전소 상세 정보 조회
 	@ResponseBody

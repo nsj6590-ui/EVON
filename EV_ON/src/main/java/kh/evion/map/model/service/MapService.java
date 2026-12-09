@@ -35,14 +35,13 @@ public class MapService {
 		SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
 		factory.setConnectTimeout(3000);
 		factory.setReadTimeout(5000);
-
 		return RestClient.builder()
 				.requestFactory(factory)
 				.build();
 	}
 	// 지도 범위 내 충전소 조회
 	public List<Station> selectStationsInArea(double south, double north, double west, double east, int zoom) {
-	    return mapper.selectStationsInArea(south, north, west, east, zoom);
+		return mapper.selectStationsInArea(south, north, west, east, zoom);
 	}
 	// 충전소명 검색
 	public List<Station> searchStation(String keyword) {
@@ -51,7 +50,7 @@ public class MapService {
 	// 선택한 충전소의 상세 정보만 API 조회
 	public Maps getStationDetail(String statId) {
 		Station station = mapper.selectStationById(statId);
-		return station == null ? null : getStationDetail(station);
+		return station == null ? null : loadChargerDetail(station.getStatId());
 	}
 	// 충전소 ID를 이용한 충전기 API 호출
 	private String requestChargerInfo(String statId, int pageNo) {
@@ -69,21 +68,20 @@ public class MapService {
 				.retrieve()
 				.body(String.class);
 	}
-	// 충전소 정보와 충전기 정보 통합
-	private Maps getStationDetail(Station station) {
+	// 선택한 충전소의 운영 정보와 충전기 목록 조회
+	private Maps loadChargerDetail(String statId) {
 		Maps data = new Maps();
-		data.setStation(station);
 		try {
+			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+			factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+			factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+			factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
 			int pageNo = 1;
 			int totalCount;
 			int received = 0;
 			Set<String> chargerIds = new HashSet<>();
 			do {
-				String response = requestChargerInfo(station.getStatId(), pageNo);
-				DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-				factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-				factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
-				factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
+				String response = requestChargerInfo(statId, pageNo);
 				Document doc = factory.newDocumentBuilder()
 						.parse(new InputSource(new StringReader(response)));
 				Element root = doc.getDocumentElement();
@@ -98,11 +96,12 @@ public class MapService {
 				for (int i = 0; i < items.getLength(); i++) {
 					Element item = (Element) items.item(i);
 					// 요청한 충전소의 정보인지 확인
-					if (!station.getStatId().equals(getText(item, "statId"))) {
+					if (!statId.equals(getText(item, "statId"))) {
 						throw new IllegalStateException("충전소 ID 불일치");
 					}
 					// 버스 전용 및 삭제된 충전기 제외
-					if ("11".equals(getText(item, "chgerType"))
+					String chgerType = getText(item, "chgerType");
+					if ("11".equals(chgerType)
 							|| "Y".equals(getText(item, "delYn"))) {
 						continue;
 					}
@@ -126,7 +125,7 @@ public class MapService {
 					}
 					Charger charger = new Charger();
 					charger.setChgerId(chgerId);
-					charger.setChgerType(getText(item, "chgerType"));
+					charger.setChgerType(chgerType);
 					charger.setOutput(getText(item, "output"));
 					charger.setMethod(getText(item, "method"));
 					charger.setStat(getText(item, "stat"));
@@ -136,18 +135,17 @@ public class MapService {
 				received += items.getLength();
 				pageNo++;
 			} while (received < totalCount);
-			// 상세 조회에서는 제외 대상 충전기만 있는 경우에도 충전소 기본 정보 반환
+			// 제외 후 남은 충전기를 기준으로 집계
 			checkAvailability(data);
 		} catch (Exception e) {
-			// API 조회에 실패해도 DB의 충전소 위치는 유지
-			System.err.println("충전기 정보 조회 실패: " + station.getStatId());
+			// 실패한 상세 조회의 부분 결과를 버리고 미확인으로 반환
+			System.err.println("충전기 정보 조회 실패: " + statId);
 			System.err.println("오류 유형: " + e.getClass().getSimpleName());
 
 			if (e instanceof IllegalStateException) {
 				System.err.println("오류 내용: " + e.getMessage());
 			}
 			data = new Maps();
-			data.setStation(station);
 		}
 		return data;
 	}
@@ -170,7 +168,6 @@ public class MapService {
 		boolean known = total > 0 && available + blocked == total;
 		data.setTotal(total);
 		data.setAvailableCount(known ? available : null);
-		data.setFresh(known);
 		if (available > 0) {
 			data.setAvailability("AVAILABLE");
 		} else if (known) {
