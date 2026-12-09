@@ -3,15 +3,20 @@ package kh.evion.map.model.service;
 import java.io.StringReader;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
@@ -29,6 +34,11 @@ public class MapService {
 	private final MapMapper mapper;
 	@Value("${evon.charger.service-key}")
 	private String serviceKey;
+	// 길찾기 인증 정보는 서버 환경변수에서 읽음
+	@Value("${NAVER_MAP_CLIENT_ID:}")
+	private String naverClientId;
+	@Value("${NAVER_MAP_CLIENT_SECRET:}")
+	private String naverClientSecret;
 	private final RestClient restClient = createRestClient();
 	// API 연결 및 응답 대기 시간 설정
 	private static RestClient createRestClient() {
@@ -46,6 +56,61 @@ public class MapService {
 	// 충전소명 검색
 	public List<Station> searchStation(String keyword) {
 		return mapper.searchStation(keyword);
+	}
+	// 출발지 좌표와 DB의 충전소 좌표로 Directions 5 경로 조회
+	public Map<String, Object> getRoute(String statId, double lat, double lng) {
+		if (!validCoordinates(lat, lng)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "출발지 좌표 오류");
+		}
+		Station station = mapper.selectStationById(statId);
+		if (station == null) {
+			throw new ResponseStatusException(HttpStatus.NOT_FOUND, "충전소 없음");
+		}
+		if (!validCoordinates(station.getLat(), station.getLng())) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "목적지 좌표 오류");
+		}
+		if (naverClientId.isBlank() || naverClientSecret.isBlank()) {
+			throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "길찾기 인증 설정 필요");
+		}
+		Map<String, Object> response;
+		try {
+			response = restClient.get()
+					.uri(uri -> uri.scheme("https")
+							.host("maps.apigw.ntruss.com")
+							.path("/map-direction/v1/driving")
+							.queryParam("start", lng + "," + lat)
+							.queryParam("goal", station.getLng() + "," + station.getLat())
+							.queryParam("option", "traoptimal")
+							.build())
+					.header("x-ncp-apigw-api-key-id", naverClientId.trim())
+					.header("x-ncp-apigw-api-key", naverClientSecret.trim())
+					.retrieve()
+					.body(new ParameterizedTypeReference<Map<String, Object>>() {});
+		} catch (RestClientException e) {
+			// 외부 API 인증 정보나 응답 본문을 사용자에게 노출하지 않음
+			throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "길찾기 API 조회 실패");
+		}
+		if (response == null || !(response.get("code") instanceof Number code)) {
+			throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "길찾기 응답 오류");
+		}
+		if (code.intValue() != 0) {
+			throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "자동차 경로 없음");
+		}
+		// 화면에 필요한 경로 좌표, 거리(m), 시간(ms)만 반환
+		if (!(response.get("route") instanceof Map<?, ?> routes)
+				|| !(routes.get("traoptimal") instanceof List<?> options) || options.isEmpty()
+				|| !(options.get(0) instanceof Map<?, ?> route)
+				|| !(route.get("path") instanceof List<?> path) || path.size() < 2
+				|| !(route.get("summary") instanceof Map<?, ?> summary)
+				|| !(summary.get("distance") instanceof Number distance) || distance.longValue() < 0
+				|| !(summary.get("duration") instanceof Number duration) || duration.longValue() < 0) {
+			throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "길찾기 응답 오류");
+		}
+		return Map.of("path", path, "distance", distance.longValue(), "duration", duration.longValue());
+	}
+	private boolean validCoordinates(double lat, double lng) {
+		return Double.isFinite(lat) && Math.abs(lat) <= 90
+				&& Double.isFinite(lng) && Math.abs(lng) <= 180;
 	}
 	// 선택한 충전소의 상세 정보만 API 조회
 	public Maps getStationDetail(String statId) {

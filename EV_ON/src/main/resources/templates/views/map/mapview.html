@@ -102,6 +102,21 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 @media (max-width: 760px) {
 	.search-pane { top: 8px; left: 8px; width: min(305px, calc(100% - 16px)); padding: 10px; }
 }
+/* 길찾기 버튼과 지도 위 경로 요약 */
+#app #route-start { width: 100%; margin-top: 8px; background: var(--green); color: white; border-color: var(--green); font-weight: 700; }
+#detail-address { margin: 8px 0 0; }
+#route-status { margin: 7px 0 0; font-size: .8rem; color: #85450d; }
+#route-result { position: absolute; z-index: 1001; right: 12px; bottom: 64px; width: min(270px, calc(100% - 24px)); padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 8px #182c2222; }
+#route-result h2 { font-size: .95rem; }
+#route-destination { font-size: .82rem; color: var(--muted); overflow-wrap: anywhere; }
+#route-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; color: #2459b8; }
+#route-duration { font-size: 1.35rem; }
+#route-distance { color: var(--muted); font-size: .9rem; }
+@media (max-width: 660px) {
+	#route-result { left: 8px; right: auto; bottom: 24px; width: min(270px, calc(100% - 76px)); }
+	#app:has(#detail:not([hidden])) #route-result { visibility: hidden; }
+	#app:has(#route-result:not([hidden])) #message:not(:empty) { margin-bottom: 112px; }
+}
 /* PC 상세 패널 표시 */
 #detail:not([hidden]) { animation: detail-in .18s ease-out; }
 @keyframes detail-in { from { transform: translateY(-5px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
@@ -193,13 +208,23 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 					</form>
 					<!-- 충전소 상세 패널 -->
 					<section id="detail" aria-labelledby="detail-title" hidden>
-						<div class="panel-heading"><h2 id="detail-title" tabindex="-1">충전소 상세</h2><button id="close" class="panel-close" type="button" aria-label="충전소 상세 닫기">×</button></div><div id="detail-body" aria-live="polite"></div>
+						<div class="panel-heading"><h2 id="detail-title" tabindex="-1">충전소 상세</h2><button id="close" class="panel-close" type="button" aria-label="충전소 상세 닫기">×</button></div>
+						<p id="detail-address" class="detail-address" hidden></p>
+						<button id="route-start" type="button">길찾기</button>
+						<p id="route-status" role="status" hidden></p>
+						<div id="detail-body" aria-live="polite"></div>
 					</section>
 					<!-- 검색 후보와 지도 범위 내 충전소 목록 -->
 					<section id="candidates" hidden><div class="panel-heading"><h2>충전소명 검색 결과</h2><button id="close-candidates" class="panel-close" type="button" aria-label="충전소명 검색 결과 닫기">×</button></div><ul id="choices"></ul></section>
 					<section id="station-list" hidden><div class="panel-heading"><h2 id="station-title">지도 내 충전소</h2><button id="close-station-list" class="panel-close" type="button" aria-label="검색 목록 닫기">×</button></div><div class="station-summary"><p id="count" class="muted">충전소 조회 대기 중</p><p id="region-prompt" class="muted" hidden>이동할 지역을 선택해 주세요.</p><button id="station-toggle" type="button" aria-controls="stations" aria-expanded="false">목록 보기</button></div><ul id="stations"></ul><ul id="region-choices" hidden></ul></section>
 				</aside>
 			</div>
+			<!-- 지도 위 길찾기 결과: 상세 보기와 독립적으로 표시 -->
+			<section id="route-result" aria-labelledby="route-title" hidden>
+				<div class="panel-heading"><h2 id="route-title">자동차 경로</h2><button id="close-route" class="panel-close" type="button" aria-label="경로 지우기">×</button></div>
+				<p id="route-destination"></p>
+				<div id="route-summary" aria-live="polite"><strong id="route-duration"></strong><span id="route-distance"></span></div>
+			</section>
 			<!-- 지도 조작 -->
 			<div id="map-dock">
 				<p id="message" role="status" aria-live="polite"></p>
@@ -291,6 +316,10 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	const statuses = { "0": "알 수 없음", "1": "통신 이상", "2": "충전대기", "3": "충전 중", "4": "운영 중지", "5": "점검 중", "6": "예약 중", "9": "상태 미확인" };
 	let map, locationPin, tooltip;
 	let detailStationId = null;
+	let routeLine, routeStartPin, routeEndPin;
+	let routeStationId = null;
+	let routeVersion = 0;
+	let routeBusy = false;
 	let hoveredStationId = null;
 	let detailVersion = 0;
 	let navigation = 0;
@@ -321,7 +350,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	// 마커 확대 및 복원
 	function updateMarkerHighlight(id) {
 		if (id == null) return;
-		const selected = id === detailStationId;
+		const selected = id === detailStationId || id === routeStationId;
 		const active = selected || id === hoveredStationId;
 		for (const node of document.querySelectorAll(`.station-marker[data-station-id="${encodeURIComponent(id)}"]`)) {
 			node.classList.toggle("emphasized", active);
@@ -331,6 +360,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	}
 	// 상세 패널 닫기
 	function closeDetail() {
+		cancelRouteRequest();
 		++detailVersion;
 		const previousId = detailStationId;
 		detailStationId = null;
@@ -433,7 +463,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		overview.append(statusLine, counts);
 		if (unknown > 0) overview.append(element("p", "상태 미확인 " + unknown + "대", "detail-hint"));
 		body.replaceChildren();
-		if (s.addr) body.append(element("p", s.addr, "detail-address"));
+		byId("detail-address").textContent = s.addr ?? "";
+		byId("detail-address").hidden = !s.addr;
 		body.append(overview);
 		if (s.total == null) {
 			body.append(element("p", "충전기 정보를 불러오지 못했습니다.", "detail-warning"));
@@ -469,6 +500,9 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	async function showDetail(id) {
 		const station = stationRows.get(String(id));
 		if (!station) return;
+		cancelRouteRequest();
+		byId("route-status").hidden = true;
+		byId("detail-address").hidden = true;
 		tooltip?.close();
 		const previousId = detailStationId;
 		detailStationId = station.statId;
@@ -492,7 +526,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			renderDetail({ availability: "UNKNOWN" });
 		}
 	}
-	// 목록이 보일 때만 버튼을 생성한다.
+	// 목록이 보일 때만 버튼을 생성
 	function renderStationList() {
 		const panel = byId("station-list");
 		if (panel.hidden || panel.classList.contains("region-select")) return;
@@ -525,10 +559,10 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			if (!marker) {
 				marker = new naver.maps.Marker({
 					map, position: new naver.maps.LatLng(s.lat, s.lng), title: s.statNm,
-					zIndex: s.statId === detailStationId ? 200 : s.statId === hoveredStationId ? 100 : 0,
+					zIndex: s.statId === detailStationId || s.statId === routeStationId ? 200 : s.statId === hoveredStationId ? 100 : 0,
 					icon: {
 						content: `
-							<svg xmlns="http://www.w3.org/2000/svg" class="station-marker${s.statId === detailStationId || s.statId === hoveredStationId ? " emphasized" : ""}${s.statId === detailStationId ? " selected" : ""}" data-station-id="${encodeURIComponent(s.statId)}" width="40" height="40" viewBox="0 0 40 40">
+							<svg xmlns="http://www.w3.org/2000/svg" class="station-marker${s.statId === detailStationId || s.statId === routeStationId || s.statId === hoveredStationId ? " emphasized" : ""}${s.statId === detailStationId || s.statId === routeStationId ? " selected" : ""}" data-station-id="${encodeURIComponent(s.statId)}" width="40" height="40" viewBox="0 0 40 40">
 								<circle class="selection-ring" cx="20" cy="20" r="18.8" fill="none" stroke="#F5B700" stroke-width="2.4"/>
 								<circle cx="20" cy="20" r="16" fill="#167447" stroke="white" stroke-width="2"/>
 								<path d="M22 8 L11 22 H19 L17 32 L29 17 H21 Z" fill="white"/>
@@ -571,6 +605,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			marker.setMap(null);
 			markers.delete(id);
 		}
+		// 재검색으로 목적지 마커가 목록에서 사라져도 경로의 도착점은 유지
+		if (routeEndPin) routeEndPin.setMap(markers.has(routeStationId) ? null : map);
 		if (detailStationId !== null && !stationRows.has(detailStationId)) closeDetail();
 		return stationRows.size;
 	}
@@ -602,7 +638,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			if (token === navigation) message("충전소 조회에 실패했습니다. 다시 검색해 주세요.");
 		}
 	}
-	// 중심과 검색 축척이 반영된 화면 경계로 한 번만 조회한다.
+	// 중심과 검색 축척이 반영된 화면 경계로 한 번만 조회
 	function refreshAtSearchZoom(point) {
 		const token = navigation;
 		++refreshVersion;
@@ -684,15 +720,16 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("choices").replaceChildren();
 	}
 	// 새 검색을 시작하면 이전 검색 응답과 후보를 무효화
-	function beginSearch() {
+	function beginSearch(removeRoute = true) {
 		const token = ++navigation;
+		if (removeRoute) clearRoute();
 		clearCandidates();
 		closeStationList();
 		closeDetail();
 		message("");
 		return token;
 	}
-	// 홈의 지역 버튼은 같은 이름의 충전소가 있어도 지역 검색으로 연결한다.
+	// 홈의 지역 버튼은 같은 이름의 충전소가 있어도 지역 검색으로 연결
 	const homeRegions = new Set(["서울", "경기", "인천", "부산"]);
 	async function searchHomeKeyword(word, token) {
 		let stationError;
@@ -745,6 +782,17 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("word").placeholder = placeholders[event.target.value];
 		message("");
 	});
+	// 길찾기 출발 좌표 확인: 기존 내 위치 검색은 실행하지 않음
+	function getRouteOrigin() {
+		return new Promise((resolve, reject) => {
+			if (!navigator.geolocation) { reject(new Error("현재 위치를 확인할 수 없습니다.")); return; }
+			navigator.geolocation.getCurrentPosition(p => {
+				const coords = readCoordinates(p.coords.latitude, p.coords.longitude);
+				if (coords) resolve(coords);
+				else reject(new Error("현재 위치를 확인할 수 없습니다."));
+			}, () => reject(new Error("현재 위치를 확인할 수 없습니다.")), { timeout: 10000 });
+		});
+	}
 	// 현재 위치 확인 및 지도 이동
 	byId("locate").addEventListener("click", () => {
 		const token = beginSearch();
@@ -757,13 +805,102 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			if (token === navigation) message("현재 위치를 확인할 수 없습니다.");
 		}, { timeout: 10000 });
 	});
-	// 이 지역 재검색은 현재 지도 범위를 그대로 조회한다.
+	function routeStatus(text) {
+		byId("route-status").textContent = text;
+		byId("route-status").hidden = !text;
+	}
+	function setRouteBusy(busy) {
+		routeBusy = busy;
+		byId("route-start").disabled = busy;
+		byId("route-start").textContent = busy ? "경로 조회 중…" : "길찾기";
+	}
+	// 상세 변경/닫기 또는 새 검색으로 이전 경로 요청의 응답을 무효화
+	function cancelRouteRequest() {
+		if (!routeBusy) return;
+		++routeVersion;
+		setRouteBusy(false);
+		routeStatus("");
+	}
+	function clearRoute() {
+		cancelRouteRequest();
+		routeLine?.setMap(null);
+		routeStartPin?.setMap(null);
+		routeEndPin?.setMap(null);
+		routeLine = routeStartPin = routeEndPin = null;
+		const previousId = routeStationId;
+		routeStationId = null;
+		updateMarkerHighlight(previousId);
+		byId("route-result").hidden = true;
+	}
+	// 길찾기 버튼을 누를 때만 서버에 경로 요청
+	async function startRoute() {
+		const station = stationRows.get(detailStationId);
+		if (!station || routeBusy || !mapReady) return;
+		const version = ++routeVersion;
+		setRouteBusy(true);
+		routeStatus("");
+		try {
+			const origin = await getRouteOrigin();
+			if (version !== routeVersion) return;
+			const params = new URLSearchParams({ statId: station.statId, lat: origin.lat, lng: origin.lng });
+			const response = await fetch("/map/route", { method: "POST", body: params });
+			if (version !== routeVersion) return;
+			if (!response.ok) {
+				const errors = { 404: "충전소를 찾을 수 없습니다.", 422: "자동차 이동 경로를 찾을 수 없습니다.", 503: "길찾기 서비스를 사용할 수 없습니다." };
+				throw new Error(errors[response.status] ?? "경로 조회에 실패했습니다. 다시 시도해 주세요.");
+			}
+			const data = await response.json();
+			if (version !== routeVersion) return;
+			if (!Array.isArray(data.path) || data.path.length < 2 || !Number.isFinite(data.distance) || data.distance < 0 || !Number.isFinite(data.duration) || data.duration < 0) throw new Error("경로 정보가 올바르지 않습니다.");
+			const path = data.path.map(pair => {
+				const p = Array.isArray(pair) && readCoordinates(pair[1], pair[0]);
+				if (!p) throw new Error("경로 정보가 올바르지 않습니다.");
+				return new naver.maps.LatLng(p.lat, p.lng);
+			});
+			setRouteBusy(false);
+			clearRoute();
+			routeStationId = station.statId;
+			updateMarkerHighlight(routeStationId);
+			routeLine = new naver.maps.Polyline({ map, path, strokeColor: "#3479eb", strokeOpacity: .95, strokeWeight: 6, clickable: false });
+			const start = new naver.maps.LatLng(origin.lat, origin.lng), goal = new naver.maps.LatLng(station.lat, station.lng);
+			routeStartPin = new naver.maps.Marker({ map, position: start, clickable: false, title: "출발 위치", icon: { content: element("span", null, "location-pin"), anchor: new naver.maps.Point(7, 7) } });
+			routeEndPin = new naver.maps.Marker({ position: goal, clickable: false, title: station.statNm });
+			if (!markers.has(routeStationId)) routeEndPin.setMap(map);
+			const minutes = Math.max(1, Math.round(data.duration / 60000));
+			byId("route-duration").textContent = minutes >= 60 ? Math.floor(minutes / 60) + "시간 " + minutes % 60 + "분" : minutes + "분";
+			byId("route-distance").textContent = data.distance < 1000 ? Math.round(data.distance) + " m" : (data.distance / 1000).toFixed(1) + " km";
+			byId("route-destination").textContent = station.statNm;
+			byId("route-result").hidden = false;
+			closeDetail();
+			message("");
+			const bounds = routeLine.getBounds();
+			bounds.extend(start);
+			bounds.extend(goal);
+			const mobile = mobileLayout.matches;
+			const size = stage.getBoundingClientRect();
+			map.fitBounds(bounds, { maxZoom: 17, padding: {
+				left: mobile ? 24 : Math.min(searchPane.offsetWidth + 30, size.width * .45), right: 24,
+				top: mobile ? Math.min(searchPane.offsetHeight + 24, size.height * .35) : 32,
+				bottom: Math.min(byId("route-result").offsetHeight + 80, size.height * .4)
+			} });
+		} catch (error) {
+			if (version !== routeVersion) return;
+			const text = error instanceof Error ? error.message : "경로 조회에 실패했습니다.";
+			if (byId("detail").hidden) message(text);
+			else routeStatus(text);
+		} finally {
+			if (version === routeVersion) setRouteBusy(false);
+		}
+	}
+	byId("route-start").addEventListener("click", startRoute);
+	byId("close-route").addEventListener("click", clearRoute);
+	// 이 지역 재검색은 현재 지도 범위를 그대로 조회하고 표시 중인 경로는 유지
 	byId("refresh").addEventListener("click", () => {
-		beginSearch();
+		beginSearch(false);
 		refresh(true);
 	});
 	byId("close").addEventListener("click", closeDetail);
-	// 목록만 닫고 지도 마커와 상세 조회 상태는 유지한다.
+	// 목록만 닫고 지도 마커와 상세 조회 상태는 유지
 	byId("close-station-list").addEventListener("click", () => {
 		closeStationList();
 		byId("word").focus({ preventScroll: true });
