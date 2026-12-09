@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -7,6 +6,7 @@
     <title>EVI-ON | 활용 팁 매거진</title>
     <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
     <style>
+        /* 기본 스타일 */
         :root {--forest:#0a4329;--deep:#075b35;--green:#158249;--text:#17271c;--sub:#66776b;--line:#e3ede6;--pale:#f5faf6;}
         * {box-sizing:border-box;}
         body {margin:0;min-width:1100px;background:#fbfdfb;color:var(--text);font:15px/1.6 'Pretendard','Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',system-ui,sans-serif;}
@@ -45,7 +45,7 @@
         .tips-footer strong {color:var(--forest);font-size:17px;display:block;}
         [hidden] {display:none!important;}
 
-        /* 매거진 공통 디자인 */
+        /* 매거진 스타일 */
         .mag-story {color:#35483b;line-height:1.85;}
         .mag-story section {padding:27px 0;border-top:1px solid var(--line);}
         .mag-story .mag-kicker {display:block;color:var(--green);font-size:11px;letter-spacing:2px;font-weight:800;margin-bottom:5px;}
@@ -79,9 +79,8 @@
         .mag-story .mag-brand {font-size:23px;color:var(--forest);font-weight:900;letter-spacing:2px;margin-top:24px;}
     </style>
 </head>
-
 <body>
-    <!-- 팀 공용 상단바 사용 -->
+    <!-- 상단바 -->
     <header th:replace="~{views/common/navbar :: navbar}"></header>
 
     <main class="tips-wrap">
@@ -96,7 +95,7 @@
             </div>
         </section>
 
-        <!-- 게시글 상세보기 -->
+        <!-- 상세보기 -->
         <section id="detailView" class="detail" aria-label="활용 팁 상세">
             <button id="backButton" class="back-button" type="button">← 목록으로 돌아가기</button>
             <article id="detailArticle" class="detail-box"></article>
@@ -115,13 +114,11 @@
         <div class="mag-story">
             <p class="mag-lead">영하의 어느 겨울 아침. 어제와 같은 배터리 잔량인데도 계기판의 주행 가능 거리가 줄었습니다. 배터리가 고장 난 걸까요? 반드시 그런 것은 아닙니다. 겨울에는 에너지를 사용하는 방식부터 달라집니다.</p>
 
-            <!-- 온도별 주행거리 비교 -->
             <section>
                 <span class="mag-kicker">CHAPTER 01 / THE SCIENCE</span>
                 <h3>추위가 빼앗아 간 주행거리</h3>
                 <div class="mag-number">−39.0%</div>
                 <p>2026년 AAA 연구에서 영하 약 6.7℃의 산정 주행거리는 적정 기온보다 평균 39% 줄었습니다.</p>
-
                 <div class="mag-chart" role="img" aria-label="주행거리 비교: 23.9도 100퍼센트, 35도 91.5퍼센트, 영하 6.7도 61퍼센트">
                     <div class="mag-bar-label"><span>23.9℃ · 기준 기온</span><strong>100%</strong></div>
                     <div class="mag-track"><div class="mag-bar" style="width:100%"></div></div>
@@ -130,16 +127,13 @@
                     <div class="mag-bar-label"><span>−6.7℃ · 겨울 환경</span><strong>61%</strong></div>
                     <div class="mag-track"><div class="mag-bar" style="width:61%;background:#638fac"></div></div>
                 </div>
-
                 <small class="mag-caption">FIG 01. AAA 2026년 전기차 3종 실험실 시험. 실내 공조 약 22.2℃, 기준 기온의 산정 주행거리=100. 모든 차량에 적용되는 고정 감소율이 아닙니다. [1]</small>
                 <p>차가운 배터리는 에너지를 전달하는 효율이 낮아질 수 있습니다. 실내 난방과 배터리 온도 관리에도 전력이 필요해 같은 충전량으로 이동할 수 있는 거리가 달라집니다.</p>
             </section>
 
-            <!-- 배터리 내부 작동 원리 -->
             <section>
                 <span class="mag-kicker">CHAPTER 02 / INSIDE THE EV</span>
                 <h3>배터리 속에서는 무슨 일이 일어날까?</h3>
-
                 <svg class="mag-diagram" viewBox="0 0 640 250" role="img" aria-label="적정 온도에서는 리튬이온 이동이 비교적 원활하고 저온에서는 이동이 느려져 저항이 증가하는 개념도" xmlns="http://www.w3.org/2000/svg">
                     <rect x="14" y="14" width="298" height="222" rx="12" fill="#e5f2e9"/>
                     <rect x="328" y="14" width="298" height="222" rx="12" fill="#e7eff5"/>
@@ -196,16 +190,13 @@
                         <text x="477" y="222">내부 저항 증가</text>
                     </g>
                 </svg>
-
                 <small class="mag-caption">FIG 02. 저온에서의 이온 이동을 단순화한 설명용 개념도. 실제 배터리 구조나 이온 이동 속도를 측정한 그림이 아닙니다.</small>
                 <p>온도가 낮아지면 배터리 내부의 전기화학 반응이 느려지고 저항이 증가할 수 있습니다. 차량은 배터리를 보호하기 위해 충전이나 출력에 제한을 둘 수 있습니다. 지원 차량의 배터리 컨디셔닝 기능은 이러한 온도 영향을 줄이는 데 도움을 줍니다. [2][3]</p>
             </section>
 
-            <!-- 겨울철 차량 관리 방법 -->
             <section>
                 <span class="mag-kicker">CHAPTER 03 / SMART WINTER DRIVING</span>
                 <h3>겨울철 전기차를 위한 다섯 가지 습관</h3>
-
                 <div class="mag-tip">
                     <img data-article-image="1" alt="겨울철 차량 이미지">
                     <div><h4>01. 출발하기 전에 실내를 따뜻하게</h4><p>차량이 지원한다면 충전기에 연결된 상태에서 예약 공조를 활용하세요. 출발 직후의 난방 부담을 줄이는 데 도움이 됩니다.</p></div>
@@ -226,22 +217,18 @@
                     <img data-article-image="4" alt="주행 관련 이미지">
                     <div><h4>05. 눈길에서는 효율보다 안전</h4><p>급가속과 급제동을 피하고 안전거리를 충분히 확보하세요. 스노우 모드나 회생제동 설정은 해당 차량의 겨울철 주행 안내를 따르세요.</p></div>
                 </div>
-
                 <small class="mag-caption">참고: 미국 에너지부 겨울철 전기차 관리 안내, 현대자동차 EV 기능 사용설명서. [2][3] 사진은 기존 프로젝트의 주제 참고 이미지입니다.</small>
             </section>
 
-            <!-- 겨울철 주행거리 계산기 -->
             <section>
                 <span class="mag-kicker">CHAPTER 04 / DRIVING LAB</span>
                 <h3>내 전기차는 겨울에 얼마나 달릴 수 있을까?</h3>
                 <p>평소 주행거리와 가정한 감소율을 움직여 겨울철 주행거리의 변화를 확인해 보세요.</p>
-
                 <div class="mag-calc">
                     <label class="mag-slider" for="winterRange">평소 주행 가능 거리 <output id="winterRangeLabel" for="winterRange">450km</output></label>
                     <input id="winterRange" type="range" min="150" max="750" step="10" value="450" oninput="updateWinterRange()">
                     <label class="mag-slider" for="winterLoss">가정한 겨울철 감소율 <output id="winterLossLabel" for="winterLoss">30%</output></label>
                     <input id="winterLoss" type="range" min="0" max="50" step="5" value="30" oninput="updateWinterRange()">
-
                     <div class="mag-results" aria-live="polite">
                         <div><span>평소 주행거리</span><strong id="winterBase">450km</strong></div>
                         <div><span>겨울철 가정 주행거리</span><strong id="winterResult" style="color:#158249">315km</strong></div>
@@ -254,30 +241,25 @@
                 </div>
             </section>
 
-            <!-- 출발 전 체크리스트 -->
             <section>
                 <span class="mag-kicker">CHAPTER 05 / CHECK BEFORE YOU GO</span>
                 <h3>겨울철 출발 전 체크리스트</h3>
                 <p id="winterCheckStatus" aria-live="polite">0 / 6 항목 확인</p>
-
                 <label class="mag-check"><input type="checkbox" onchange="updateWinterChecklist()"><span>배터리 잔량과 주행 가능 거리 확인</span></label>
                 <label class="mag-check"><input type="checkbox" onchange="updateWinterChecklist()"><span>목적지 주변 및 대체 충전소 확인</span></label>
                 <label class="mag-check"><input type="checkbox" onchange="updateWinterChecklist()"><span>타이어 공기압과 마모 상태 확인</span></label>
                 <label class="mag-check"><input type="checkbox" onchange="updateWinterChecklist()"><span>충전구 주변의 눈과 결빙 상태 확인</span></label>
                 <label class="mag-check"><input type="checkbox" onchange="updateWinterChecklist()"><span>예약 공조 및 배터리 컨디셔닝 확인</span></label>
                 <label class="mag-check"><input type="checkbox" onchange="updateWinterChecklist()"><span>기상 상황과 도로 결빙 여부 확인</span></label>
-
                 <small class="mag-caption">체크 상태는 현재 기사 열람 중에만 유지됩니다.</small>
             </section>
 
-            <!-- 기사 마무리 -->
             <section>
                 <img class="mag-end" data-article-image="1" alt="겨울철 전기차 관련 이미지">
                 <div class="mag-quote">겨울은 전기차의 한계가 아니라,<br>이해해야 할 또 하나의 주행 환경입니다.</div>
                 <p style="text-align:center">조금 더 여유로운 충전 계획과 올바른 차량 관리로 안전하고 따뜻한 겨울을 보내세요.</p>
             </section>
 
-            <!-- 참고 자료 -->
             <section class="mag-sources">
                 <span class="mag-kicker">REFERENCES / 참고 자료</span>
                 <a href="https://newsroom.aaa.com/2026/05/aaa-study-reveals-temperature-impacts-on-ev-and-hybrid-performance-efficiency-and-costs/" target="_blank" rel="noopener noreferrer">[1] AAA — 2026년 온도별 전기차 효율 및 주행거리 연구</a>
@@ -296,30 +278,25 @@
         <div class="mag-story">
             <p class="mag-lead">같은 전기를 충전하는데 왜 결제 금액은 다를까요? 매일 이용하는 충전소의 작은 요금 차이가 1년 뒤에는 상당한 비용 차이로 이어질 수 있습니다.</p>
 
-            <!-- 충전 요금 비교 -->
             <section>
                 <span class="mag-kicker">CHAPTER 01 / CHARGING ECONOMY</span>
                 <h3>100원의 차이가 만드는 변화</h3>
                 <div class="mag-number">240,000원</div>
                 <p>매달 200kWh를 충전하는 운전자라면 충전 단가가 100원 차이 날 때 연간 24만원의 비용 차이가 발생합니다.</p>
-
                 <div class="mag-chart">
                     <div class="mag-bar-label"><span>300원/kWh · 연간 충전비</span><strong>720,000원</strong></div>
                     <div class="mag-track"><div class="mag-bar" style="width:75%"></div></div>
                     <div class="mag-bar-label"><span>400원/kWh · 연간 충전비</span><strong>960,000원</strong></div>
                     <div class="mag-track"><div class="mag-bar" style="width:100%;background:#bb8439"></div></div>
                 </div>
-
                 <small class="mag-caption">FIG 01. 월 충전량 200kWh 기준의 가상 요금 비교입니다. 실제 사업자의 충전 요금은 아닙니다.</small>
                 <p>충전 요금은 한 번의 결제 금액보다 장기적인 이용 비용을 기준으로 비교하는 것이 좋습니다.</p>
             </section>
 
-            <!-- 충전 요금의 종류 -->
             <section>
                 <span class="mag-kicker">CHAPTER 02 / MEMBERSHIP</span>
                 <h3>충전 요금에도 종류가 있다</h3>
                 <img class="mag-end" src="/assets/station.webp" alt="전기차 충전소">
-
                 <div class="mag-chart">
                     <h4>MEMBER / 회원 요금</h4>
                     <p>해당 충전 사업자의 회원으로 인증하고 결제할 때 적용되는 요금입니다.</p>
@@ -328,16 +305,13 @@
                     <h4>ROAMING / 로밍 요금</h4>
                     <p>제휴된 다른 충전 사업자의 회원카드 등을 이용할 때 적용되는 요금입니다.</p>
                 </div>
-
                 <p>동일한 충전기라도 결제수단에 따라 적용되는 단가가 달라질 수 있습니다. 충전 전에 실제 적용 요금을 확인하세요. [1][2]</p>
             </section>
 
-            <!-- 충전비 비교 계산기 -->
             <section>
                 <span class="mag-kicker">CHAPTER 03 / ECONOMY LAB</span>
                 <h3>나의 충전비 비교 계산기</h3>
                 <p>월간 충전량과 두 충전소의 요금을 입력하여 예상 비용을 비교해 보세요.</p>
-
                 <div class="mag-calc">
                     <label class="mag-slider" for="chargingUsage">월 충전량 <output id="chargingUsageLabel">200kWh</output></label>
                     <input id="chargingUsage" type="range" min="0" max="600" step="10" value="200" oninput="updateChargingCost()">
@@ -345,26 +319,21 @@
                     <input id="chargingPriceA" type="range" min="100" max="800" step="10" value="300" oninput="updateChargingCost()">
                     <label class="mag-slider" for="chargingPriceB">충전소 B 단가 <output id="chargingPriceBLabel">450원/kWh</output></label>
                     <input id="chargingPriceB" type="range" min="100" max="800" step="10" value="450" oninput="updateChargingCost()">
-
                     <div class="mag-bar-label"><span>충전소 A 월 충전비</span><strong id="chargingCostA">60,000원</strong></div>
                     <div class="mag-track"><div id="chargingBarA" class="mag-bar" style="width:66.67%"></div></div>
                     <div class="mag-bar-label"><span>충전소 B 월 충전비</span><strong id="chargingCostB">90,000원</strong></div>
                     <div class="mag-track"><div id="chargingBarB" class="mag-bar" style="width:100%;background:#bb8439"></div></div>
-
                     <div class="mag-results" aria-live="polite">
                         <div><span>월간 충전비 차액</span><strong id="chargingMonthly">30,000원</strong></div>
                         <div><span>연간 충전비 차액</span><strong id="chargingYearly" style="color:#158249">360,000원</strong></div>
                     </div>
-
                     <small class="mag-caption">초기 요금은 계산용 가상 수치입니다. 주차비, 할인, 구독료 등은 포함하지 않습니다.</small>
                 </div>
             </section>
 
-            <!-- 충전비 절약 방법 -->
             <section>
                 <span class="mag-kicker">CHAPTER 04 / SMART CHARGING</span>
                 <h3>충전비를 절약하는 네 가지 습관</h3>
-
                 <div class="mag-tip">
                     <img src="/assets/charging.webp" alt="전기차 충전 관련 이미지">
                     <div><h4>01. 충전 전 단가 확인</h4><p>충전기에 연결하기 전 회원, 비회원, 로밍 요금을 비교하세요.</p></div>
@@ -379,33 +348,28 @@
                 </div>
                 <div class="mag-tip">
                     <img src="/assets/road.webp" alt="전기차 주행 관련 이미지">
-                    <div><h4>04. 월별 충전량 기록</h4><p>매달 충전한 전력량과 결제 금액을 기록하면 자신의 충전 습관을 파악할 수 있습니다.</p></div>
+                    <div><h4>04. 월별 충전량 기록</h4><p>매달 충전한 전력량과 결제 금액을 기록하면 자신의 충전 습관을 파악하는 데 도움이 됩니다.</p></div>
                 </div>
             </section>
 
-            <!-- 충전 전 체크리스트 -->
             <section>
                 <span class="mag-kicker">CHAPTER 05 / CHECKLIST</span>
                 <h3>충전하기 전 확인하세요</h3>
                 <p id="chargingCheckStatus" aria-live="polite">0 / 5 항목 확인</p>
-
                 <label class="mag-check"><input type="checkbox" onchange="updateChargingChecklist()"><span>충전기 운영 사업자 확인</span></label>
                 <label class="mag-check"><input type="checkbox" onchange="updateChargingChecklist()"><span>회원 및 로밍 요금 비교</span></label>
                 <label class="mag-check"><input type="checkbox" onchange="updateChargingChecklist()"><span>별도 주차 요금 확인</span></label>
                 <label class="mag-check"><input type="checkbox" onchange="updateChargingChecklist()"><span>충전 완료 후 추가 요금 확인</span></label>
                 <label class="mag-check"><input type="checkbox" onchange="updateChargingChecklist()"><span>실제 적용 단가 확인</span></label>
-
                 <small class="mag-caption">체크 상태는 현재 기사 열람 중에만 유지됩니다.</small>
             </section>
 
-            <!-- 기사 마무리 -->
             <section>
                 <img class="mag-end" src="/assets/charging.webp" alt="전기차 충전 이미지">
                 <div class="mag-quote">현명한 충전은<br>충전기를 연결하기 전부터 시작됩니다.</div>
                 <p style="text-align:center">작은 충전 습관의 변화로 더 경제적인 전기차 생활을 만들어 보세요.</p>
             </section>
 
-            <!-- 참고 자료 -->
             <section class="mag-sources">
                 <span class="mag-kicker">REFERENCES / 참고 자료</span>
                 <a href="https://ev.or.kr/nportal/evcarInfo/initEvcarChargePriceV2.do" target="_blank" rel="noopener noreferrer">[1] 무공해차 통합누리집 — 전기차 충전요금 안내</a>
@@ -513,7 +477,6 @@
         <div class="mag-story">
             <p class="mag-lead">발을 가속 페달에서 떼는 순간, 달리던 전기차는 작은 발전소가 됩니다. 감속하며 사라질 에너지의 일부를 다시 배터리로 돌려보내는 회생제동의 원리를 살펴봅니다.</p>
 
-            <!-- 회생제동의 효과 -->
             <section>
                 <span class="mag-kicker">CHAPTER 01 / ENERGY RECOVERY</span>
                 <h3>버려지던 에너지를 다시 사용하다</h3>
@@ -529,7 +492,6 @@
                 <p>정차와 감속이 잦은 도심에서는 회생제동의 활용 기회가 많습니다. 반대로 불필요한 가속과 감속을 반복하는 것은 에너지를 낭비할 수 있습니다. [2]</p>
             </section>
 
-            <!-- 에너지 이동 원리 -->
             <section>
                 <span class="mag-kicker">CHAPTER 02 / ENERGY FLOW</span>
                 <h3>모터가 발전기로 변하는 순간</h3>
@@ -555,7 +517,6 @@
                 <p>일반적인 마찰 제동은 운동 에너지를 주로 열로 바꿉니다. 회생제동에서는 바퀴가 모터를 돌리며 전기를 만들고, 배터리가 받아들일 수 있는 일부 에너지를 저장합니다. 필요한 제동력은 마찰 브레이크와 함께 확보합니다.</p>
             </section>
 
-            <!-- 회수 에너지 계산기 -->
             <section>
                 <span class="mag-kicker">CHAPTER 03 / REGEN LAB</span>
                 <h3>한 번의 감속으로 얼마나 회수할까?</h3>
@@ -577,7 +538,6 @@
                 </div>
             </section>
 
-            <!-- 회생제동 활용 방법 -->
             <section>
                 <span class="mag-kicker">CHAPTER 04 / SMART DRIVING</span>
                 <h3>회생제동을 이해하는 네 가지 습관</h3>
@@ -588,7 +548,6 @@
                 <small class="mag-caption">사진은 기존 프로젝트의 주제 참고 이미지입니다.</small>
             </section>
 
-            <!-- 회생제동 체크리스트 -->
             <section>
                 <span class="mag-kicker">CHAPTER 05 / CHECKLIST</span>
                 <h3>출발 전 회생제동 체크리스트</h3>
@@ -601,14 +560,12 @@
                 <small class="mag-caption">체크 상태는 현재 기사 열람 중에만 유지됩니다.</small>
             </section>
 
-            <!-- 기사 마무리 -->
             <section>
                 <img class="mag-end" src="/assets/coast.webp" alt="전기차 여행 관련 이미지">
                 <div class="mag-quote">멈추는 순간에도 에너지는 돌아옵니다.<br>하지만 가장 좋은 효율은 안전한 주행에서 시작됩니다.</div>
                 <p style="text-align:center">회생제동의 원리를 이해하고 교통 흐름에 맞는 부드러운 주행 습관을 만들어 보세요.</p>
             </section>
 
-            <!-- 참고 자료 -->
             <section class="mag-sources">
                 <span class="mag-kicker">REFERENCES / 참고 자료</span>
                 <a href="https://www.energy.gov/cmei/vehicles/articles/fotw-1360-sept-16-2024-typical-ev-87-91-efficient-compared-30-conventional" target="_blank" rel="noopener noreferrer">[1] 미국 에너지부 — 2024년 전기차 에너지 효율 분석</a>
@@ -628,7 +585,6 @@
         <div class="mag-story">
             <p class="mag-lead">집에서 밤새 충전하는 전기차와 휴게소에서 잠깐 충전하는 전기차. 같은 배터리를 채우지만 전기가 들어가는 길과 충전에 필요한 시간은 다릅니다.</p>
 
-            <!-- 충전 출력 비교 -->
             <section>
                 <span class="mag-kicker">CHAPTER 01 / CHARGING SPEED</span>
                 <h3>같은 42kWh, 얼마나 걸릴까?</h3>
@@ -645,7 +601,6 @@
                 <p>kW는 전력이 전달되는 속도이고, kWh는 전달된 에너지의 양입니다. 같은 양을 채울 때 평균 출력이 높을수록 시간이 짧아집니다.</p>
             </section>
 
-            <!-- AC와 DC 충전의 원리 -->
             <section>
                 <span class="mag-kicker">CHAPTER 02 / AC VS DC</span>
                 <h3>전기를 바꾸는 위치가 다르다</h3>
@@ -672,7 +627,6 @@
                 <p>급속 충전기의 표시 출력은 최대값입니다. 차량의 수용 가능 출력, 배터리 온도와 잔량 등에 따라 달라지며, 높은 충전 상태에서는 출력이 줄어들 수 있습니다. [2][3]</p>
             </section>
 
-            <!-- 충전 시간 비교 계산기 -->
             <section>
                 <span class="mag-kicker">CHAPTER 03 / CHARGING LAB</span>
                 <h3>내 전기차 충전에 얼마나 걸릴까?</h3>
@@ -698,7 +652,6 @@
                 </div>
             </section>
 
-            <!-- 상황별 충전 방법 -->
             <section>
                 <span class="mag-kicker">CHAPTER 04 / SMART CHARGING</span>
                 <h3>내 일정에 맞는 충전 방법</h3>
@@ -709,7 +662,6 @@
                 <small class="mag-caption">사진은 기존 프로젝트의 주제 참고 이미지입니다.</small>
             </section>
 
-            <!-- 충전 전 체크리스트 -->
             <section>
                 <span class="mag-kicker">CHAPTER 05 / CHECKLIST</span>
                 <h3>충전 방식 선택 전 확인할 사항</h3>
@@ -722,14 +674,12 @@
                 <small class="mag-caption">체크 상태는 현재 기사 열람 중에만 유지됩니다.</small>
             </section>
 
-            <!-- 기사 마무리 -->
             <section>
                 <img class="mag-end" src="/assets/station.webp" alt="전기차 충전소 관련 이미지">
                 <div class="mag-quote">가장 빠른 충전보다,<br>내 생활에 맞는 충전이 중요합니다.</div>
                 <p style="text-align:center">머무르는 시간과 필요한 에너지를 생각하며 충전 방식을 선택해 보세요.</p>
             </section>
 
-            <!-- 참고 자료 -->
             <section class="mag-sources">
                 <span class="mag-kicker">REFERENCES / 참고 자료</span>
                 <a href="https://ev.or.kr/nportal/infoGarden/initEvcarIntroAction.do" target="_blank" rel="noopener noreferrer">[1] 무공해차 통합누리집 — 무공해차 백과</a>
@@ -748,7 +698,6 @@
         <div class="mag-story">
             <p class="mag-lead">전기차의 긴 주행거리를 만드는 것은 배터리만이 아닙니다. 도로와 맞닿는 네 개의 타이어는 전비와 제동, 승차감에 영향을 줍니다. 출발 전 작은 점검으로 더 안전한 주행을 준비해 보세요.</p>
 
-            <!-- 타이어 공기압의 역할 -->
             <section>
                 <span class="mag-kicker">CHAPTER 01 / TIRE PRESSURE</span>
                 <h3>공기압은 왜 중요할까?</h3>
@@ -766,7 +715,6 @@
                 <p>기준은 타이어 옆면의 최대 압력이 아니라 차량 제조사가 지정한 냉간 권장 공기압입니다. 운전석 문 주변의 라벨 또는 설명서를 확인하세요. [1][2]</p>
             </section>
 
-            <!-- 타이어 마모 확인 -->
             <section>
                 <span class="mag-kicker">CHAPTER 02 / TREAD WEAR</span>
                 <h3>타이어 홈 속의 작은 신호</h3>
@@ -783,7 +731,6 @@
                 <p>홈 깊이뿐 아니라 편마모, 균열, 돌출, 이물질도 확인하세요. 손상이 의심되거나 마모 한도에 도달했다면 안전한 장소에서 전문가의 점검을 받으세요. [1][2]</p>
             </section>
 
-            <!-- 공기압 차이 비교 -->
             <section>
                 <span class="mag-kicker">CHAPTER 03 / TIRE LAB</span>
                 <h3>내 타이어 공기압 비교하기</h3>
@@ -806,7 +753,6 @@
                 </div>
             </section>
 
-            <!-- 타이어 관리 방법 -->
             <section>
                 <span class="mag-kicker">CHAPTER 04 / SMART TIRE CARE</span>
                 <h3>타이어를 관리하는 네 가지 습관</h3>
@@ -817,7 +763,6 @@
                 <small class="mag-caption">사진은 기존 프로젝트의 주제 참고 이미지입니다. [1][2]</small>
             </section>
 
-            <!-- 타이어 관리 체크리스트 -->
             <section>
                 <span class="mag-kicker">CHAPTER 05 / CHECKLIST</span>
                 <h3>출발 전 타이어 체크리스트</h3>
@@ -830,14 +775,12 @@
                 <small class="mag-caption">체크 상태는 현재 기사 열람 중에만 유지됩니다.</small>
             </section>
 
-            <!-- 기사 마무리 -->
             <section>
                 <img class="mag-end" src="/assets/road.webp" alt="도로 주행 관련 이미지">
                 <div class="mag-quote">안전한 여행은<br>도로와 맞닿는 네 바퀴에서 시작됩니다.</div>
                 <p style="text-align:center">출발 전 작은 점검으로 전기차의 효율과 안전을 함께 챙겨 보세요.</p>
             </section>
 
-            <!-- 참고 자료 -->
             <section class="mag-sources">
                 <span class="mag-kicker">REFERENCES / 참고 자료</span>
                 <a href="https://ownersmanual.hyundai.com/full_webhelp/NE1/2025/ko_KR/id23C5GI0A04Y.html" target="_blank" rel="noopener noreferrer">[1] 현대자동차 — 아이오닉 5 타이어 및 휠 점검하기</a>
@@ -855,7 +798,6 @@
         <div class="mag-story">
             <p class="mag-lead">전기차로 떠나는 첫 장거리 여행. 목적지까지의 거리를 확인하는 것만큼 중요한 것은 어디에서 얼마나 충전할지 미리 생각하는 것입니다. 충전도 여행 일정의 일부로 만들어 보세요.</p>
 
-            <!-- 여유 잔량과 주행거리 -->
             <section>
                 <span class="mag-kicker">CHAPTER 01 / RANGE PLANNING</span>
                 <h3>400km를 달릴 수 있어도 400km를 계획하지 않는 이유</h3>
@@ -871,7 +813,6 @@
                 <p>기온, 고속 주행, 경사와 공조 사용에 따라 전비가 달라질 수 있습니다. 장거리 주행 전에는 경로와 충전소를 미리 확인하세요. [1]</p>
             </section>
 
-            <!-- 여행 경로 개념도 -->
             <section>
                 <span class="mag-kicker">CHAPTER 02 / ROUTE DESIGN</span>
                 <h3>충전소를 여행 일정에 넣기</h3>
@@ -890,7 +831,6 @@
                 <a class="back-button" href="/map/mapview" style="display:inline-block">EVI-ON 충전소 찾기 →</a>
             </section>
 
-            <!-- 장거리 충전 계획 계산기 -->
             <section>
                 <span class="mag-kicker">CHAPTER 03 / TRAVEL LAB</span>
                 <h3>내 여행에는 얼마나 충전해야 할까?</h3>
@@ -919,7 +859,6 @@
                 </div>
             </section>
 
-            <!-- 여행 준비 방법 -->
             <section>
                 <span class="mag-kicker">CHAPTER 04 / SMART ROAD TRIP</span>
                 <h3>장거리 여행을 준비하는 네 가지 습관</h3>
@@ -930,7 +869,6 @@
                 <small class="mag-caption">사진은 기존 프로젝트의 주제 참고 이미지입니다.</small>
             </section>
 
-            <!-- 여행 전 체크리스트 -->
             <section>
                 <span class="mag-kicker">CHAPTER 05 / CHECKLIST</span>
                 <h3>장거리 여행 출발 전 체크리스트</h3>
@@ -944,14 +882,12 @@
                 <small class="mag-caption">체크 상태는 현재 기사 열람 중에만 유지됩니다.</small>
             </section>
 
-            <!-- 기사 마무리 -->
             <section>
                 <img class="mag-end" data-article-image="7" alt="전기차 여행 관련 이미지">
                 <div class="mag-quote">충전은 여행을 멈추는 시간이 아니라,<br>다음 풍경을 준비하는 시간입니다.</div>
                 <p style="text-align:center">여유로운 계획으로 더 즐거운 전기차 여행을 만들어 보세요.</p>
             </section>
 
-            <!-- 참고 자료 -->
             <section class="mag-sources">
                 <span class="mag-kicker">REFERENCES / 참고 자료</span>
                 <a href="https://afdc.energy.gov/vehicles/electric-consumers" target="_blank" rel="noopener noreferrer">[1] 미국 에너지부 AFDC — 전기차 이용 및 장거리 주행 계획</a>
@@ -969,7 +905,6 @@
         <div class="mag-story">
             <p class="mag-lead">처음 전기차를 마주하면 낯선 충전구와 계기판이 어렵게 느껴집니다. 하지만 기본적인 용어와 충전 순서만 익혀도 전기차 생활의 첫걸음은 훨씬 가벼워집니다.</p>
 
-            <!-- 전기차 기본 구조 -->
             <section>
                 <span class="mag-kicker">CHAPTER 01 / EV BASICS</span>
                 <h3>전기차는 어떻게 움직일까?</h3>
@@ -989,7 +924,6 @@
                 <small class="mag-caption">FIG 01. 전력 변환 및 제어 장치를 생략한 개념도입니다. 실제 배선도가 아닙니다.</small>
             </section>
 
-            <!-- 기본 용어 -->
             <section>
                 <span class="mag-kicker">CHAPTER 02 / EV DICTIONARY</span>
                 <h3>처음 만나는 네 가지 용어</h3>
@@ -1002,7 +936,6 @@
                 <p>계기판의 주행 가능 거리는 추정값입니다. 실제 주행 환경과 공조 사용 등에 따라 변할 수 있으므로 잔량과 함께 확인하세요.</p>
             </section>
 
-            <!-- 전기차 첫 충전 -->
             <section>
                 <span class="mag-kicker">CHAPTER 03 / FIRST CHARGE</span>
                 <h3>첫 충전, 이렇게 준비하세요</h3>
@@ -1014,7 +947,6 @@
                 <a class="back-button" href="/map/mapview" style="display:inline-block">EVI-ON 충전소 찾기 →</a>
             </section>
 
-            <!-- 입문 퀴즈 -->
             <section>
                 <span class="mag-kicker">CHAPTER 04 / EV QUIZ</span>
                 <h3>전기차 상식 퀴즈</h3>
@@ -1040,7 +972,6 @@
                 </div>
             </section>
 
-            <!-- 첫 주행 체크리스트 -->
             <section>
                 <span class="mag-kicker">CHAPTER 05 / CHECKLIST</span>
                 <h3>첫 전기차 생활 체크리스트</h3>
@@ -1053,14 +984,12 @@
                 <small class="mag-caption">체크 상태와 퀴즈 기록은 현재 기사 열람 중에만 유지됩니다.</small>
             </section>
 
-            <!-- 기사 마무리 -->
             <section>
                 <img class="mag-end" src="/assets/coast.webp" alt="전기차 여행 관련 이미지">
                 <div class="mag-quote">낯설었던 전기차가<br>어느새 익숙한 일상이 됩니다.</div>
                 <p style="text-align:center">차근차근 익히며 나만의 전기차 생활을 시작해 보세요.</p>
             </section>
 
-            <!-- 참고 자료 -->
             <section class="mag-sources">
                 <span class="mag-kicker">REFERENCES / 참고 자료</span>
                 <a href="https://afdc.energy.gov/vehicles/how-do-all-electric-cars-work" target="_blank" rel="noopener noreferrer">[1] 미국 에너지부 AFDC — 전기차의 작동 원리</a>
@@ -1079,7 +1008,6 @@
         <div class="mag-story">
             <p class="mag-lead">충전기 앞에 도착했는데 이미 충전이 끝난 차량이 자리를 지키고 있습니다. 누군가에게는 잠깐의 주차가 다른 누군가에게는 긴 기다림이 됩니다. 함께 쓰는 충전소의 작은 배려를 알아봅니다.</p>
 
-            <!-- 충전 공간 이용 시간 -->
             <section>
                 <span class="mag-kicker">CHAPTER 01 / SHARED SPACE</span>
                 <h3>20분의 배려가 만드는 차이</h3>
@@ -1095,7 +1023,6 @@
                 <p>충전 공간은 일반 주차 공간과 목적이 다릅니다. 현장의 이용 가능 시간과 운영 규정을 확인하고 충전이 끝나면 가능한 한 바로 이동하세요. [1][2]</p>
             </section>
 
-            <!-- 충전소 이용 흐름 -->
             <section>
                 <span class="mag-kicker">CHAPTER 02 / CHARGING FLOW</span>
                 <h3>다음 운전자까지 생각하는 충전 순서</h3>
@@ -1111,7 +1038,6 @@
                 <p>대기 차량이 있다면 현장 순서와 안내를 따르고 다른 차량의 커넥터를 임의로 분리하지 마세요. 충전 종료 후 정상적인 절차로 분리하고 케이블을 정리하세요. [1][2][3]</p>
             </section>
 
-            <!-- 상황별 행동 퀴즈 -->
             <section>
                 <span class="mag-kicker">CHAPTER 03 / ETIQUETTE QUIZ</span>
                 <h3>이런 상황이라면 어떻게 할까요?</h3>
@@ -1141,7 +1067,6 @@
                 </div>
             </section>
 
-            <!-- 충전소 배려 습관 -->
             <section>
                 <span class="mag-kicker">CHAPTER 04 / SMART ETIQUETTE</span>
                 <h3>함께 쓰는 충전소를 위한 네 가지 습관</h3>
@@ -1152,7 +1077,6 @@
                 <small class="mag-caption">사진은 기존 프로젝트의 주제 참고 이미지입니다. [1][2][3]</small>
             </section>
 
-            <!-- 충전소 이용 체크리스트 -->
             <section>
                 <span class="mag-kicker">CHAPTER 05 / CHECKLIST</span>
                 <h3>나의 충전소 에티켓 체크리스트</h3>
@@ -1165,14 +1089,12 @@
                 <small class="mag-caption">체크 상태와 퀴즈 기록은 현재 기사 열람 중에만 유지됩니다.</small>
             </section>
 
-            <!-- 기사 마무리 -->
             <section>
                 <img class="mag-end" src="/assets/station.webp" alt="공용 충전소 관련 이미지">
                 <div class="mag-quote">내가 떠난 자리는<br>다음 운전자의 출발점입니다.</div>
                 <p style="text-align:center">서로를 배려하는 작은 습관으로 편리한 전기차 생활을 함께 만들어 보세요.</p>
             </section>
 
-            <!-- 참고 자료 -->
             <section class="mag-sources">
                 <span class="mag-kicker">REFERENCES / 참고 자료</span>
                 <a href="https://www.aea.or.kr/biz/ecInfra.do" target="_blank" rel="noopener noreferrer">[1] 한국자동차환경협회 — 충전기 이용방법 및 이용 가능 시간</a>
@@ -1191,7 +1113,6 @@
         <div class="mag-story">
             <p class="mag-lead">여행이나 출장으로 오랫동안 차를 세워 둘 때, 전기차는 완전히 잠들어 있을까요? 주행하지 않아도 차량의 관리 기능은 에너지를 사용할 수 있습니다. 다시 돌아올 날을 생각하며 주차를 준비해 보세요.</p>
 
-            <!-- 장기 주차와 배터리 -->
             <section>
                 <span class="mag-kicker">CHAPTER 01 / BATTERY STORAGE</span>
                 <h3>주차 중에도 달라지는 배터리 잔량</h3>
@@ -1209,7 +1130,6 @@
                 <p>일부 제조사는 장기 보관 중 충전기 연결을 권장하기도 합니다. 차량별 충전 목표와 연결 조건, 점검 주기를 확인하세요. [2]</p>
             </section>
 
-            <!-- 보조 배터리 -->
             <section>
                 <span class="mag-kicker">CHAPTER 02 / TWO BATTERIES</span>
                 <h3>구동 배터리와 보조 배터리</h3>
@@ -1223,7 +1143,6 @@
                 <p>지원 차량은 주차 중에도 고전압 배터리로 12V 배터리를 충전할 수 있습니다. 하지만 보조 배터리 방전을 항상 막아 주는 것은 아닙니다. [3]</p>
             </section>
 
-            <!-- 장기 주차 잔량 계산기 -->
             <section>
                 <span class="mag-kicker">CHAPTER 03 / STORAGE LAB</span>
                 <h3>주차 후 잔량은 얼마나 남을까?</h3>
@@ -1245,7 +1164,6 @@
                 </div>
             </section>
 
-            <!-- 장기 주차 준비 -->
             <section>
                 <span class="mag-kicker">CHAPTER 04 / SMART STORAGE</span>
                 <h3>차를 오래 세워 두기 전 네 가지 습관</h3>
@@ -1256,7 +1174,6 @@
                 <small class="mag-caption">사진은 기존 프로젝트의 주제 참고 이미지입니다.</small>
             </section>
 
-            <!-- 장기 주차 체크리스트 -->
             <section>
                 <span class="mag-kicker">CHAPTER 05 / CHECKLIST</span>
                 <h3>장기 주차 준비 체크리스트</h3>
@@ -1286,16 +1203,254 @@
     </template>
 
 
+    <!-- ==================== MAGAZINE 11 : 비 오는 날 충전 안전 ==================== -->
+    <template id="rainStory">
+        <div class="mag-story">
+            <p class="mag-lead">빗방울이 충전소 지붕을 두드립니다. 전기와 물이라는 조합이 걱정될 수 있지만, 중요한 것은 비 자체보다 충전 설비의 상태와 이용 환경입니다. 안전한 충전을 위해 무엇을 확인해야 할까요?</p>
+
+            <section>
+                <span class="mag-kicker">CHAPTER 01 / RAIN &amp; CHARGING</span>
+                <h3>비가 온다고 모두 같은 환경은 아닙니다</h3>
+                <p>제조사가 허용한 방수형 충전기를 정상적인 조건에서 이용해야 합니다. 접속부에 물이 들어갈 우려가 있거나 번개가 예상되면 충전을 피하세요. 방수 기능이 침수 상태의 안전을 보장하는 것은 아닙니다. [1]</p>
+                <svg class="mag-diagram" viewBox="0 0 640 235" role="img" aria-label="비를 피할 수 있는 정상 충전 환경과 침수 및 낙뢰 위험 환경을 비교한 개념도" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="15" y="15" width="298" height="205" rx="12" fill="#e5f2e9"/>
+                    <rect x="327" y="15" width="298" height="205" rx="12" fill="#f6eee1"/>
+                    <g stroke="#638fac" stroke-width="3" stroke-linecap="round"><path d="M38 33 l-6 12 M70 27 l-6 12 M275 27 l-6 12 M295 40 l-6 12 M345 44 l-6 12 M374 35 l-6 12 M550 35 l-6 12 M590 50 l-6 12"/></g>
+                    <path d="M40 72 H286 V84 H40 Z M53 84 V173 M274 84 V173" stroke="#526558" stroke-width="3" fill="#c5d9ca"/>
+                    <g fill="#fff" stroke="#82978b" stroke-width="2"><rect x="85" y="94" width="50" height="72" rx="5"/><rect x="405" y="92" width="50" height="75" rx="5"/></g>
+                    <g fill="#158249"><rect x="96" y="105" width="28" height="20" rx="3"/><path d="M174 142 L190 119 H244 L263 142 V164 H163 V149 Z"/></g>
+                    <g fill="#40544a"><circle cx="184" cy="165" r="10"/><circle cx="243" cy="165" r="10"/></g>
+                    <path d="M135 122 Q155 122 154 150 H163" fill="none" stroke="#40544a" stroke-width="3"/>
+                    <path d="M327 156 Q365 145 403 156 T479 156 T555 156 T625 156 V180 H327 Z" fill="#8eb7d0" opacity=".85"/>
+                    <path d="M530 35 L505 72 H524 L511 103 L548 59 H530 Z" fill="#bb8439"/>
+                    <g font-size="15" font-weight="bold" text-anchor="middle"><text x="164" y="202" fill="#0a4329">보호된 환경 · 사용 조건 확인</text><text x="476" y="202" fill="#9a5d24">침수·낙뢰 위험 · 이용 금지</text></g>
+                </svg>
+                <small class="mag-caption">FIG 01. 설명용 개념도입니다. 지붕이 있다는 이유만으로 안전이 보장되지는 않습니다.</small>
+            </section>
+
+            <section>
+                <span class="mag-kicker">CHAPTER 02 / SAFETY FIRST</span>
+                <h3>충전을 시작하지 말아야 할 상황</h3>
+                <div class="mag-chart">
+                    <h4>01. 침수 또는 물이 고인 충전 설비</h4><p>침수된 장비에 접근하거나 조작하지 말고 운영사에 알리세요.</p>
+                    <h4>02. 손상이나 물기가 있는 접속부</h4><p>파손된 케이블과 커넥터, 물이 들어간 접속부는 사용하지 마세요.</p>
+                    <h4>03. 낙뢰 위험 및 심한 기상 상황</h4><p>충전을 미루고 안전한 장소에서 기상 상황을 확인하세요.</p>
+                    <h4>04. 연기, 타는 냄새, 이상 발열</h4><p>장비에 접근하지 말고 안전한 곳으로 이동하세요. 화재가 의심되면 119에 신고하고 안내에 따르세요. [1][2]</p>
+                </div>
+                <p>충전기나 차량을 임의로 분해하거나 젖은 접속부를 직접 손으로 만지지 마세요. 이상 상태의 확인과 복구는 운영사 또는 전문 정비 인력에게 맡기세요.</p>
+            </section>
+
+            <section>
+                <span class="mag-kicker">CHAPTER 03 / RAIN SAFETY QUIZ</span>
+                <h3>이 상황에서 어떤 행동을 선택할까요?</h3>
+                <p>네 가지 상황을 통해 안전한 판단을 연습하세요.</p>
+                <div class="mag-calc">
+                    <h4>Q1. 손이 젖은 상태라면?</h4>
+                    <label class="mag-check"><input type="radio" name="rainQ1" value="a" onchange="updateRainQuiz()"><span>젖은 손으로 바로 커넥터를 연결한다.</span></label>
+                    <label class="mag-check"><input type="radio" name="rainQ1" value="b" onchange="updateRainQuiz()"><span>손을 말리고 설비와 접속부의 상태를 확인한다.</span></label>
+                    <p id="rainAnswer1" class="mag-caption" aria-live="polite">답을 선택하세요.</p>
+                    <h4>Q2. 충전기가 침수되어 있다면?</h4>
+                    <label class="mag-check"><input type="radio" name="rainQ2" value="a" onchange="updateRainQuiz()"><span>접근하지 않고 운영사에 알린다.</span></label>
+                    <label class="mag-check"><input type="radio" name="rainQ2" value="b" onchange="updateRainQuiz()"><span>전원이 들어오는지 직접 확인한다.</span></label>
+                    <p id="rainAnswer2" class="mag-caption" aria-live="polite">답을 선택하세요.</p>
+                    <h4>Q3. 번개가 칠 우려가 있다면?</h4>
+                    <label class="mag-check"><input type="radio" name="rainQ3" value="a" onchange="updateRainQuiz()"><span>방수형이므로 충전을 시작한다.</span></label>
+                    <label class="mag-check"><input type="radio" name="rainQ3" value="b" onchange="updateRainQuiz()"><span>충전을 미루고 안전한 장소로 이동한다.</span></label>
+                    <p id="rainAnswer3" class="mag-caption" aria-live="polite">답을 선택하세요.</p>
+                    <h4>Q4. 충전기에서 연기와 불꽃이 보인다면?</h4>
+                    <label class="mag-check"><input type="radio" name="rainQ4" value="a" onchange="updateRainQuiz()"><span>장비를 만지지 않고 대피하여 119에 신고한다.</span></label>
+                    <label class="mag-check"><input type="radio" name="rainQ4" value="b" onchange="updateRainQuiz()"><span>직접 케이블을 뽑아 확인한다.</span></label>
+                    <p id="rainAnswer4" class="mag-caption" aria-live="polite">답을 선택하세요.</p>
+                    <div class="mag-results" aria-live="polite">
+                        <div><span>응답한 상황</span><strong id="rainAnswered">0 / 4</strong></div>
+                        <div><span>정답 수</span><strong id="rainScore">0 / 4</strong></div>
+                    </div>
+                    <button class="back-button" type="button" onclick="resetRainQuiz()" style="margin-top:16px">다시 풀기</button>
+                    <small class="mag-caption">교육용 퀴즈입니다. 정답 여부가 실제 현장의 충전 가능 여부를 판정하지 않습니다.</small>
+                </div>
+            </section>
+
+            <section>
+                <span class="mag-kicker">CHAPTER 04 / SMART RAIN CHARGING</span>
+                <h3>비 오는 날 충전 전 네 가지 습관</h3>
+                <div class="mag-tip"><img data-article-image="5" alt="충전소 관련 이미지"><div><h4>01. 설비 이용 조건 확인</h4><p>차량과 호환되는 충전기인지, 우천 시 사용이 허용되는지 안내를 확인하세요.</p></div></div>
+                <div class="mag-tip"><img data-article-image="2" alt="충전 관련 이미지"><div><h4>02. 연결 전 접속부 확인</h4><p>젖은 손으로 조작하지 않고, 물기나 손상, 이물질이 없는 정상 설비만 이용하세요.</p></div></div>
+                <div class="mag-tip"><img data-article-image="4" alt="도로 관련 이미지"><div><h4>03. 주변 기상과 물 고임 확인</h4><p>물에 서서 충전기를 연결하지 말고 침수 또는 낙뢰 위험이 있는 경우 충전을 피하세요.</p></div></div>
+                <div class="mag-tip"><img data-article-image="8" alt="전기차 관련 이미지"><div><h4>04. 이상 발견 시 안전 확보</h4><p>위험한 장비에 접근하지 말고 안전한 곳에서 운영사에 연락하세요. 화재 등 긴급 상황에는 119에 신고하세요.</p></div></div>
+                <small class="mag-caption">사진은 기존 프로젝트의 주제 참고 이미지입니다. [1][2]</small>
+            </section>
+
+            <section>
+                <span class="mag-kicker">CHAPTER 05 / CHECKLIST</span>
+                <h3>비 오는 날 충전 전 체크리스트</h3>
+                <p id="rainCheckStatus" aria-live="polite">0 / 6 항목 확인</p>
+                <label class="mag-check"><input type="checkbox" onchange="updateRainChecklist()"><span>차량과 충전기 사용설명서의 우천 이용 조건 확인</span></label>
+                <label class="mag-check"><input type="checkbox" onchange="updateRainChecklist()"><span>침수 및 주변 물 고임 여부 확인</span></label>
+                <label class="mag-check"><input type="checkbox" onchange="updateRainChecklist()"><span>충전기, 커넥터와 케이블의 손상 여부 확인</span></label>
+                <label class="mag-check"><input type="checkbox" onchange="updateRainChecklist()"><span>손과 접속부의 물기 및 이물질 확인</span></label>
+                <label class="mag-check"><input type="checkbox" onchange="updateRainChecklist()"><span>낙뢰 등 기상 위험과 현장 통제 여부 확인</span></label>
+                <label class="mag-check"><input type="checkbox" onchange="updateRainChecklist()"><span>운영사 연락처와 비상 대응 방법 확인</span></label>
+                <small class="mag-caption">체크 상태와 퀴즈 기록은 현재 기사 열람 중에만 유지됩니다. 모든 항목을 확인했더라도 위험이 있거나 안전 여부가 불명확하면 충전하지 마세요.</small>
+            </section>
+
+            <section>
+                <img class="mag-end" data-article-image="5" alt="전기차 충전소 관련 이미지">
+                <div class="mag-quote">비가 그치기를 기다리는 것도,<br>안전한 충전의 일부입니다.</div>
+                <p style="text-align:center">충전 속도보다 안전을 먼저 생각하는 전기차 생활을 만들어 보세요.</p>
+            </section>
+
+            <section class="mag-sources">
+                <span class="mag-kicker">REFERENCES / 참고 자료</span>
+                <a href="https://ownersmanual.hyundai.com/full_webhelp/NE1/2025/ko_KR/id23C1E070FHS.html" target="_blank" rel="noopener noreferrer">[1] 현대자동차 — 전기차 충전 시 안전을 위한 주의사항</a>
+                <a href="https://ownersmanual.hyundai.com/full_webhelp/ME/2025/ko_KR/emergency_situations_troubleshooting_fire_accident.html" target="_blank" rel="noopener noreferrer">[2] 현대자동차 — 사고, 고장, 화재 발생 시</a>
+                <small class="mag-caption">자료 확인일: 2026.12.08</small>
+                <div class="mag-brand">EVI-ON</div>
+                <small class="mag-caption">DRIVE SMART. LIVE ELECTRIC.</small>
+            </section>
+        </div>
+    </template>
+
+
+    <!-- ==================== MAGAZINE 12 : 전비의 이해 ==================== -->
+    <template id="efficiencyStory">
+        <div class="mag-story">
+            <p class="mag-lead">같은 20kWh를 충전해도 어떤 날에는 80km, 어떤 날에는 120km를 달릴 수 있습니다. 전기차가 에너지를 얼마나 효율적으로 사용하는지 알려 주는 숫자, 전비를 이해해 봅니다.</p>
+
+            <section>
+                <span class="mag-kicker">CHAPTER 01 / ENERGY EFFICIENCY</span>
+                <h3>같은 에너지로 얼마나 멀리 갈까?</h3>
+                <div class="mag-number">km/kWh</div>
+                <p>전비는 소비한 전기 에너지 1kWh당 이동한 거리를 뜻합니다. 20kWh를 사용해 100km를 달렸다면 전비는 5km/kWh입니다. 전비가 높을수록 같은 양의 에너지로 더 멀리 이동할 수 있습니다.</p>
+                <div class="mag-chart" role="img" aria-label="20kWh로 전비 4, 5, 6km/kWh일 때 각각 80, 100, 120km 이동하는 예시">
+                    <div class="mag-bar-label"><span>4km/kWh</span><strong>80km</strong></div>
+                    <div class="mag-track"><div class="mag-bar" style="width:66.67%;background:#638fac"></div></div>
+                    <div class="mag-bar-label"><span>5km/kWh</span><strong>100km</strong></div>
+                    <div class="mag-track"><div class="mag-bar" style="width:83.33%"></div></div>
+                    <div class="mag-bar-label"><span>6km/kWh</span><strong>120km</strong></div>
+                    <div class="mag-track"><div class="mag-bar" style="width:100%"></div></div>
+                </div>
+                <small class="mag-caption">FIG 01. 소비 에너지 20kWh를 기준으로 한 가상 전비 비교입니다. 실제 차량의 인증 전비나 보장 주행거리가 아닙니다.</small>
+                <p>반대로 kWh/100km는 100km를 이동하는 데 사용하는 에너지의 양입니다. 같은 측정 기준이라면 5km/kWh는 20kWh/100km와 같습니다. 소비량 단위는 숫자가 낮을수록 효율이 좋습니다. [1]</p>
+            </section>
+
+            <section>
+                <span class="mag-kicker">CHAPTER 02 / ENERGY FLOW</span>
+                <h3>배터리 에너지는 어디에 쓰일까?</h3>
+                <svg class="mag-diagram" viewBox="0 0 640 220" role="img" aria-label="배터리 에너지가 구동과 공조 및 보조 장치에 사용되고 일부는 변환 과정에서 손실되는 개념도" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="20" y="20" width="150" height="180" rx="12" fill="#e5f2e9" stroke="#82978b"/>
+                    <rect x="42" y="73" width="100" height="55" rx="7" fill="none" stroke="#158249" stroke-width="3"/>
+                    <rect x="145" y="90" width="7" height="20" rx="2" fill="#158249"/>
+                    <rect x="48" y="79" width="72" height="43" rx="4" fill="#158249"/>
+                    <g fill="#fff" stroke="#82978b">
+                        <rect x="280" y="23" width="330" height="47" rx="9"/>
+                        <rect x="280" y="86" width="330" height="47" rx="9"/>
+                        <rect x="280" y="149" width="330" height="47" rx="9"/>
+                    </g>
+                    <g stroke="#158249" stroke-width="3" fill="none">
+                        <path d="M170 90 H214 V47 H270 l-8 -5 m8 5 l-8 5"/>
+                        <path d="M170 110 H270 l-8 -5 m8 5 l-8 5"/>
+                        <path d="M170 130 H214 V172 H270 l-8 -5 m8 5 l-8 5"/>
+                    </g>
+                    <g font-size="16" font-weight="bold" text-anchor="middle" fill="#0a4329">
+                        <text x="95" y="155">배터리</text>
+                        <text x="445" y="52">구동 · 공기저항 · 구름저항</text>
+                        <text x="445" y="115">실내 공조 · 보조 장치</text>
+                        <text x="445" y="178">전력 변환 및 구동 손실</text>
+                    </g>
+                </svg>
+                <small class="mag-caption">FIG 02. 에너지 소비 경로를 단순화한 개념도입니다. 각 항목의 실제 소비 비율은 차량과 조건에 따라 달라집니다. [2][3]</small>
+                <p>높은 속도에서는 공기저항의 영향이 커지고, 냉난방과 배터리 온도 관리에도 에너지가 필요합니다. 회생제동은 감속 에너지의 일부를 회수하지만 모든 에너지를 되돌리지는 못합니다. [2][3]</p>
+            </section>
+
+            <section>
+                <span class="mag-kicker">CHAPTER 03 / EFFICIENCY LAB</span>
+                <h3>전비가 달라지면 한 달 충전비는?</h3>
+                <p>월간 이동 거리와 두 가지 전비, 충전 단가, 가정한 충전 효율을 입력해 필요한 충전량과 비용을 비교해 보세요.</p>
+                <div class="mag-calc">
+                    <label class="mag-slider" for="effDistance">월간 주행거리 <output id="effDistanceLabel">1,000km</output></label>
+                    <input id="effDistance" type="range" min="0" max="3000" step="100" value="1000" oninput="updateEfficiency()">
+                    <label class="mag-slider" for="effA">주행 전비 A <output id="effALabel">4.0km/kWh</output></label>
+                    <input id="effA" type="range" min="2" max="10" step="0.5" value="4" oninput="updateEfficiency()">
+                    <label class="mag-slider" for="effB">주행 전비 B <output id="effBLabel">6.0km/kWh</output></label>
+                    <input id="effB" type="range" min="2" max="10" step="0.5" value="6" oninput="updateEfficiency()">
+                    <label class="mag-slider" for="effPrice">충전 단가 <output id="effPriceLabel">350원/kWh</output></label>
+                    <input id="effPrice" type="range" min="100" max="800" step="10" value="350" oninput="updateEfficiency()">
+                    <label class="mag-slider" for="effCharge">가정한 충전 효율 <output id="effChargeLabel">90%</output></label>
+                    <input id="effCharge" type="range" min="70" max="100" step="5" value="90" oninput="updateEfficiency()">
+                    <div class="mag-bar-label"><span>전비 A 월 충전비</span><strong id="effCostA">97,222원</strong></div>
+                    <div class="mag-track"><div id="effBarA" class="mag-bar" style="width:100%;background:#638fac"></div></div>
+                    <div class="mag-bar-label"><span>전비 B 월 충전비</span><strong id="effCostB">64,815원</strong></div>
+                    <div class="mag-track"><div id="effBarB" class="mag-bar" style="width:66.67%"></div></div>
+                    <div class="mag-chart">
+                        <p>전비 A · 월간 충전량 <strong id="effEnergyA">277.8kWh</strong></p>
+                        <p>전비 B · 월간 충전량 <strong id="effEnergyB">185.2kWh</strong></p>
+                        <p>동일한 배터리 에너지 60kWh 기준 이론 거리: A <strong id="effRangeA">240km</strong> / B <strong id="effRangeB">360km</strong></p>
+                    </div>
+                    <div class="mag-results" aria-live="polite">
+                        <div><span>월간 비용 차액</span><strong id="effMonthly">32,407원</strong></div>
+                        <div><span>연간 비용 차액</span><strong id="effYearly" style="color:#158249">388,889원</strong></div>
+                    </div>
+                    <p id="effStatus" aria-live="polite">전비 B의 가정한 충전 비용이 더 낮습니다.</p>
+                    <small class="mag-caption">배터리 소비 에너지 = 주행거리 ÷ 전비. 구매 전력량 = 배터리 소비 에너지 ÷ 충전 효율. 비용 = 구매 전력량 × 단가. 연간 차액은 반올림 전 월간 차액의 12배입니다. 전비는 배터리 소비 기준으로 가정하며 충전 손실이 이미 반영된 전비에는 손실을 중복 적용하지 마세요. 초기 값은 예시이며 주차비, 할인, 대기 전력 등은 제외합니다.</small>
+                </div>
+            </section>
+
+            <section>
+                <span class="mag-kicker">CHAPTER 04 / SMART EFFICIENCY</span>
+                <h3>전비를 관리하는 네 가지 습관</h3>
+                <div class="mag-tip"><img data-article-image="4" alt="도로 주행 관련 이미지"><div><h4>01. 교통 흐름에 맞게 부드럽게 주행</h4><p>안전거리를 확보하고 불필요한 급가속과 급감속을 줄이세요. 제한속도와 주변 교통 상황을 우선합니다.</p></div></div>
+                <div class="mag-tip"><img data-article-image="6" alt="차량 관리 관련 이미지"><div><h4>02. 타이어 상태 확인</h4><p>제조사 권장 냉간 공기압과 마모 상태를 점검하세요. 전비를 높이려고 공기압을 임의로 높이지 마세요.</p></div></div>
+                <div class="mag-tip"><img data-article-image="1" alt="겨울철 차량 관련 이미지"><div><h4>03. 공조를 상황에 맞게 사용</h4><p>지원 차량의 예약 공조 기능을 활용하고 실내 온도를 적절하게 유지하세요. 시야 확보와 탑승자의 안전이 우선입니다.</p></div></div>
+                <div class="mag-tip"><img data-article-image="7" alt="전기차 여행 관련 이미지"><div><h4>04. 비슷한 조건의 주행 기록 비교</h4><p>날씨, 경로, 주행거리와 공조 사용 조건을 함께 기록해 나의 평균 전비를 파악하세요.</p></div></div>
+                <small class="mag-caption">사진은 기존 프로젝트의 주제 참고 이미지입니다. [2][3]</small>
+            </section>
+
+            <section>
+                <span class="mag-kicker">CHAPTER 05 / CHECKLIST</span>
+                <h3>나의 전비 관리 체크리스트</h3>
+                <p id="effCheckStatus" aria-live="polite">0 / 5 항목 확인</p>
+                <label class="mag-check"><input type="checkbox" onchange="updateEfficiencyChecklist()"><span>계기판 전비 단위와 측정 기준 확인</span></label>
+                <label class="mag-check"><input type="checkbox" onchange="updateEfficiencyChecklist()"><span>평균 주행거리와 소비 에너지 기록</span></label>
+                <label class="mag-check"><input type="checkbox" onchange="updateEfficiencyChecklist()"><span>냉간 공기압과 차량 상태 확인</span></label>
+                <label class="mag-check"><input type="checkbox" onchange="updateEfficiencyChecklist()"><span>기온과 공조 사용 등 주행 조건 확인</span></label>
+                <label class="mag-check"><input type="checkbox" onchange="updateEfficiencyChecklist()"><span>실제 충전량과 비용을 주행 기록과 비교</span></label>
+                <small class="mag-caption">체크 상태는 현재 기사 열람 중에만 유지됩니다.</small>
+            </section>
+
+            <section>
+                <img class="mag-end" data-article-image="7" alt="전기차 여행 관련 이미지">
+                <div class="mag-quote">더 멀리 가는 방법은,<br>더 많은 전기를 채우는 것만은 아닙니다.</div>
+                <p style="text-align:center">나의 전비를 이해하고 안전하고 경제적인 전기차 생활을 만들어 보세요.</p>
+                <a class="back-button" href="/map/mapview" style="display:inline-block">EVI-ON 충전소 찾기 →</a>
+            </section>
+
+            <section class="mag-sources">
+                <span class="mag-kicker">REFERENCES / 참고 자료</span>
+                <a href="https://www.fueleconomy.gov/feg/label/learn-more-electric-label.shtml" target="_blank" rel="noopener noreferrer">[1] 미국 EPA·DOE — 전기차 에너지 소비량 및 효율 표시</a>
+                <a href="https://www.fueleconomy.gov/feg/atv-ev.shtml" target="_blank" rel="noopener noreferrer">[2] 미국 EPA·DOE — 전기차 에너지 소비 구조와 충전 손실</a>
+                <a href="https://afdc.energy.gov/vehicles/electric-basics-ev" target="_blank" rel="noopener noreferrer">[3] 미국 에너지부 AFDC — 전기차 기본 원리와 주행 조건</a>
+                <small class="mag-caption">자료 확인일: 2026.12.08</small>
+                <div class="mag-brand">EVI-ON</div>
+                <small class="mag-caption">DRIVE SMART. LIVE ELECTRIC.</small>
+            </section>
+        </div>
+    </template>
+
     <script th:inline="none">
         var nav = document.getElementById("nav");
         if (nav) {
-            nav.innerHTML = '<a class="nav-link" href="/">홈</a><a class="nav-link" href="/map/mapview">충전소 찾기</a><a class="nav-link active" href="/tips/list" aria-current="page">활용 팁</a><a class="nav-link" href="/board/list">자유 게시판</a>';
+            nav.innerHTML = '<a class="nav-link" href="/">홈</a>' +
+                '<a class="nav-link" href="/map/mapview">충전소 찾기</a>' +
+                '<a class="nav-link active" href="/tips/list" aria-current="page">활용 팁</a>' +
+                '<a class="nav-link" href="/board/list">자유 게시판</a>';
         }
 
-        // ==================== 전체 게시글 데이터 ====================
+        // 게시글 데이터
         var articles = [
             {
                 id:1,category:"차량 관리",
+                edition:" · WINTER EDITION",
+                story:"winterStory",
                 title:"겨울이 오면, 전기차는 왜 달라질까?",
                 description:"줄어드는 주행거리부터 느려지는 충전 속도까지. 당신의 전기차가 겨울을 보내는 방법.",
                 image:"/assets/winter.webp",date:"2026.12.08",
@@ -1307,6 +1462,8 @@
             },
             {
                 id:2,category:"충전",
+                edition:" · ECONOMY EDITION",
+                story:"chargingStory",
                 title:"전기차 충전 요금을 아끼는 습관",
                 description:"충전 요금표와 주차 조건을 함께 확인하는 실용적인 방법.",
                 image:"/assets/charging.webp",date:"2026.12.03",
@@ -1317,6 +1474,8 @@
             },
             {
                 id:3,category:"배터리",
+                edition:" · BATTERY EDITION",
+                story:"batteryStory",
                 title:"배터리 수명을 생각한 충전 습관",
                 description:"차량별 권장 충전 범위를 확인하고 내 생활 패턴에 맞춰 충전하세요.",
                 image:"/assets/battery.webp",date:"2026.12.02",
@@ -1327,6 +1486,8 @@
             },
             {
                 id:4,category:"주행",
+                edition:" · DRIVING EDITION",
+                story:"regenStory",
                 title:"회생제동 제대로 이해하기",
                 description:"차량이 감속할 때 에너지를 회수하는 기능의 기본을 알아봅니다.",
                 image:"/assets/road.webp",date:"2026.12.01",
@@ -1337,6 +1498,8 @@
             },
             {
                 id:5,category:"충전",
+                edition:" · CHARGING EDITION",
+                story:"chargeSpeedStory",
                 title:"급속 충전과 완속 충전, 무엇이 다를까?",
                 description:"주차 시간과 이동 목적에 맞는 충전 방식을 선택해 보세요.",
                 image:"/assets/station.webp",date:"2026.11.30",
@@ -1347,6 +1510,8 @@
             },
             {
                 id:6,category:"차량 관리",
+                edition:" · TIRE EDITION",
+                story:"tireStory",
                 title:"전기차 타이어 관리 체크리스트",
                 description:"안전한 주행을 위해 공기압과 마모 상태를 꾸준히 살펴보세요.",
                 image:"/assets/hero.webp",date:"2026.11.29",
@@ -1357,6 +1522,8 @@
             },
             {
                 id:7,category:"주행",
+                edition:" · TRAVEL EDITION",
+                story:"tripStory",
                 title:"장거리 여행 전 충전 계획 세우기",
                 description:"여행 경로의 충전소와 대체 충전 장소까지 준비하는 방법.",
                 image:"/assets/coast.webp",date:"2026.11.28",
@@ -1367,6 +1534,8 @@
             },
             {
                 id:8,category:"전기차 상식",
+                edition:" · BEGINNER EDITION",
+                story:"beginnerStory",
                 title:"처음 전기차를 타는 분들을 위한 가이드",
                 description:"충전구, 차량 표시 정보, 충전 앱을 차근차근 알아봅니다.",
                 image:"/assets/hero.webp",date:"2026.11.27",
@@ -1377,6 +1546,8 @@
             },
             {
                 id:9,category:"충전",
+                edition:" · ETIQUETTE EDITION",
+                story:"etiquetteStory",
                 title:"공용 충전소에서 지켜야 할 에티켓",
                 description:"다른 운전자와 함께 쓰는 충전 공간을 배려하는 방법.",
                 image:"/assets/station.webp",date:"2026.11.26",
@@ -1387,6 +1558,8 @@
             },
             {
                 id:10,category:"배터리",
+                edition:" · STORAGE EDITION",
+                story:"storageStory",
                 title:"장기간 주차할 때 확인할 사항",
                 description:"차량을 오래 사용하지 않을 때 필요한 기본 점검 사항.",
                 image:"/assets/battery.webp",date:"2026.11.25",
@@ -1397,6 +1570,8 @@
             },
             {
                 id:11,category:"차량 관리",
+                edition:" · RAIN EDITION",
+                story:"rainStory",
                 title:"비 오는 날 충전 전 확인할 사항",
                 description:"충전 설비 상태와 현장의 안전 안내를 먼저 확인하세요.",
                 image:"/assets/charging.webp",date:"2026.11.24",
@@ -1407,6 +1582,8 @@
             },
             {
                 id:12,category:"전기차 상식",
+                edition:" · EFFICIENCY EDITION",
+                story:"efficiencyStory",
                 title:"전비는 어떤 의미일까요?",
                 description:"전기차의 에너지 소비 효율을 이해하는 첫걸음.",
                 image:"/assets/road.webp",date:"2026.11.23",
@@ -1417,14 +1594,18 @@
             }
         ];
 
-        // ==================== 공통 기능 ====================
+        // 공통 기능
 
-        // HTML 코드와 일반 문자 구분
         function escapeHtml(value) {
-            return String(value).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+            var text = String(value);
+            text = text.replace(/&/g, "&amp;");
+            text = text.replace(/</g, "&lt;");
+            text = text.replace(/>/g, "&gt;");
+            text = text.replace(/"/g, "&quot;");
+            text = text.replace(/'/g, "&#39;");
+            return text;
         }
 
-        // ID를 기준으로 게시글 찾기
         function getArticle(id) {
             for (var i = 0; i < articles.length; i++) {
                 if (articles[i].id === id) {
@@ -1434,7 +1615,6 @@
             return null;
         }
 
-        // 체크리스트 공통 기능
         function updateChecklist(statusId) {
             var checks = document.querySelectorAll('#detailArticle .mag-check input[type="checkbox"]');
             var count = 0;
@@ -1448,10 +1628,8 @@
             document.getElementById(statusId).textContent = count + " / " + checks.length + " 항목 확인";
         }
 
-
         // ==================== MAGAZINE 01 ====================
 
-        // 겨울철 주행거리 계산기
         function updateWinterRange() {
             var range = Number(document.getElementById("winterRange").value);
             var loss = Number(document.getElementById("winterLoss").value);
@@ -1465,13 +1643,11 @@
             document.getElementById("winterBar").style.width = (100-loss) + "%";
         }
 
-        // 겨울철 체크리스트
         function updateWinterChecklist() {
             updateChecklist("winterCheckStatus");
         }
 
-        // 특집 기사에서 기존 이미지 사용
-        function renderWinterImages() {
+        function renderArticleImages() {
             var images = document.querySelectorAll("#detailArticle [data-article-image]");
 
             for (var i = 0; i < images.length; i++) {
@@ -1483,10 +1659,8 @@
             }
         }
 
-
         // ==================== MAGAZINE 02 ====================
 
-        // 충전 요금 비교 계산기
         function updateChargingCost() {
             var usage = Number(document.getElementById("chargingUsage").value);
             var priceA = Number(document.getElementById("chargingPriceA").value);
@@ -1508,13 +1682,12 @@
             document.getElementById("chargingBarB").style.width = (costB/maxCost*100) + "%";
         }
 
-        // 충전 전 체크리스트
         function updateChargingChecklist() {
             updateChecklist("chargingCheckStatus");
         }
 
-
         // ==================== MAGAZINE 03 ====================
+
         function updateBatteryRange() {
             var capacity = Number(document.getElementById("batteryCapacity").value);
             var efficiency = Number(document.getElementById("batteryEfficiency").value);
@@ -1535,10 +1708,8 @@
             updateChecklist("batteryCheckStatus");
         }
 
-
         // ==================== MAGAZINE 04 ====================
 
-        // 회생제동 에너지 계산기
         function updateRegenEnergy() {
             var mass = Number(document.getElementById("regenMass").value);
             var speed = Number(document.getElementById("regenSpeed").value);
@@ -1556,31 +1727,34 @@
             document.getElementById("regenBar").style.width = rate + "%";
         }
 
-        // 회생제동 체크리스트
         function updateRegenChecklist() {
             updateChecklist("regenCheckStatus");
         }
 
-
         // ==================== MAGAZINE 05 ====================
 
-        // 충전 시간 표시
         function formatChargeTime(minutes) {
             if (minutes > 0 && minutes < 1) {
                 return "1분 미만";
             }
+
             var rounded = Math.round(minutes);
+
             return Math.floor(rounded / 60) + "시간 " + (rounded % 60) + "분";
         }
 
-        // 급속 및 완속 충전 시간 계산기
         function updateChargeSpeed() {
             var capacity = Number(document.getElementById("speedCapacity").value);
             var current = Number(document.getElementById("speedCurrent").value);
             var target = Number(document.getElementById("speedTarget").value);
             var ac = Number(document.getElementById("speedAc").value);
             var dc = Number(document.getElementById("speedDc").value);
-            var energy = capacity * Math.max(target-current,0) / 100;
+
+            var chargeAmount = target - current;
+            if (chargeAmount < 0) {
+                chargeAmount = 0;
+            }
+            var energy = capacity * chargeAmount / 100;
             var acMinutes = energy / ac * 60;
             var dcMinutes = energy / dc * 60;
             var maxMinutes = Math.max(acMinutes,dcMinutes,1);
@@ -1603,18 +1777,16 @@
             }
         }
 
-        // 충전 방식 체크리스트
         function updateChargeSpeedChecklist() {
             updateChecklist("speedCheckStatus");
         }
 
-
         // ==================== MAGAZINE 06 ====================
 
-        // 타이어 공기압 비교
         function updateTirePressure() {
             var recommended = Number(document.getElementById("tireRecommended").value);
             var measured = Number(document.getElementById("tireMeasured").value);
+
             var difference = measured-recommended;
             var ratio = measured/recommended*100;
             var maxPressure = Math.max(recommended,measured,1);
@@ -1623,7 +1795,13 @@
             document.getElementById("tireMeasuredLabel").textContent = measured + "psi";
             document.getElementById("tireRecommendedValue").textContent = recommended + "psi";
             document.getElementById("tireMeasuredValue").textContent = measured + "psi";
-            document.getElementById("tireDifference").textContent = (difference > 0 ? "+" : difference < 0 ? "−" : "") + Math.abs(difference) + "psi";
+            var sign = "";
+            if (difference > 0) {
+                sign = "+";
+            } else if (difference < 0) {
+                sign = "−";
+            }
+            document.getElementById("tireDifference").textContent = sign + Math.abs(difference) + "psi";
             document.getElementById("tireRatio").textContent = ratio.toFixed(1) + "%";
             document.getElementById("tireRecommendedBar").style.width = (recommended/maxPressure*100) + "%";
             document.getElementById("tireMeasuredBar").style.width = (measured/maxPressure*100) + "%";
@@ -1637,15 +1815,12 @@
             }
         }
 
-        // 타이어 관리 체크리스트
         function updateTireChecklist() {
             updateChecklist("tireCheckStatus");
         }
 
-
         // ==================== MAGAZINE 07 ====================
 
-        // 장거리 여행 충전 계획 계산기
         function updateTripPlan() {
             var distance = Number(document.getElementById("tripDistance").value);
             var capacity = Number(document.getElementById("tripCapacity").value);
@@ -1656,8 +1831,15 @@
             var startEnergy = capacity * start / 100;
             var reserveEnergy = capacity * reserve / 100;
             var needEnergy = distance / efficiency + reserveEnergy;
-            var extra = Math.max(needEnergy-startEnergy,0);
-            var range = Math.max(startEnergy-reserveEnergy,0) * efficiency;
+            var extra = needEnergy - startEnergy;
+            if (extra < 0) {
+                extra = 0;
+            }
+            var usableEnergy = startEnergy - reserveEnergy;
+            if (usableEnergy < 0) {
+                usableEnergy = 0;
+            }
+            var range = usableEnergy * efficiency;
             var maxEnergy = Math.max(startEnergy,needEnergy,1);
 
             document.getElementById("tripDistanceLabel").textContent = distance + "km";
@@ -1681,18 +1863,20 @@
             }
         }
 
-        // 장거리 여행 체크리스트
         function updateTripChecklist() {
             updateChecklist("tripCheckStatus");
         }
 
-
         // ==================== MAGAZINE 08 ====================
 
-        // 입문 퀴즈 채점
         function updateBeginnerQuiz() {
             var answers = ["b","b","a"];
-            var explanations = ["배터리 용량은 kWh로 나타냅니다.","실제 출력은 차량과 배터리 상태 등에 따라 달라집니다.","주행 가능 거리는 주행 환경과 공조 사용 등에 따라 달라집니다."];
+            var explanations = [
+                "배터리 용량은 kWh로 나타냅니다.",
+                "실제 출력은 차량과 배터리 상태 등에 따라 달라집니다.",
+                "주행 가능 거리는 주행 환경과 공조 사용 등에 따라 달라집니다."
+            ];
+
             var answered = 0;
             var score = 0;
 
@@ -1704,6 +1888,7 @@
                     result.textContent = "답을 선택하세요.";
                 } else {
                     answered++;
+
                     if (selected.value === answers[i]) {
                         score++;
                         result.textContent = "정답입니다. " + explanations[i];
@@ -1717,7 +1902,6 @@
             document.getElementById("beginnerScore").textContent = score + " / 3";
         }
 
-        // 퀴즈 초기화
         function resetBeginnerQuiz() {
             var choices = document.querySelectorAll('#detailArticle input[type="radio"]');
 
@@ -1728,18 +1912,21 @@
             updateBeginnerQuiz();
         }
 
-        // 입문 체크리스트
         function updateBeginnerChecklist() {
             updateChecklist("beginnerCheckStatus");
         }
 
-
         // ==================== MAGAZINE 09 ====================
 
-        // 충전소 상황별 퀴즈 채점
         function updateEtiquetteQuiz() {
-            var answers = ["a", "b", "a", "b"];
-            var explanations = ["충전 종료 후 차량을 이동하면 다음 이용자가 충전할 수 있습니다.", "타인의 차량이나 충전 장비를 임의로 조작하지 않습니다.", "손상된 설비는 사용하지 말고 운영사에 신고하세요.", "케이블을 지정된 위치에 정리하면 손상과 걸림 위험을 줄일 수 있습니다."];
+            var answers = ["a","b","a","b"];
+            var explanations = [
+                "충전 종료 후 차량을 이동하면 다음 이용자가 충전할 수 있습니다.",
+                "타인의 차량이나 충전 장비를 임의로 조작하지 않습니다.",
+                "손상된 설비는 사용하지 말고 운영사에 신고하세요.",
+                "케이블을 지정된 위치에 정리하면 손상과 걸림 위험을 줄일 수 있습니다."
+            ];
+
             var answered = 0;
             var score = 0;
 
@@ -1751,6 +1938,7 @@
                     result.textContent = "답을 선택하세요.";
                 } else {
                     answered++;
+
                     if (selected.value === answers[i]) {
                         score++;
                         result.textContent = "정답입니다. " + explanations[i];
@@ -1764,7 +1952,6 @@
             document.getElementById("etiquetteScore").textContent = score + " / 4";
         }
 
-        // 퀴즈 초기화
         function resetEtiquetteQuiz() {
             var choices = document.querySelectorAll('#detailArticle input[type="radio"]');
 
@@ -1775,20 +1962,21 @@
             updateEtiquetteQuiz();
         }
 
-        // 충전소 이용 체크리스트
         function updateEtiquetteChecklist() {
             updateChecklist("etiquetteCheckStatus");
         }
 
-
         // ==================== MAGAZINE 10 ====================
 
-        // 장기 주차 잔량 계산기
         function updateStorage() {
             var start = Number(document.getElementById("storageStart").value);
             var days = Number(document.getElementById("storageDays").value);
             var loss = Number(document.getElementById("storageLoss").value);
-            var end = Math.max(start-days*loss,0);
+
+            var end = start - days * loss;
+            if (end < 0) {
+                end = 0;
+            }
 
             document.getElementById("storageStartLabel").textContent = start + "%";
             document.getElementById("storageDaysLabel").textContent = days + "일";
@@ -1799,17 +1987,114 @@
             document.getElementById("storageUsed").textContent = (start-end).toFixed(1) + "%p";
             document.getElementById("storageStartBar").style.width = start + "%";
             document.getElementById("storageEndBar").style.width = end + "%";
-            document.getElementById("storageStatus").textContent = end === 0 ? "가정한 조건에서 잔량이 소진됩니다. 보관 계획을 다시 확인하세요." : "입력 조건에 따른 계산입니다. 실제 보관 가능 기간을 보장하지 않습니다.";
+            if (end === 0) {
+                document.getElementById("storageStatus").textContent = "가정한 조건에서 잔량이 소진됩니다. 보관 계획을 다시 확인하세요.";
+            } else {
+                document.getElementById("storageStatus").textContent = "입력 조건에 따른 계산입니다. 실제 보관 가능 기간을 보장하지 않습니다.";
+            }
         }
 
         function updateStorageChecklist() {
             updateChecklist("storageCheckStatus");
         }
 
+        // ==================== MAGAZINE 11 ====================
 
-        // ==================== 게시글 출력 및 페이지 이동 ====================
+        function updateRainQuiz() {
+            var answers = ["b","a","b","a"];
+            var explanations = [
+                "젖은 손으로 연결하거나 분리하지 않습니다.",
+                "침수된 설비는 조작하지 말고 운영사에 알립니다.",
+                "낙뢰 위험이 있으면 충전을 피합니다.",
+                "화재가 의심되면 안전한 곳으로 대피하고 119에 신고합니다."
+            ];
 
-        // 게시글 상세보기
+            var answered = 0;
+            var score = 0;
+
+            for (var i = 0; i < answers.length; i++) {
+                var selected = document.querySelector('#detailArticle input[name="rainQ' + (i+1) + '"]:checked');
+                var result = document.getElementById("rainAnswer" + (i+1));
+
+                if (!selected) {
+                    result.textContent = "답을 선택하세요.";
+                } else {
+                    answered++;
+
+                    if (selected.value === answers[i]) {
+                        score++;
+                        result.textContent = "정답입니다. " + explanations[i];
+                    } else {
+                        result.textContent = "오답입니다. " + explanations[i];
+                    }
+                }
+            }
+
+            document.getElementById("rainAnswered").textContent = answered + " / 4";
+            document.getElementById("rainScore").textContent = score + " / 4";
+        }
+
+        function resetRainQuiz() {
+            var choices = document.querySelectorAll('#detailArticle input[type="radio"]');
+
+            for (var i = 0; i < choices.length; i++) {
+                choices[i].checked = false;
+            }
+
+            updateRainQuiz();
+        }
+
+        function updateRainChecklist() {
+            updateChecklist("rainCheckStatus");
+        }
+
+        // ==================== MAGAZINE 12 ====================
+
+        function updateEfficiency() {
+            var distance = Number(document.getElementById("effDistance").value);
+            var a = Number(document.getElementById("effA").value);
+            var b = Number(document.getElementById("effB").value);
+            var price = Number(document.getElementById("effPrice").value);
+            var charge = Number(document.getElementById("effCharge").value);
+
+            var energyA = distance / a / (charge/100);
+            var energyB = distance / b / (charge/100);
+            var costA = energyA * price;
+            var costB = energyB * price;
+            var difference = Math.abs(costA-costB);
+            var maxCost = Math.max(costA,costB,1);
+
+            document.getElementById("effDistanceLabel").textContent = distance.toLocaleString("ko-KR") + "km";
+            document.getElementById("effALabel").textContent = a.toFixed(1) + "km/kWh";
+            document.getElementById("effBLabel").textContent = b.toFixed(1) + "km/kWh";
+            document.getElementById("effPriceLabel").textContent = price + "원/kWh";
+            document.getElementById("effChargeLabel").textContent = charge + "%";
+            document.getElementById("effEnergyA").textContent = energyA.toFixed(1) + "kWh";
+            document.getElementById("effEnergyB").textContent = energyB.toFixed(1) + "kWh";
+            document.getElementById("effRangeA").textContent = Math.round(60*a) + "km";
+            document.getElementById("effRangeB").textContent = Math.round(60*b) + "km";
+            document.getElementById("effCostA").textContent = Math.round(costA).toLocaleString("ko-KR") + "원";
+            document.getElementById("effCostB").textContent = Math.round(costB).toLocaleString("ko-KR") + "원";
+            document.getElementById("effMonthly").textContent = Math.round(difference).toLocaleString("ko-KR") + "원";
+            document.getElementById("effYearly").textContent = Math.round(difference*12).toLocaleString("ko-KR") + "원";
+            document.getElementById("effBarA").style.width = (costA/maxCost*100) + "%";
+            document.getElementById("effBarB").style.width = (costB/maxCost*100) + "%";
+
+            if (distance === 0 || a === b) {
+                document.getElementById("effStatus").textContent = "입력 조건에서 두 충전 비용이 같습니다.";
+            } else if (a > b) {
+                document.getElementById("effStatus").textContent = "전비 A의 가정한 충전 비용이 더 낮습니다.";
+            } else {
+                document.getElementById("effStatus").textContent = "전비 B의 가정한 충전 비용이 더 낮습니다.";
+            }
+        }
+
+        function updateEfficiencyChecklist() {
+            updateChecklist("effCheckStatus");
+        }
+
+        // 상세보기 및 목록 이동
+
         function openArticle(id) {
             var item = getArticle(id);
 
@@ -1817,67 +2102,31 @@
                 return;
             }
 
-            var edition = "";
+            var html = '<div class="detail-head">' +
+                '<span class="article-category">' + escapeHtml(item.category) + item.edition + '</span>' +
+                '<h2>' + escapeHtml(item.title) + '</h2>' +
+                '<p class="detail-description">' + escapeHtml(item.description) + '</p>' +
+                '<div class="article-meta">' +
+                '<span>EVI-ON MAGAZINE</span>' +
+                '<span>' + escapeHtml(item.date) + '</span>' +
+                '</div>' +
+                '</div>' +
+                '<img class="detail-image" src="' + escapeHtml(item.image) + '" alt="">' +
+                '<div class="detail-body">';
 
-            if (id === 1) {
-                edition = " · WINTER EDITION";
-            } else if (id === 2) {
-                edition = " · ECONOMY EDITION";
-            } else if (id === 3) {
-                edition = " · BATTERY EDITION";
-            } else if (id === 4) {
-                edition = " · DRIVING EDITION";
-            } else if (id === 5) {
-                edition = " · CHARGING EDITION";
-            } else if (id === 6) {
-                edition = " · TIRE EDITION";
-            } else if (id === 7) {
-                edition = " · TRAVEL EDITION";
-            } else if (id === 8) {
-                edition = " · BEGINNER EDITION";
-            } else if (id === 9) {
-                edition = " · ETIQUETTE EDITION";
-            } else if (id === 10) {
-                edition = " · STORAGE EDITION";
-            }
+            html += document.getElementById(item.story).innerHTML;
 
-            var html = '<div class="detail-head"><span class="article-category">' + escapeHtml(item.category) + edition + '</span><h2>' + escapeHtml(item.title) + '</h2><p class="detail-description">' + escapeHtml(item.description) + '</p><div class="article-meta"><span>EVI-ON MAGAZINE</span><span>' + escapeHtml(item.date) + '</span></div></div><img class="detail-image" src="' + escapeHtml(item.image) + '" alt=""><div class="detail-body">';
-
-            // 매거진별 콘텐츠 출력
-            if (id === 1) {
-                html += document.getElementById("winterStory").innerHTML;
-            } else if (id === 2) {
-                html += document.getElementById("chargingStory").innerHTML;
-            } else if (id === 3) {
-                html += document.getElementById("batteryStory").innerHTML;
-            } else if (id === 4) {
-                html += document.getElementById("regenStory").innerHTML;
-            } else if (id === 5) {
-                html += document.getElementById("chargeSpeedStory").innerHTML;
-            } else if (id === 6) {
-                html += document.getElementById("tireStory").innerHTML;
-            } else if (id === 7) {
-                html += document.getElementById("tripStory").innerHTML;
-            } else if (id === 8) {
-                html += document.getElementById("beginnerStory").innerHTML;
-            } else if (id === 9) {
-                html += document.getElementById("etiquetteStory").innerHTML;
-            } else if (id === 10) {
-                html += document.getElementById("storageStory").innerHTML;
-            } else {
-                // 일반 게시글은 기존 본문 출력
-                for (var i = 0; i < item.sections.length; i++) {
-                    html += '<h3>' + escapeHtml(item.sections[i].title) + '</h3><p>' + escapeHtml(item.sections[i].body) + '</p>';
-                }
-            }
-
-            html += '<div class="detail-warning">차량별 세부 사용 방법과 안전 수칙은 제조사의 공식 사용설명서를 우선해 주세요.</div></div><div class="detail-bottom"><button class="back-button" type="button" onclick="closeArticle()">← 목록으로</button><span class="section-note">EVI-ON MAGAZINE</span></div>';
+            html += '<div class="detail-warning">차량별 세부 사용 방법과 안전 수칙은 제조사의 공식 사용설명서를 우선해 주세요.</div>' +
+                '</div>' +
+                '<div class="detail-bottom">' +
+                '<button class="back-button" type="button" onclick="closeArticle()">← 목록으로</button>' +
+                '<span class="section-note">EVI-ON MAGAZINE</span>' +
+                '</div>';
 
             document.getElementById("detailArticle").innerHTML = html;
+            renderArticleImages();
 
-            // 매거진별 특집 기능 실행
             if (id === 1) {
-                renderWinterImages();
                 updateWinterRange();
                 updateWinterChecklist();
             } else if (id === 2) {
@@ -1896,7 +2145,6 @@
                 updateTirePressure();
                 updateTireChecklist();
             } else if (id === 7) {
-                renderWinterImages();
                 updateTripPlan();
                 updateTripChecklist();
             } else if (id === 8) {
@@ -1906,19 +2154,20 @@
                 updateEtiquetteQuiz();
                 updateEtiquetteChecklist();
             } else if (id === 10) {
-                renderWinterImages();
                 updateStorage();
                 updateStorageChecklist();
+            } else if (id === 11) {
+                updateRainQuiz();
+                updateRainChecklist();
+            } else if (id === 12) {
+                updateEfficiency();
+                updateEfficiencyChecklist();
             }
 
             document.getElementById("detailView").hidden = false;
             window.scrollTo(0,0);
         }
-        
-        
-        
 
-        // 기존 검색 조건을 유지하면서 목록으로 돌아가기
         function closeArticle() {
             var params = new URLSearchParams(window.location.search);
             var listParams = new URLSearchParams();
@@ -1932,20 +2181,18 @@
 
             var query = listParams.toString();
 
-            window.location.href = "/tips/list" + (query ? "?" + query : "");
+            var url = "/tips/list";
+            if (query) {
+                url += "?" + query;
+            }
+            window.location.href = url;
         }
-        
-        
-        
 
-        // 목록으로 돌아가기 버튼
         document.getElementById("backButton").addEventListener("click",closeArticle);
 
-        // 주소에서 게시글 번호 가져오기
         var params = new URLSearchParams(window.location.search);
         var id = Number(params.get("id"));
 
-        // 게시글 출력
         if (Number.isSafeInteger(id) && getArticle(id)) {
             openArticle(id);
         } else {
@@ -1954,14 +2201,3 @@
     </script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
