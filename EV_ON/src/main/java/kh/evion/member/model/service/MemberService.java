@@ -41,5 +41,9 @@ public class MemberService {
 	public int updateProfile(Member m) {
 		return mapper.updateProfile(m);
 	}
+
+	public int updateMember(Member m) {
+		return mapper.updateMember(m);
+	}
 	
 }

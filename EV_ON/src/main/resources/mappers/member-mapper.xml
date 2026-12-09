@@ -43,4 +43,8 @@
 		set profile = #{profile}
 		where id = #{id} and status = 'Y'
 	</update>
+	
+	<update id="updateMember">
+	
+	</update>
 </mapper>

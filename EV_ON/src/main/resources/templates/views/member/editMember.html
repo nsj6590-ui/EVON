@@ -84,7 +84,7 @@
                 <p><span class="required">*</span> 표시는 필수 입력 항목입니다.</p>
             </div>
 
-            <form id="editMemberForm">
+            <form id="editMemberForm" action="/member/updateMember" method="post">
                 <!-- 계정 정보 -->
                 <section class="edit-section">
                     <div class="section-heading">
@@ -167,6 +167,7 @@
                             </div>
                             <span class="help" id="emailCheckResult">이메일을 변경하는 경우에만 인증이 필요합니다.</span>
                         </div>
+                        <input type="hidden" id="email" name="email">
 
                         <!-- 이메일 인증번호 -->
                         <div class="full" id="emailConfirmDiv" style="display:none;">
@@ -203,7 +204,7 @@
                 <!-- 취소 및 수정 버튼 -->
                 <div class="edit-actions">
                     <a class="edit-btn cancel-btn" th:href="@{/member/myPage}">취소</a>
-                    <button type="button" class="edit-btn save-btn" id="editBtn">회원 정보 수정</button>
+                    <button type="submit" class="edit-btn save-btn" id="editBtn">회원 정보 수정</button>
                 </div>
             </form>
         </div>
@@ -219,12 +220,17 @@
             const birthMonth = document.getElementById('birthMonth');
             const birthDay = document.getElementById('birthDay');
             const birthDate = document.getElementById('birthDate');
-
+			
+            const email = document.getElementById('email');
             const emailId = document.getElementById('emailId');
             const emailDomain = document.getElementById('emailDomain');
             const sendEmail = document.getElementById('sendEmail');
             const emailCheckResult = document.getElementById('emailCheckResult');
             const checkVerifyNum = document.getElementById('checkVerifyNum');
+            const verifyNum = document.getElementById('verifyNum');
+            let sentEmail = '';
+            let verifiedEmail = '';
+            let emailTimerInterval;
 
             const originalNickName = nickName.value;
             const originalEmail = emailId.value + '@' + emailDomain.value;
@@ -288,44 +294,150 @@
                 if(nickName.value.trim() == originalNickName){
                     nickNameCheckResult.innerText = '기존 닉네임입니다.';
                     nickNameCheckResult.style.color = '#718078';
+                } else if(nickName.value.trim() == '') {
+                    nickNameCheckResult.innerText = '닉네임을 입력해주세요.';
+                    nickNameCheckResult.style.color = 'red';
                 } else{
-                    nickNameCheckResult.innerText = '닉네임 중복 여부를 확인해 주세요.';
-                    nickNameCheckResult.style.color = '#718078';
+                	fetch(`/member/checkValue?column=nickName&value=${encodeURIComponent(nickName.value.trim())}`)
+    				.then(res => res.json())
+    				.then(data => {
+    					if(data == 0){
+    						nickNameCheckResult.innerText = '사용 가능한 닉네임입니다.';
+    						nickNameCheckResult.style.color = 'green';
+    					} else {
+    						nickNameCheckResult.innerText = '사용 불가능한 닉네임입니다.';
+    						nickNameCheckResult.style.color = 'red';
+    					}
+    				})
+    				.catch(err => console.log(err));
                 }
             });
-
+			
+            email.value = originalEmail;
             function checkEmailChange(){
                 const currentEmail = emailId.value.trim() + '@' + emailDomain.value;
+                verifiedEmail = '';
+                sentEmail = '';
+                clearInterval(emailTimerInterval);
                 $('#emailConfirmDiv').hide();
-                document.getElementById('verifyNum').value = '';
+                verifyNum.value = '';
                 checkVerifyNum.innerText = '';
+                document.getElementById('emailTimer').innerText = '05:00';
                 if(originalEmail == currentEmail){
                     sendEmail.style.display = 'none';
                     emailCheckResult.innerText = '기존 이메일입니다.';
                     emailCheckResult.style.color = '#718078';
-                } else{
+                }else{
                     sendEmail.style.display = 'block';
                     emailCheckResult.innerText = '변경할 이메일의 인증을 진행해 주세요.';
                     emailCheckResult.style.color = 'red';
                 }
+            }
+            
+            function startEmailTimer(){
+                clearInterval(emailTimerInterval);
+                const emailTimer = document.getElementById('emailTimer');
+                const endTime = Date.now() + 300000;
+                emailTimer.innerText = '05:00';
+                emailTimerInterval = setInterval(() => {
+                    const time = Math.max(0, Math.ceil((endTime - Date.now()) / 1000));
+                    const min = String(Math.floor(time / 60)).padStart(2, '0');
+                    const sec = String(time % 60).padStart(2, '0');
+                    emailTimer.innerText = min + ':' + sec;
+                    if(time == 0){
+                        clearInterval(emailTimerInterval);
+                        checkVerifyNum.innerText = '인증시간이 만료되었습니다.';
+                        checkVerifyNum.style.color = 'red';
+                    }
+                }, 1000);
             }
 
             emailId.addEventListener('input', checkEmailChange);
             emailDomain.addEventListener('change', checkEmailChange);
             
             sendEmail.addEventListener('click', () => {
-                alert('이메일 인증번호 발송 기능은 연동 예정입니다.');
+            	const currentEmail = emailId.value.trim() + '@' + emailDomain.value;
+            	fetch(`/member/checkValue?column=email&value=${encodeURIComponent(currentEmail)}`)
+	            .then(res => res.json())
+	            .then(data => {
+	                if(data == 0){
+	                    fetch('/member/email', {
+	                        method: 'post',
+	                        headers: {'content-type': 'application/x-www-form-urlencoded'},
+	                        body: 'email=' + encodeURIComponent(currentEmail)
+	                    })
+	                    .then(res => res.json())
+	                    .then(data => {
+	                        if(data == true){
+	                        	sentEmail = currentEmail;
+	                            verifiedEmail = '';
+	                            checkVerifyNum.innerText = '';
+	                            checkVerifyNum.style.color = '';
+	                            alert('성공적으로 인증번호가 발송되었습니다.');
+	                            const emailConfirmDiv = document.getElementById('emailConfirmDiv');
+	                            $(emailConfirmDiv).slideDown();
+	                            startEmailTimer();
+	                        } else{
+	                            alert('인증번호 발송에 실패했습니다.');
+	                        }
+	                    })
+	                    .catch(err => console.log(err));
+	                } else{
+	                    alert('이미 가입된 이메일입니다.');
+	                    document.getElementById('emailId').focus();
+	                }
+	            })
+	            .catch(err => console.log(err));
             });
 
             document.getElementById('verifyBtn').addEventListener('click', () => {
-                alert('이메일 인증번호 확인 기능은 연동 예정입니다.');
-
+            	if(verifyNum.value.trim() == ''){
+		    	    alert('인증번호를 입력해주세요.');
+		    	    verifyNum.focus();
+		    	    return;
+		    	}
+		    	
+		    	verifiedEmail = '';
+		    	checkVerifyNum.innerText = '';
+		    	checkVerifyNum.style.color = '';
+		    	fetch('/member/emailConfirm', {
+		    		method: 'post',
+		    	    headers: {'content-type': 'application/x-www-form-urlencoded'},
+		    	    body: 'verifyNum=' + verifyNum.value.trim()
+		    	})
+		    	.then(res => res.json())
+		    	.then(data => {
+		    		if(data){
+		    		    clearInterval(emailTimerInterval);
+		    		    verifiedEmail = sentEmail;
+		    		    checkVerifyNum.innerText = '이메일 인증이 완료되었습니다.';
+		    		    checkVerifyNum.style.color = 'green';
+		    		    emailCheckResult.innerText = '인증된 이메일입니다.';
+		    		    emailCheckResult.style.color = 'green';
+		    		}else{
+		    		    checkVerifyNum.innerText = '인증번호가 일치하지 않거나 만료되었습니다.';
+		    		    checkVerifyNum.style.color = 'red';
+		    		}
+		    	})
+		    	.catch(err => console.log(err));
             });
 
             document.getElementById('editMemberForm').addEventListener('submit', (e) => {
-                e.preventDefault();
-                setBirthDate();
-                alert('회원 정보 수정 기능은 연동 예정입니다.');
+            	 const currentEmail = emailId.value.trim() + '@' + emailDomain.value;
+            	    if(currentEmail != originalEmail && currentEmail != verifiedEmail){
+            	        e.preventDefault();
+            	        alert('이메일 인증을 완료해주세요.');
+            	        emailId.focus();
+            	        return;
+            	    }
+            	    if(nickNameCheckResult.style.color == 'red'){
+            	        e.preventDefault();
+            	        alert('닉네임 중복 여부를 확인해주세요.');
+            	        nickName.focus();
+            	        return;
+            	    }
+            	    email.value = currentEmail;
+            	    setBirthDate();
             });
         }
     </script>

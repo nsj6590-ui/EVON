@@ -22,4 +22,6 @@ public interface MemberMapper {
 	Member login(HashMap<String, String> map);
 
 	int updateProfile(Member m);
+
+	int updateMember(Member m);
 }

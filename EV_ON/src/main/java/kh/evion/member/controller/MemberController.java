@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashMap;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -18,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
+import kh.evion.fetch.controller.FetchController;
 import kh.evion.member.model.service.MemberService;
 import kh.evion.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +31,7 @@ public class MemberController {
 	
 	private final MemberService mService;
 	private final BCryptPasswordEncoder bcrypt;
+	private final FetchController fControl;
 	
 	@Value("${file.upload.path}")
 	private String uploadPath;
@@ -237,5 +240,18 @@ public class MemberController {
 	        ra.addFlashAttribute("msg", "프로필 이미지 변경에 실패했습니다.");
 	    }
 	    return "redirect:/member/myPage";
+	}
+	
+	@PostMapping("updateMember")
+	public String updateMember(@ModelAttribute Member m, HttpSession session) {
+		int result = mService.updateMember(m);
+		if(result > 0) {
+			HashMap<String, String> map = new HashMap<>();
+			map.put("id", m.getId());
+			map.put("pwd", m.getPwd());
+			fControl.login(map, session);
+			return "views/member/myPage";
+		}
+		return "views/member/editMember";
 	}
 }
