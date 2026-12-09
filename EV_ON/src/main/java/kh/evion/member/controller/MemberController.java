@@ -19,7 +19,6 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
-import kh.evion.fetch.controller.FetchController;
 import kh.evion.member.model.service.MemberService;
 import kh.evion.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
@@ -31,7 +30,6 @@ public class MemberController {
 	
 	private final MemberService mService;
 	private final BCryptPasswordEncoder bcrypt;
-	private final FetchController fControl;
 	
 	@Value("${file.upload.path}")
 	private String uploadPath;
@@ -243,15 +241,46 @@ public class MemberController {
 	}
 	
 	@PostMapping("updateMember")
-	public String updateMember(@ModelAttribute Member m, HttpSession session) {
+	public String updateMember(@ModelAttribute Member m, HttpSession session, RedirectAttributes ra) {
+		String verifiedEmail = (String)session.getAttribute("verifiedEmail");
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		if(m.getEmail() == null || m.getEmail().isBlank()){
+		    return "redirect:/member/editMember";
+		}
+		if(!loginUser.getEmail().equals(m.getEmail())){
+		    if(!m.getEmail().equals(verifiedEmail)){
+		        return "redirect:/member/editMember";
+		    }
+		}
+		m.setId(loginUser.getId());
 		int result = mService.updateMember(m);
 		if(result > 0) {
 			HashMap<String, String> map = new HashMap<>();
 			map.put("id", m.getId());
-			map.put("pwd", m.getPwd());
-			fControl.login(map, session);
-			return "views/member/myPage";
+			Member login = mService.login(map);
+			session.setAttribute("loginUser", login);
+			session.removeAttribute("verifiedEmail");
+			ra.addFlashAttribute("msg", "회원정보가 정상적으로 수정되었습니다.");
+			return "redirect:/member/myPage";
 		}
-		return "views/member/editMember";
+		ra.addFlashAttribute("msg", "회원정보 수정에 실패했습니다. 다시 시도해주세요.");
+		return "redirect:/member/editMember";
+	}
+	
+	@PostMapping("withdraw")
+	public String deleteMember(@RequestParam("pwd") String pwd, HttpSession session, RedirectAttributes ra) {
+		Member loginUser = (Member)session.getAttribute("loginUser");
+		HashMap<String, String> map = new HashMap<>();
+		map.put("id", loginUser.getId());
+		Member m = mService.login(map);
+		if(loginUser != null && bcrypt.matches(pwd, m.getPwd())) {
+			int result = mService.deleteMember(loginUser.getId());
+			if(result > 0 ) {
+				session.invalidate();
+				return "views/member/withdrawComplete";
+			}
+		}
+		ra.addFlashAttribute("msg", "회원 탈퇴에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+		return "redirect:/member/myPage";
 	}
 }

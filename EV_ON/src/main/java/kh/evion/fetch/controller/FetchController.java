@@ -28,7 +28,7 @@ public class FetchController {
 	
 	private final MemberService mService;
 	private final JavaMailSender mailSender;
-	private final BCryptPasswordEncoder passwordEncoder;
+	private final BCryptPasswordEncoder bcrypt;
 	
 	@Value("${spring.mail.username}")
 	private String mailUsername;
@@ -237,7 +237,7 @@ public class FetchController {
 
 	    map.put("id", id);
 	    map.put("email", verifiedEmail);
-	    map.put("pwd", passwordEncoder.encode(pwd));
+	    map.put("pwd", bcrypt.encode(pwd));
 
 	    int result = mService.resetPwd(map);
 
@@ -255,7 +255,7 @@ public class FetchController {
 	public int login(@RequestParam HashMap<String, String> map, HttpSession session) {
 		Member loginUser = mService.login(map);
 
-	    if(loginUser != null && passwordEncoder.matches(map.get("pwd"), loginUser.getPwd())) {
+	    if(loginUser != null && bcrypt.matches(map.get("pwd"), loginUser.getPwd())) {
 	        session.removeAttribute("id");
 	        session.removeAttribute("findIdEmail");
 	        session.removeAttribute("verifiedEmail");
