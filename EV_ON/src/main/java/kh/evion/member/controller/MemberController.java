@@ -125,7 +125,7 @@ public class MemberController {
 	    return "redirect:/";
 	}
 	
-	@GetMapping("/myPage")
+	@GetMapping("myPage")
 	public String myPage(HttpSession session) {
 	    return "views/member/myPage";
 	}
