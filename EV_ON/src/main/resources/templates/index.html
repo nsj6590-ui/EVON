@@ -255,58 +255,6 @@ justify-content:center;gap:13px;
 .grid-main-aside{grid-template-columns:minmax(0,1fr) 265px}
 .post-meta{display:none}}
 
-@media(max-width:760px){
-.header{height:auto;min-height:68px}
-.header-in{width:calc(100% - 32px);
-	flex-wrap:wrap;gap:7px;padding:10px 0}
-.logo{font-size:25px}
-.nav{display:none;order:3;width:100%;height:auto;flex-direction:column;
-	border-top:1px solid var(--line);padding:6px 0}
-.nav.open{display:flex}
-.nav-link{padding:11px;text-align:left}
-.nav-link.active::after{left:0;right:auto;top:8px;bottom:8px;
-	height:auto;width:3px;border-radius:5px}
-.menu-toggle{display:inline-flex}
-.header-actions 
-.login-btn{font-size:12px;padding:8px 11px}
-.wrap{width:calc(100% - 28px)}
-.backgroundcar{height:auto;min-height:420px}
-.backgroundcar-picture{width:100%;opacity:.33}
-.backgroundcar-picture:after{background:linear-gradient(90deg,#f8fefa99,#f9fef999)}
-.backgroundcar-copy{padding:47px 0 38px}
-.backgroundcar h1{font-size:37px}.backgroundcar-desc{font-size:14px}
-.backgroundcar-grid,.search-layout,
-.grid-main-aside,
-.article-grid{grid-template-columns:1fr}
-.home-card:last-child{grid-column:auto}
-.value-bar{grid-template-columns:1fr;gap:15px}
-.value-item{border-right:0;border-bottom:1px solid #d9e8dc;
-	padding:0 4px 13px;justify-content:flex-start}
-.value-item:last-child{border:0;padding-bottom:0}
-.search-layout{gap:14px}
-.map-col{grid-row:1}
-.mock-map{height:350px}
-.result-items{max-height:none}
-.grid-main-aside aside{order:2}
-.featured-article{flex-direction:column;align-items:start}
-.featured-article img{width:100%;height:190px}
-.about-features{grid-template-columns:1fr}
-.about-image{height:160px}
-.footer-in{flex-direction:column;align-items:start}
-.demo-ribbon{display:none}}
-
-@media(max-width:430px){
-.backgroundcar h1{font-size:32px}
-.search-box{padding-left:12px}
-.search-box .btn{min-width:65px}
-.feature-news img{width:104px;height:115px}
-.panel-header{padding:16px}
-.feature-news{margin:0 13px 12px}
-.station-photo{display:none}
-.modal-grid{grid-template-columns:1fr}
-.modal{padding:18px}
-.filter-select{max-width:100%}}
-
 @keyframes evPageIn{from{opacity:.22;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes evRouteLine{0%{opacity:0;width:0}12%{opacity:1}72%{opacity:1;width:93%}100%{opacity:0;width:100%}}
 .main.page-enter{animation:evPageIn .36s cubic-bezier(.2,.75,.35,1) both}
@@ -736,16 +684,25 @@ const home=()=>`
 </div>
 
 <div class="value-bar">
-	<div class="value-item"><span class="icon-round">${icon('search','lg')}</span>
-		<div><h4>빠른 충전소 검색</h4><p>지역과 조건으로 필요한 충전소를 찾아요.</p></div>
+	<div class="value-item">
+		<span class="icon-round">${icon('search','lg')}</span>
+		<div>
+			<h4>빠른 충전소 검색</h4><p>지역과 조건으로 필요한 충전소를 찾아요.</p>
+		</div>
 	</div>
 	
-	<div class="value-item"><span class="icon-round">${icon('check','lg')}</span>
-		<div><h4>핵심 정보만 간결하게</h4><p>목록은 가볍게, 상세 정보는 선택할 때 확인해요.</p></div>
+	<div class="value-item">
+		<span class="icon-round">${icon('check','lg')}</span>
+		<div>
+			<h4>핵심 정보만 간결하게</h4><p>목록은 가볍게, 상세 정보는 선택할 때 확인해요.</p>
+		</div>
 	</div>
 	
-	<div class="value-item"><span class="icon-round">${icon('bubble','lg')}</span>
-		<div><h4>함께 나누는 경험</h4><p>이용 후기와 팁을 자유 게시판에서 공유해요.</p></div>
+	<div class="value-item">
+	<span class="icon-round">${icon('bubble','lg')}</span>
+		<div>
+			<h4>함께 나누는 경험</h4><p>이용 후기와 팁을 자유 게시판에서 공유해요.</p>
+		</div>
 	</div>
 	
 </div>
@@ -756,7 +713,8 @@ const filtered=()=>{
 	const q=state.query.trim().toLowerCase();
 	if(q)rows=rows.filter(s=>[s.name,s.city,s.district,s.addr].join(' ').toLowerCase().includes(q));
 return [...rows].sort((a,b)=>state.sort==='rating'?b.stars-a.stars:state.sort==='available'?b.available-a.available:a.distance-b.distance)};
-function mapMarkup(list){const show=list.slice(0,12);
+function mapMarkup(list){
+	const show=list.slice(0,12);
 
 return `
 	<div class="mock-map" 'map','sm')} 
@@ -805,38 +763,10 @@ const tips=()=>{};
 function community(){}
 
 const about=()=>{};
-
-
-	function modalHTML(){
-		const m=state.modal;
-		if(!m)return '';
-		let body='';
-		if(m.type==='detail'){
-			const s=stations.find(v=>v.id===m.id);
-			if(!s)return '';
-			const fields=[['충전기 타입',s.fast?'급속 / 완속':'완속'],['충전소 ID',s.id.toUpperCase()+' (DEMO)'],
-							['주소',s.addr],['위도','시연용 · 실좌표 미제공'],['경도','시연용 · 실좌표 미제공'],
-							['이용 가능시간','24시간 (가상)'],['충전용량',s.fast?'50~200 kW (예시)':'7 kW (예시)'],
-							['충전방식',s.method],['주차 무료 여부',s.parking],['이용자 제한 여부','없음 (가상)'],['지상/지하 층수','지상 1층 (가상)'],['상태갱신 기간','5분 (시연)'],['충전기 상태',s.available?`사용 가능 
-			${s.available}기`:'현재 사용 중'],['상태 갱신 일시','2026.11.21 12:00 (예시)'],['마지막 충전 시작','시연 데이터'],['마지막 충전 종료','시연 데이터'],['충전 중 시작','시연 데이터']];
-	body=`<div class="modal-head"><div><span class="tag orange">시연용 가상 정보</span><h2 style="margin-top:8px">${esc(s.name)}</h2><p>${esc(s.addr)} · ★ ${s.stars} (${s.reviews}개 샘플 후기)</p></div><button class="close-btn" data-action="close">×</button></div><div class="modal-grid">
-	${fields.map(([a,b])=>`<div class="data-item"><span>${a}</span><b>${esc(b)}</b></div>`).join('')}</div>
-	<div class="form-actions"><button class="btn white" data-action="favorite:${s.id}">${icon('heart','sm')} ${state.favorites.has(s.id)?'즐겨찾기 해제':'즐겨찾기'}</button><button class="btn" data-action="route:${s.id}">${icon('directions','sm')} 경로 안내
-	</div>`}
-
-
-return `<div class="modal-backdrop" data-action="close-backdrop"><div class="modal" role="dialog" aria-modal="true" aria-label="상세 화면">${body}</div></div>`;}
-
-const modalRender=()=>{const root=$('#modal-root');root.innerHTML=modalHTML();document.body.style.overflow=state.modal?'hidden':''};
 function render() {
-
-    const views = {
-        home, search, info, tips, community, about
-    };
-    $('#app').innerHTML =
-        (views[state.page] || home)();
-
-    modalRender();
+    const app = $('#app');
+    if (!app) return;
+    app.innerHTML = home();
 }
 function go(page){
 	state.page=page;
@@ -855,68 +785,6 @@ main.classList.remove('page-enter');
 
 function toast(msg){
 	const el=$('#toast');el.textContent=msg;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
-function stationSelect(id){state.selected=id;render();const m=$('#mockMap');
-if(m)m.scrollIntoView({block:'nearest',behavior:'smooth'})}
-function favorite(id){
-	if(state.favorites.has(id)){state.favorites.delete(id);toast('즐겨찾기에서 삭제했어요.')}
-	else{state.favorites.add(id);toast('즐겨찾기에 추가했어요.')}save('favs',[...state.favorites]);render()}
-
-function actionHandle(action){
-	if(action==='menu'){state.menu=!state.menu;
-		$('#nav').classList.toggle('open',state.menu);
-		$('.menu-toggle')?.setAttribute('aria-expanded',String(state.menu));return}
-	if(action==='close'){state.modal=null;modalRender();return}
-	if(action==='login'){state.modal={type:'login'};modalRender();return}
-	if(action==='logout'){state.nickname='';save('nickname','');state.modal=null;
-	render();toast('시연용 로그아웃이 완료됐어요.');return}
-if(action==='write'){state.modal={type:'write'};modalRender();return}
-if(action==='calculator'){state.modal={type:'calculator'};modalRender();return}
-if(action==='clear-search'){state.query='';state.region='전체';
-	state.fast=false;state.available=false;state.visible=6;render();return}
-if(action==='more'){state.visible+=6;render();return}
-
-if(action.startsWith('favorite:')){favorite(action.slice(9));return}
-if(action.startsWith('detail:')){state.modal={type:'detail',id:action.slice(7)};modalRender();return}
-if(action.startsWith('route:')){state.modal={type:'route',id:action.slice(6)};modalRender();return}
-if(action.startsWith('jumpstation:')){state.selected=action.slice(12);state.region='서울';state.query='';go('search');return}
-if(action.startsWith('like:')){const p=state.posts.find(v=>String(v.id)===action.slice(5));
-if(p){p.likes++;save('posts',state.posts);modalRender();toast('좋아요를 눌렀어요.')}return}if(action.startsWith('infocat:')){state.infoCat=action.slice(8);render();return}if(action.startsWith('tipcat:')){state.tipCat=action.slice(7);render();return}
-if(action.startsWith('postcat:')){state.postCat=action.slice(8);render();return}
-if(action==='zoom-in'||action==='zoom-out'){state.mapZoom=Math.min(1.3,Math.max(1,+(state.mapZoom+(action==='zoom-in'?.15:-.15)).toFixed(2)));const svg=$('.map-svg');if(svg)svg.style.transform=`scale(${state.mapZoom})`;toast('시연용 약도 확대율 '+Math.round(state.mapZoom*100)+'%');return}}
-document.addEventListener('click',e=>{const backdrop=e.target.closest('[data-action="close-backdrop"]');
-if(backdrop&&e.target===backdrop){state.modal=null;modalRender();return}const btn=e.target.closest('[data-action],[data-page],[data-city],[data-station],[data-article],[data-post]');if(!btn)return;
-if(btn.dataset.action){actionHandle(btn.dataset.action);return}if(btn.dataset.page){go(btn.dataset.page);return}if(btn.dataset.city){sampleCity(btn.dataset.city);return}if(btn.dataset.station){stationSelect(btn.dataset.station);return}
-if(btn.dataset.article){state.modal={type:'article',id:btn.dataset.article};modalRender();return}if(btn.dataset.post){state.modal={type:'post',id:Number(btn.dataset.post)};modalRender();return}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&state.modal){state.modal=null;modalRender()}if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-station],[data-post]')){e.preventDefault();e.target.click()}});
-document.addEventListener('change',e=>{if(e.target.id==='region-select'){state.region=e.target.value;render()}if(e.target.id==='sort-select'){state.sort=e.target.value;render()}if(e.target.id==='fast-only'){state.fast=e.target.checked;render()}
-if(e.target.id==='available-only'){state.available=e.target.checked;render()}});
-document.addEventListener('input',e=>{if(['calc-kwh','calc-rate'].includes(e.target.id)){const num=Number($('#calc-kwh')?.value)||0,rate=Number($('#calc-rate')?.value)||0;$('#calc-result').textContent=fmt(Math.round(num*rate))+'원'}});
-document.addEventListener('submit', e => {
-    const form = e.target.closest('[data-form]');
-    if (!form) return;
-    if (form.dataset.form === 'map-search') {
-        const input = form.elements.namedItem('keyword');
-        const city = e.submitter?.dataset.mapKeyword;
-        if (city === '') {
-            e.preventDefault();
-            window.location.assign(form.action);
-            return;
-        }
-        input.value = (city ?? input.value).trim();
-        if (!input.value) {
-            e.preventDefault();
-            window.alert('검색어를 입력해 주세요.');
-            input.focus();
-        }
-        return;
-    }
-    e.preventDefault();
-const kind=form.dataset.form;const data=new FormData(form);
-if(kind==='search'){state.query=String(data.get('keyword')||'').trim();state.visible=6;go('search')}
-if(kind==='write'){const title=String(data.get('title')||'').trim(),body=String(data.get('body')||'').trim();
-if(!title||!body){toast('제목과 내용을 입력해 주세요.');return}}
-if(kind==='comment'){const p=state.posts.find(v=>String(v.id)===form.dataset.id);const body=String(data.get('comment')||'').trim();
-if(p&&body){p.comments=p.comments||[];p.comments.push({author:state.nickname||'체험회원',body});save('posts',state.posts);modalRender();toast('댓글을 등록했어요.')}}});
 render();
 })();
 </script>
