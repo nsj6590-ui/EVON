@@ -2,6 +2,7 @@ package kh.evion.map.controller;
 
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,25 +18,29 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RequestMapping("/map")
 public class MapController {
-
 	private final MapService mService;
-
 	@GetMapping("/mapview")
 	public String mapView() {
 		return "views/map/mapview";
 	}
-
-	// 지도 범위 내 충전소 및 충전기 정보 조회
+	// 지도 범위 내 충전소 조회 (DB만 사용)
 	@ResponseBody
 	@GetMapping("/stations")
-	public List<Maps> selectStationsInArea(
+	public List<Station> selectStationsInArea(
 			@RequestParam("south") double south,
 			@RequestParam("north") double north,
 			@RequestParam("west") double west,
-			@RequestParam("east") double east) {
-		return mService.selectStationsWithChargers(south, north, west, east);
+			@RequestParam("east") double east,
+			@RequestParam("zoom") int zoom) {
+		return mService.selectStationsInArea(south, north, west, east, zoom);
 	}
-
+	// 선택한 충전소 상세 정보 조회
+	@ResponseBody
+	@GetMapping("/stationDetail")
+	public ResponseEntity<Maps> getStationDetail(@RequestParam("statId") String statId) {
+		Maps data = mService.getStationDetail(statId);
+		return data == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(data);
+	}
 	// 충전소명 검색
 	@ResponseBody
 	@GetMapping("/searchStation")

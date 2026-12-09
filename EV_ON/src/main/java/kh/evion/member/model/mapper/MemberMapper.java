@@ -20,4 +20,6 @@ public interface MemberMapper {
 	int resetPwd(HashMap<String, String> map);
 
 	Member login(HashMap<String, String> map);
+
+	int updateProfile(Member m);
 }

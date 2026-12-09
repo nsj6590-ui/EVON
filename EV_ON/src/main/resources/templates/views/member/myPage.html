@@ -15,7 +15,7 @@
     .mypage-title h1 {margin:0 0 6px; font-size:32px; font-weight:900; letter-spacing:-1.3px;}
     .mypage-title p {margin:0; color:#68766e; font-size:14px;}
     .mypage-welcome {display:flex; align-items:center; gap:16px; padding:22px 26px; margin-bottom:22px; border:1px solid #deeee4; border-radius:14px; background:linear-gradient(110deg,#eaf8ef,#edf7f9);}
-    .mypage-avatar {display:grid; place-items:center; flex:none; width:55px; height:55px; border:1px solid #d9eee1; border-radius:50%; background:#fff; color:#158249;}
+    .mypage-avatar {position: relative; width: 56px; height: 56px; min-width: 56px; min-height: 56px; flex-shrink: 0; border-radius: 50%; overflow: visible; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid #dce9e2; color: #198754;}
     .mypage-icon {width:22px; height:22px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;}
     .mypage-avatar .mypage-icon {width:31px; height:31px;}
     .mypage-welcome h2 {margin:0 0 4px; font-size:19px; font-weight:850; letter-spacing:-.5px; overflow-wrap:anywhere;}
@@ -59,13 +59,38 @@
     .mypage-withdraw button {padding:5px 0; border:0; background:transparent; color:#87938c; font:inherit; font-size:12px; text-decoration:underline; cursor:pointer;}
     .mypage-withdraw button:hover {color:#c74b45;}
     .mypage-footer {margin-top:32px; padding:24px 16px 30px; border-top:1px solid #e3ede6; background:#fff; text-align:center; color:#8b9790; font-size:12px;}
-
+	.pwd-modal {width: 440px; max-width: calc(100% - 40px); padding: 32px; border: none; border-radius: 18px; background: #fff; color: #20332e; box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15); box-sizing: border-box;}
+	.pwd-modal::backdrop {background: rgba(0, 0, 0, 0.45);}
+	.pwd-brand {font-size: 14px; font-weight: 800; color: #268354; margin-bottom: 10px;}
+	.pwd-modal h2 {margin: 0 0 10px; font-size: 25px;}
+	.pwd-description {font-size: 13px; color: #7a8980; margin: 0 0 28px; line-height: 1.6;}
+	.pwd-close {position: absolute; top: 15px; right: 20px; border: none; background: none; font-size: 28px; color: #788780; cursor: pointer;}
+	.pwd-field {margin-bottom: 20px;}
+	.pwd-field label {display: block; font-size: 14px; font-weight: 700; margin-bottom: 8px;}
+	.pwd-input {position: relative; width: 100%;}
+	.pwd-input input {width: 100%; height: 46px; padding: 0 55px 0 12px; border: 1px solid #d6ded9; border-radius: 8px; font-size: 14px; box-sizing: border-box; outline: none;}
+	.pwd-input input:focus {border-color: #268354; box-shadow: 0 0 0 3px rgba(38, 131, 84, 0.1);}
+	.pwd-toggle {position: absolute; right: 12px; top: 50%; transform: translateY(-50%); border: none; background: none; color: #788780; font-size: 12px; cursor: pointer;}
+	.pwd-result {display: block; min-height: 16px; margin-top: 6px; font-size: 12px; color: #788780;}
+	.pwd-actions {display: flex; gap: 10px; margin-top: 25px;}
+	.pwd-actions button {flex: 1; height: 46px; border: none; border-radius: 8px; font-size: 14px; font-weight: 700; cursor: pointer;}
+	#cancelPwdBtn {background: #f0f4f1; color: #52635a;}
+	#submitPwdBtn {background: #268354; color: #fff;}
+	#submitPwdBtn:hover {background: #1d6d44;}
+	.profile-image-wrap {position: relative; width: 56px; height: 56px; flex-shrink: 0;}
+	.profile-image {width: 100%; height: 100%; background: #fff; border: 1px solid #dce9e2; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #198754; box-sizing: border-box; overflow: hidden;}
+	.profile-camera {position: absolute; right: -3px; bottom: -3px; width: 25px; height: 25px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: #198754; color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; box-sizing: border-box; transition: background 0.2s;}
+	.profile-camera:hover {background: #146c43;}
+	.mypage-profile-img {width: 100%; height: 100%; object-fit: cover; border-radius: 50%;}
+	.mypage-profile-wrap {display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; width: 110px;}
+	.profile-reset-btn {padding: 0; border: none; background: none; color: #788780; font-size: 11px; text-decoration: underline; cursor: pointer; white-space: nowrap;}
+	.profile-reset-btn:hover {color: #198754;}
+	#deleteProfileForm {margin: 0; padding: 0; width: auto;}
     @media (max-width:850px) {
         .mypage-wrap {width:calc(100% - 36px); margin-top:24px;}
         .mypage-grid {grid-template-columns:1fr;}
         .mypage-favorites {max-height:none;}
     }
-
     @media (max-width:480px) {
         .mypage-wrap {width:calc(100% - 28px);}
         .mypage-title h1 {font-size:28px;}
@@ -75,7 +100,6 @@
         .mypage-info-row {grid-template-columns:96px minmax(0,1fr);}
         .mypage-btn {font-size:13px;}
     }
-
     @media (max-width:620px) {
         body .header .header-in {width:calc(100% - 28px); gap:8px;}
         body .header .logo {font-size:23px; gap:5px; padding:0;}
@@ -105,19 +129,33 @@
 
         <!-- 회원 인사말 -->
         <section class="mypage-welcome">
-            <div class="mypage-avatar">
-                <svg class="mypage-icon" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10"/>
-                    <circle cx="12" cy="9" r="3"/>
-                    <path d="M6 19v-1a6 6 0 0 1 12 0v1"/>
-                </svg>
-            </div>
-
-            <div>
-                <h2><span th:text="${session.loginUser.nickName}">회원</span>님, 안녕하세요!</h2>
-                <p>EVI-ON과 함께 편리한 전기차 생활을 시작해 보세요.</p>
-            </div>
-        </section>
+		    <div class="mypage-profile-wrap">
+		        <div class="mypage-avatar">
+		            <svg th:if="${session.loginUser.profile == null}" class="mypage-icon" viewBox="0 0 24 24">
+		                <circle cx="12" cy="12" r="10"/>
+		                <circle cx="12" cy="9" r="3"/>
+		                <path d="M6 19v-1a6 6 0 0 1 12 0v1"/>
+		            </svg>
+		            <img th:if="${session.loginUser.profile != null}" th:src="@{/profile/{fileName}(fileName=${session.loginUser.profile})}" class="mypage-profile-img" alt="프로필 이미지">
+		            <button type="button" id="changeProfileBtn" class="profile-camera" title="프로필 이미지 변경">
+		                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+		                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+		                    <circle cx="12" cy="13" r="4"/>
+		                </svg>
+		            </button>
+		        </div>
+		        <form th:if="${session.loginUser.profile != null}" id="deleteProfileForm" th:action="@{/member/deleteProfile}" method="post">
+		            <button type="button" id="deleteProfileBtn" class="profile-reset-btn">기본 이미지로 변경</button>
+		        </form>
+		    </div>
+		    <div>
+		        <h2><span th:text="${session.loginUser.nickName}">회원</span>님, 안녕하세요!</h2>
+		        <p>EVI-ON과 함께 편리한 전기차 생활을 시작해 보세요.</p>
+		    </div>
+		</section>
+        <form id="changeProfileForm" th:action="@{/member/updateProfile}" method="post" enctype="multipart/form-data">
+		    <input type="file" id="profileFile" name="profileFile" accept="image/jpeg,image/png,image/webp" hidden>
+		</form>
 
         <div class="mypage-grid">
 
@@ -264,17 +302,47 @@
             <button type="button" id="withdrawBtn">회원 탈퇴</button>
         </div>
     </main>
-
+	<dialog id="changePwdModal" class="pwd-modal">
+	    <button type="button" id="closePwdBtn" class="pwd-close">&times;</button>
+	    <div class="pwd-brand">EVI-ON</div>
+	    <h2>비밀번호 변경</h2>
+	    <p class="pwd-description">현재 비밀번호를 확인한 후 새 비밀번호를 입력해주세요.</p>
+	    <form id="changePwdForm" th:action="@{/member/updatePassword}" method="post">
+	        <div class="pwd-field">
+	            <label for="currentPwd">현재 비밀번호</label>
+	            <div class="pwd-input">
+	                <input type="password" id="currentPwd" name="currentPwd" placeholder="현재 비밀번호를 입력해주세요" required>
+	                <button type="button" class="pwd-toggle">보기</button>
+	            </div>
+	            <span id="currentPwdResult" class="pwd-result"></span>
+	        </div>
+	        <div class="pwd-field">
+	            <label for="newPwd">새 비밀번호</label>
+	            <div class="pwd-input">
+	                <input type="password" id="newPwd" name="newPwd" placeholder="새 비밀번호를 입력해주세요" minlength="8" required>
+	                <button type="button" class="pwd-toggle">보기</button>
+	            </div>
+	            <span id="newPwdResult" class="pwd-result">8자 이상 입력해주세요.</span>
+	        </div>
+	        <div class="pwd-field">
+	            <label for="newPwdConfirm">새 비밀번호 확인</label>
+	            <div class="pwd-input">
+	                <input type="password" id="newPwdConfirm" placeholder="새 비밀번호를 다시 입력해주세요" required>
+	                <button type="button" class="pwd-toggle">보기</button>
+	            </div>
+	            <span id="newPwdConfirmResult" class="pwd-result"></span>
+	        </div>
+	        <div class="pwd-actions">
+	            <button type="button" id="cancelPwdBtn">취소</button>
+	            <button type="submit" id="submitPwdBtn">변경하기</button>
+	        </div>
+	    </form>
+	</dialog>
     <footer class="mypage-footer">
         EVI-ON · 전기차 충전 서비스 플랫폼
     </footer>
 
     <script>
-        // 비밀번호 변경
-        document.getElementById('changePwdBtn').addEventListener('click', () => {
-            alert('비밀번호 변경 기능은 구현 예정입니다.');
-        });
-
         // 회원 탈퇴
         document.getElementById('withdrawBtn').addEventListener('click', () => {
             alert('회원 탈퇴 기능은 구현 예정입니다.');
@@ -285,6 +353,154 @@
             btn.addEventListener('click', () => {
                 alert('즐겨찾기 삭제 기능은 구현 예정입니다.');
             });
+        }
+        
+        window.onload = () => {
+        	const msg = /*[[${msg}]]*/null;
+		    if(msg != null){
+		        alert(msg);
+		    }
+        	const changePwdModal = document.getElementById('changePwdModal');
+        	const changePwdForm = document.getElementById('changePwdForm');
+
+        	const currentPwd = document.getElementById('currentPwd');
+        	const newPwd = document.getElementById('newPwd');
+        	const newPwdConfirm = document.getElementById('newPwdConfirm');
+
+        	const newPwdResult = document.getElementById('newPwdResult');
+        	const newPwdConfirmResult = document.getElementById('newPwdConfirmResult');
+
+        	document.getElementById('changePwdBtn').addEventListener('click', () => {
+        	    changePwdModal.showModal();
+        	});
+
+        	document.getElementById('closePwdBtn').addEventListener('click', () => {
+        	    changePwdModal.close();
+        	});
+
+        	document.getElementById('cancelPwdBtn').addEventListener('click', () => {
+        	    changePwdModal.close();
+        	});
+
+        	changePwdModal.addEventListener('close', () => {
+        	    changePwdForm.reset();
+
+        	    document.getElementById('currentPwdResult').innerText = '';
+
+        	    newPwdResult.innerText = '8자 이상 입력해주세요.';
+        	    newPwdResult.style.color = '#788780';
+
+        	    newPwdConfirmResult.innerText = '';
+
+        	    document.querySelectorAll('.pwd-toggle').forEach(btn => {
+        	        btn.previousElementSibling.type = 'password';
+        	        btn.innerText = '보기';
+        	    });
+        	});
+
+        	document.querySelectorAll('.pwd-toggle').forEach(btn => {
+        	    btn.addEventListener('click', () => {
+        	        const input = btn.previousElementSibling;
+
+        	        if(input.type == 'password'){
+        	            input.type = 'text';
+        	            btn.innerText = '숨기기';
+        	        }else{
+        	            input.type = 'password';
+        	            btn.innerText = '보기';
+        	        }
+        	    });
+        	});
+        	
+        	newPwd.addEventListener('input', () => {
+        	    if(newPwd.value.length < 8){
+        	        newPwdResult.innerText = '비밀번호는 8자 이상 입력해주세요.';
+        	        newPwdResult.style.color = 'red';
+        	    }else if(/\s/.test(newPwd.value)){
+        	        newPwdResult.innerText = '비밀번호에 공백을 사용할 수 없습니다.';
+        	        newPwdResult.style.color = 'red';
+        	    }else if(newPwd.value == currentPwd.value){
+        	        newPwdResult.innerText = '현재 비밀번호와 다른 비밀번호를 입력해주세요.';
+        	        newPwdResult.style.color = 'red';
+        	    }else{
+        	        newPwdResult.innerText = '사용 가능한 비밀번호입니다.';
+        	        newPwdResult.style.color = 'green';
+        	    }
+        	});
+
+        	[newPwd, newPwdConfirm].forEach(input => {
+        	    input.addEventListener('input', () => {
+        	        if(newPwdConfirm.value == ''){
+        	            newPwdConfirmResult.innerText = '';
+        	        }else if(newPwd.value == newPwdConfirm.value){
+        	            newPwdConfirmResult.innerText = '비밀번호가 일치합니다.';
+        	            newPwdConfirmResult.style.color = 'green';
+        	        }else{
+        	            newPwdConfirmResult.innerText = '비밀번호가 일치하지 않습니다.';
+        	            newPwdConfirmResult.style.color = 'red';
+        	        }
+        	    });
+        	});
+
+        	changePwdForm.addEventListener('submit', e => {
+        	    if(newPwd.value.length < 8){
+        	        e.preventDefault();
+        	        alert('비밀번호는 8자 이상 입력해주세요.');
+        	        newPwd.focus();
+        	    } else if(/\s/.test(newPwd.value)){
+        	        e.preventDefault();
+        	        alert('비밀번호에 공백을 사용할 수 없습니다.');
+        	        newPwd.focus();
+        	    } else if(currentPwd.value == newPwd.value){
+        	        e.preventDefault();
+        	        alert('현재 비밀번호와 다른 비밀번호를 입력해주세요.');
+        	        newPwd.focus();
+        	    }else if(newPwd.value != newPwdConfirm.value){
+        	        e.preventDefault();
+        	        alert('새 비밀번호가 일치하지 않습니다.');
+        	        newPwdConfirm.focus();
+        	    }
+        	});
+        	
+        	const changeProfileBtn = document.getElementById('changeProfileBtn');
+        	const changeProfileForm = document.getElementById('changeProfileForm');
+        	const profileFile = document.getElementById('profileFile');
+
+        	changeProfileBtn.addEventListener('click', () => {
+        	    profileFile.click();
+        	});
+
+        	profileFile.addEventListener('change', () => {
+        	    const file = profileFile.files[0];
+        	    if(!file){
+        	        return;
+        	    }
+        	    if(!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)){
+        	        alert('JPG, PNG, WEBP 파일만 등록할 수 있습니다.');
+        	        profileFile.value = '';
+        	        return;
+        	    }
+        	    if(file.size > 1024 * 1024){
+        	        alert('이미지 용량은 1MB 이하로 등록해주세요.');
+        	        profileFile.value = '';
+        	        return;
+        	    }
+        	    if(confirm('프로필 이미지를 변경하시겠습니까?')){
+        	        changeProfileForm.submit();
+        	    }else{
+        	        profileFile.value = '';
+        	    }
+        	});
+        	
+        	const deleteProfileBtn = document.getElementById('deleteProfileBtn');
+
+        	if(deleteProfileBtn != null){
+        	    deleteProfileBtn.addEventListener('click', () => {
+        	        if(confirm('기본 이미지로 변경하시겠습니까?')){
+        	            document.getElementById('deleteProfileForm').submit();
+        	        }
+        	    });
+        	}
         }
     </script>
 </body>

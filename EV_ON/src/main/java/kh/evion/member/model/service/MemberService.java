@@ -37,5 +37,9 @@ public class MemberService {
 	public Member login(HashMap<String, String> map) {
 		return mapper.login(map);
 	}
+
+	public int updateProfile(Member m) {
+		return mapper.updateProfile(m);
+	}
 	
 }

@@ -127,19 +127,48 @@
 	  	</button>
 	  	
 		<div class="header-right">
-			<nav class="nav" id="nav" aria-label="서비스 메뉴"></nav>
-		 	<div class="header-actions" >
-		 	 	
-		 	 	<a class="btn white sm nav-login-btn" 
-		 	 	th:href="@{/member/login}">
-		 	 		<span id="user-label">로그인</span>
-		 	 	</a> 
-		 	 		
-		 	 	<a class="btn sm nav-signup-btn"
-  					th:href="@{/member/enroll}">
-  					<span id="newUser-label">회원가입</span>
-  				</a>
-  								
+		    <!-- 상단 메뉴 -->
+		    <nav class="nav" id="nav" aria-label="서비스 메뉴">
+		
+		        <a class="nav-link" th:href="@{/info}">
+		            전기차 정보
+		        </a>
+		
+		        <a class="nav-link" th:href="@{/berry}">
+		            블랙베리기능
+		        </a>
+		
+		        <a class="nav-link" th:href="@{/intro}">
+		            EVI-ON 소개
+		        </a>
+		
+		    </nav>
+	
+		    <!-- 기존 로그인 상태별 버튼 -->
+		    <div class="header-actions">
+	
+			    <!-- 로그인하지 않은 사용자 -->
+			    <th:block th:if="${session.loginUser == null}">
+			        <a class="btn white sm nav-login-btn"
+			           th:href="@{/member/login}">
+			            로그인
+			        </a>		
+			        <a class="btn sm nav-signup-btn"
+			           th:href="@{/member/enroll}">
+			            회원가입
+			        </a>		
+			    </th:block>
+			    <!-- 로그인한 사용자 -->
+			    <th:block th:if="${session.loginUser != null}">	
+			        <a class="btn white sm nav-login-btn"
+			           th:href="@{/member/myPage}">
+			            마이페이지
+			        </a>		
+			        <a class="btn sm nav-signup-btn"
+			           th:href="@{/member/logout}">
+			            로그아웃
+			        </a>		
+			    </th:block>		
 			</div>
 		</div>
 	</div>
