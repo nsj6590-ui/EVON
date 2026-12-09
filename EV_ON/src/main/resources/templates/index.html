@@ -255,6 +255,7 @@ justify-content:center;gap:13px;
 .grid-main-aside{grid-template-columns:minmax(0,1fr) 265px}
 .post-meta{display:none}}
 
+
 @keyframes evPageIn{from{opacity:.22;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes evRouteLine{0%{opacity:0;width:0}12%{opacity:1}72%{opacity:1;width:93%}100%{opacity:0;width:100%}}
 .main.page-enter{animation:evPageIn .36s cubic-bezier(.2,.75,.35,1) both}
@@ -784,7 +785,29 @@ main.classList.remove('page-enter');
 	$('.menu-toggle')?.setAttribute('aria-expanded','false')}
 
 function toast(msg){
-	const el=$('#toast');el.textContent=msg;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
+	const el=$('#toast');
+	el.textContent=msg;
+	el.classList.add('on');
+	clearTimeout(toast.t);
+	toast.t=setTimeout(()=>el.classList.remove('on'),2800)}
+
+document.addEventListener('submit', e => {
+    const form = e.target;
+    if (form.id !== 'home-map-search') return;
+    const input = form.elements.namedItem('keyword');
+    const city = e.submitter?.dataset.mapKeyword;
+    if (city === '') {
+        e.preventDefault();
+        window.location.assign(form.action);
+        return;
+    }
+    input.value = (city ?? input.value).trim();
+    if (!input.value) {
+        e.preventDefault();
+        window.alert('검색어를 입력해 주세요.');
+        input.focus();
+    }
+});
 render();
 })();
 </script>
