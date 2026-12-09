@@ -18,16 +18,21 @@ public class Maps {
 
 	// API 충전소 상세 정보
 	private String addr;
+	private String addrDetail;
+	private String location;
 	private String useTime;
 	private String busiNm;
+	private String bnm;
+	private String busiCall;
 	private String parkingFree;
 	private String limitYn;
+	private String limitDetail;
+	private String note;
 	private String floorNum;
 	private String floorType;
 
 	// 충전기 상태 집계
 	private Integer total;
-	private Integer availableCount;
 	private String availability = "UNKNOWN";
 
 	// 충전기 목록
@@ -46,5 +51,23 @@ public class Maps {
 		private String method;
 		private String stat;
 		private String statUpdDt;
+		private String lastTsdt;
+		private String lastTedt;
+		private String nowTsdt;
+		private String year;
+		private String trafficYn;
+		private String addrDetail;
+		private String location;
+		private String floorNum;
+		private String floorType;
+		private String useTime;
+		private String parkingFree;
+		private String limitYn;
+		private String limitDetail;
+		private String note;
+		private String busiNm;
+		private String bnm;
+		private String busiCall;
+		private String addr;
 	}
 }

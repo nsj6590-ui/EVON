@@ -116,10 +116,16 @@ public class MapService {
 					// 충전소 대표 상세 정보
 					if (data.getChargers().isEmpty()) {
 						data.setAddr(getText(item, "addr"));
+						data.setAddrDetail(getText(item, "addrDetail"));
+						data.setLocation(getText(item, "location"));
 						data.setUseTime(getText(item, "useTime"));
 						data.setBusiNm(getText(item, "busiNm"));
+						data.setBnm(getText(item, "bnm"));
+						data.setBusiCall(getText(item, "busiCall"));
 						data.setParkingFree(getText(item, "parkingFree"));
 						data.setLimitYn(getText(item, "limitYn"));
+						data.setLimitDetail(getText(item, "limitDetail"));
+						data.setNote(getText(item, "note"));
 						data.setFloorNum(getText(item, "floorNum"));
 						data.setFloorType(getText(item, "floorType"));
 					}
@@ -130,6 +136,24 @@ public class MapService {
 					charger.setMethod(getText(item, "method"));
 					charger.setStat(getText(item, "stat"));
 					charger.setStatUpdDt(getText(item, "statUpdDt"));
+					charger.setLastTsdt(getText(item, "lastTsdt"));
+					charger.setLastTedt(getText(item, "lastTedt"));
+					charger.setNowTsdt(getText(item, "nowTsdt"));
+					charger.setYear(getText(item, "year"));
+					charger.setTrafficYn(getText(item, "trafficYn"));
+					charger.setAddrDetail(getText(item, "addrDetail"));
+					charger.setLocation(getText(item, "location"));
+					charger.setFloorNum(getText(item, "floorNum"));
+					charger.setFloorType(getText(item, "floorType"));
+					charger.setUseTime(getText(item, "useTime"));
+					charger.setParkingFree(getText(item, "parkingFree"));
+					charger.setLimitYn(getText(item, "limitYn"));
+					charger.setLimitDetail(getText(item, "limitDetail"));
+					charger.setNote(getText(item, "note"));
+					charger.setBusiNm(getText(item, "busiNm"));
+					charger.setBnm(getText(item, "bnm"));
+					charger.setBusiCall(getText(item, "busiCall"));
+					charger.setAddr(getText(item, "addr"));
 					data.getChargers().add(charger);
 				}
 				received += items.getLength();
@@ -167,7 +191,6 @@ public class MapService {
 		}
 		boolean known = total > 0 && available + blocked == total;
 		data.setTotal(total);
-		data.setAvailableCount(known ? available : null);
 		if (available > 0) {
 			data.setAvailability("AVAILABLE");
 		} else if (known) {

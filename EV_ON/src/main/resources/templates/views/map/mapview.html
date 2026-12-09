@@ -57,15 +57,45 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 .station-marker.selected .selection-ring { opacity: 1; }
 .location-pin { display: block; width: 15px; height: 15px; border: 2px solid white; border-radius: 50%; background: #2459b8; box-shadow: 0 0 0 3px #286bd444; }
 .tooltip { padding: 5px 10px; font-size: .88rem; }
-/* 상세 패널 */
-#detail { background: #f4f9f5; padding: 12px; border: 1px solid var(--line); border-radius: 8px; }
-#close { float: right; }
-#detail-title { margin-right: 60px; }
-#detail dl { display: grid; grid-template-columns: 74px 1fr; gap: 4px 8px; font-size: .88rem; }
+/* 상세 패널: 검색 목록과 동일한 닫기 버튼, 정보별 카드 */
+.panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.panel-heading h2 { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+#app .panel-close { flex: 0 0 28px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: #eaf0eb; color: #405b49; font: 22px/1 system-ui; }
+#app .panel-close:hover { background: #dce8df; color: var(--green); }
+#detail { background: #f4f9f5; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+#detail-title { font-size: 1.12rem; line-height: 1.4; }
+#detail-body { display: grid; gap: 10px; margin-top: 10px; }
+#detail-body p { margin: 0; }
+.detail-address { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.detail-card, .charger { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.detail-card h3, .charger h3 { font-size: .94rem; margin: 0 0 8px; color: var(--green); }
+#detail dl { display: grid; grid-template-columns: minmax(64px, 76px) minmax(0, 1fr); gap: 6px 8px; font-size: .83rem; margin: 0; }
 :where(#app) dt { color: var(--muted); }
 :where(#app) dd { margin: 0; overflow-wrap: anywhere; }
-.charger { border-top: 1px solid var(--line); padding: 9px 0; }
-.charger h3 { font-size: .95rem; margin: 0; }
+.detail-overview .status-line { font-weight: 700; margin-bottom: 10px; }
+.count-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.count-cell { min-width: 0; display: grid; justify-items: center; gap: 2px; border-radius: 8px; padding: 9px 3px; background: #f0f4f1; text-align: center; }
+.count-value { font-size: 1.35rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
+.count-label { font-size: .73rem; color: var(--muted); }
+.count-cell.count-available { background: #e8f5e9; color: #17643d; }
+.count-cell.count-blocked { background: #fff1e5; color: #98450d; }
+.detail-hint { color: var(--muted); font-size: .75rem; margin-top: 8px !important; }
+.detail-warning { color: #85450d; background: #fff4e8; border-radius: 7px; padding: 8px; font-size: .8rem; overflow-wrap: anywhere; }
+.detail-card .detail-warning { margin-top: 8px !important; }
+.detail-section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 2px 0 0; font-size: .98rem; }
+.charger-list { display: grid; gap: 8px; }
+.charger-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.charger-header h3 { margin: 0; }
+.charger-status { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 20px; background: #edf1ee; color: #53685c; font-size: .74rem; font-weight: 700; }
+.charger-status::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.charger-status.is-available { background: #e8f5e9; color: #17643d; }
+.charger-status.is-blocked { background: #fff1e5; color: #98450d; }
+.charger-spec { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.charger-connector { font-weight: 700; font-size: .88rem; overflow-wrap: anywhere; min-width: 0; }
+.charger-output { color: var(--green); font-weight: 800; font-size: 1.1rem; white-space: nowrap; }
+.charger-extra { margin-top: 9px; border-top: 1px solid var(--line); padding-top: 7px; }
+.charger-extra summary { cursor: pointer; color: var(--green); font-size: .8rem; font-weight: 700; }
+.charger-extra dl { margin-top: 7px !important; }
 #message { margin: 0; min-height: 0; color: var(--green); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [hidden], #map-note[hidden] { display: none; }
@@ -89,7 +119,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 #map-dock { display: contents; }
 #station-toggle { display: none; }
 #station-list.region-select #count, #station-list.region-select #stations { display: none; }
-#station-list.region-select #station-toggle { display: inline-block; }
+#station-list.region-select #station-toggle { display: none; }
 @media (max-width: 660px) {
 	/* 검색창 */
 	.search-pane { right: 8px; width: auto; max-height: 42%; padding: 9px; background: rgba(255, 255, 255, .96); }
@@ -105,17 +135,16 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	.modes label:has(input:focus-visible) { outline: 3px solid #2679aa; outline-offset: 2px; }
 	.modes label:has(input:disabled) { opacity: .6; }
 	.search-pane section { margin-top: 8px; padding-top: 8px; }
-	#station-list h2 { display: none; }
+	#station-list h2 { display: block; font-size: .9rem; }
 	#station-list .station-summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 	#station-list #count, #station-list #region-prompt { margin: 0; font-size: .78rem; }
-	#station-list.region-select h2 { display: block; }
 	#station-toggle { display: inline-block; padding: 4px 8px; min-height: 36px; font-size: .8rem; white-space: nowrap; }
 	#station-list:not(.expanded) #stations { display: none; }
 	/* 상세 정보 */
 	.search-pane:has(#detail:not([hidden])) { z-index: 1002; }
 	#detail { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 1003; max-height: max(0px, min(52dvh, calc(var(--stage-height, 80dvh) - var(--search-height, 150px) - 24px))); overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 16px; border-radius: 18px 18px 10px 10px; background: white; box-shadow: 0 -4px 22px #182c2233; }
 	#detail::before { content: ''; display: block; width: 32px; height: 4px; border-radius: 4px; background: #c4cfc6; margin: 0 auto 10px; }
-	#close { min-height: 44px; }
+	#app .panel-close { width: 32px; height: 32px; flex-basis: 32px; }
 	#detail:not([hidden]) { animation: sheet-in .18s ease-out; }
 	#app:has(#detail:not([hidden])) #map-dock { visibility: hidden; }
 	/* 지도 조작 */
@@ -164,11 +193,11 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 					</form>
 					<!-- 충전소 상세 패널 -->
 					<section id="detail" aria-labelledby="detail-title" hidden>
-						<button id="close" type="button">닫기</button><h2 id="detail-title" tabindex="-1">충전소 상세</h2><div id="detail-body"></div>
+						<div class="panel-heading"><h2 id="detail-title" tabindex="-1">충전소 상세</h2><button id="close" class="panel-close" type="button" aria-label="충전소 상세 닫기">×</button></div><div id="detail-body" aria-live="polite"></div>
 					</section>
 					<!-- 검색 후보와 지도 범위 내 충전소 목록 -->
-					<section id="candidates" hidden><h2>충전소명 검색 결과</h2><ul id="choices"></ul></section>
-					<section id="station-list" hidden><h2 id="station-title">지도 내 충전소</h2><div class="station-summary"><p id="count" class="muted">충전소 조회 대기 중</p><p id="region-prompt" class="muted" hidden>이동할 지역을 선택해 주세요.</p><button id="station-toggle" type="button" aria-controls="stations" aria-expanded="false">목록 보기</button></div><ul id="stations"></ul><ul id="region-choices" hidden></ul></section>
+					<section id="candidates" hidden><div class="panel-heading"><h2>충전소명 검색 결과</h2><button id="close-candidates" class="panel-close" type="button" aria-label="충전소명 검색 결과 닫기">×</button></div><ul id="choices"></ul></section>
+					<section id="station-list" hidden><div class="panel-heading"><h2 id="station-title">지도 내 충전소</h2><button id="close-station-list" class="panel-close" type="button" aria-label="검색 목록 닫기">×</button></div><div class="station-summary"><p id="count" class="muted">충전소 조회 대기 중</p><p id="region-prompt" class="muted" hidden>이동할 지역을 선택해 주세요.</p><button id="station-toggle" type="button" aria-controls="stations" aria-expanded="false">목록 보기</button></div><ul id="stations"></ul><ul id="region-choices" hidden></ul></section>
 				</aside>
 			</div>
 			<!-- 지도 조작 -->
@@ -180,7 +209,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	</div>
 	<noscript>충전소 지도를 사용하려면 브라우저에서 자바스크립트를 켜세요.</noscript>
 </main>
-<script>
+<script th:inline="none">
 "use strict";
 (() => {
 	const byId = (id) => document.getElementById(id);
@@ -237,7 +266,6 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("region-prompt").hidden = true;
 		byId("region-choices").hidden = true;
 		byId("region-choices").replaceChildren();
-		byId("station-toggle").setAttribute("aria-controls", "stations");
 		byId("station-toggle").setAttribute("aria-expanded", "false");
 		byId("station-toggle").textContent = "목록 보기";
 	}
@@ -245,10 +273,6 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		if (byId("station-list").classList.contains("region-select")) closeStationList();
 	}
 	byId("station-toggle").addEventListener("click", () => {
-		if (byId("station-list").classList.contains("region-select")) {
-			closeStationList();
-			return;
-		}
 		const expanded = byId("station-list").classList.toggle("expanded");
 		byId("station-toggle").setAttribute("aria-expanded", String(expanded));
 		byId("station-toggle").textContent = expanded ? "목록 닫기" : "목록 보기";
@@ -323,35 +347,107 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		}
 		return dl;
 	}
-	// 조회 결과의 충전 가능 대수와 전체 대수 표시 (조회 실패는 0대와 구분)
-	function chargerCount(s) {
-		return (s.availableCount == null ? "미확인" : s.availableCount + "대") + " / " + (s.total == null ? "미확인" : s.total + "대");
+	// API 값이 없는 경우에는 추정하지 않고 미확인으로 표시
+	function formatDateTime(value) {
+		if (!value) return null;
+		const text = String(value).trim();
+		if (/^\d{14}$/.test(text)) {
+			if (text === "00000000000000") return null;
+			return text.slice(0, 4) + "." + text.slice(4, 6) + "." + text.slice(6, 8) + " " + text.slice(8, 10) + ":" + text.slice(10, 12) + ":" + text.slice(12, 14);
+		}
+		return text.replace("T", " ");
 	}
-	// 상세 정보 표시: 상태 아이콘은 상세 창에서만 사용
+	function floorLabel(s) {
+		const type = { F: "지상", B: "지하" }[s.floorType];
+		const num = s.floorNum && String(s.floorNum).trim();
+		return [type, num && (num.endsWith("층") ? num : num + "층")].filter(Boolean).join(" ") || null;
+	}
+	function parkingLabel(value) {
+		return { Y: "무료", N: "유료" }[value] ?? "현장 확인";
+	}
+	function restrictionLabel(value) {
+		return { Y: "이용 제한", N: "제한 없음" }[value] ?? "미확인";
+	}
+	function detailCard(title, pairs) {
+		const card = element("div", null, "detail-card");
+		card.append(element("h3", title), fields(pairs));
+		return card;
+	}
+	function countCell(label, count, css = "") {
+		const cell = element("div", null, "count-cell " + css);
+		cell.append(element("span", count == null ? "—" : String(count), "count-value"), element("span", label, "count-label"));
+		return cell;
+	}
+	// 충전기별로 대표 정보와 다른 내용이 있으면 개별 상세에 추가
+	function differentFields(c, s) {
+		const pairs = [];
+		const add = (label, keys, value) => {
+			if (keys.some(key => c[key] !== s[key])) pairs.push([label, value]);
+		};
+		add("주소", ["addr"], c.addr);
+		add("상세 주소", ["addrDetail"], c.addrDetail);
+		add("상세 위치", ["location"], c.location);
+		add("설치 층", ["floorNum", "floorType"], floorLabel(c));
+		add("운영 시간", ["useTime"], c.useTime);
+		add("주차", ["parkingFree"], parkingLabel(c.parkingFree));
+		add("이용 조건", ["limitYn"], restrictionLabel(c.limitYn));
+		add("제한 사유", ["limitDetail"], c.limitDetail);
+		add("안내 사항", ["note"], c.note);
+		add("운영기관", ["busiNm"], c.busiNm);
+		add("기관명", ["bnm"], c.bnm);
+		add("연락처", ["busiCall"], c.busiCall);
+		return pairs;
+	}
+	// 상세 정보 표시: API 호출은 그대로 유지하고 응답의 정보만 확장
 	function renderDetail(s) {
 		const chargers = Array.isArray(s.chargers) ? s.chargers : [];
 		const body = byId("detail-body");
-		const parking = { Y: "무료", N: "유료" }[s.parkingFree] ?? "현장 확인";
-		const restriction = s.limitYn === "Y" ? element("strong", "이용 제한")
-			: s.limitYn === "N" ? "제한 없음" : null;
-		const floor = [{ F: "지상", B: "지하" }[s.floorType], s.floorNum && s.floorNum + "층"].filter(Boolean).join(" ");
 		const state = states[s.availability] ?? states.UNKNOWN;
+		const blockedCodes = ["3", "4", "5", "6"];
+		const available = chargers.filter(c => c.stat === "2").length;
+		const blocked = chargers.filter(c => blockedCodes.includes(c.stat)).length;
+		const unknown = chargers.length - available - blocked;
+		const overview = element("div", null, "detail-card detail-overview");
 		const statusLine = element("p", null, "status-line");
 		const icon = element("span", state.icon, "status-icon " + state.css);
 		icon.setAttribute("aria-hidden", "true");
 		statusLine.append(icon, element("span", state.label));
-		body.replaceChildren(statusLine, fields([
-			["주소", s.addr], ["운영 시간", s.useTime], ["운영기관", s.busiNm], ["주차", parking], ["이용 조건", restriction], ["설치 층", floor || null], ["가능 / 전체", chargerCount(s)]
-		]));
-		if (s.availableCount == null) body.append(element("p", "상태 정보 미확인", "muted"));
-		if (!chargers.length) body.append(element("p", s.total == null ? "충전기 정보를 불러오지 못했습니다." : "등록된 충전기 정보가 없습니다."));
-		for (const c of chargers) {
-			const block = element("section", null, "charger");
-			block.append(element("h3", c.chgerId + "번 충전기"), fields([
-				["커넥터", types[c.chgerType] ?? (c.chgerType ? "기타 (" + c.chgerType + ")" : null)], ["출력", c.output == null ? null : c.output + " kW"], ["방식", c.method], ["상태", statuses[c.stat] ?? "정보 미확인"], ["갱신 시각", c.statUpdDt == null ? null : String(c.statUpdDt).replace("T", " ")]
-			]));
-			body.append(block);
+		const counts = element("div", null, "count-grid");
+		counts.append(countCell("전체", s.total), countCell("충전 가능", s.total == null ? null : available, "count-available"), countCell("충전 불가", s.total == null ? null : blocked, "count-blocked"));
+		overview.append(statusLine, counts);
+		if (unknown > 0) overview.append(element("p", "상태 미확인 " + unknown + "대 (집계에서 별도 구분)", "detail-hint"));
+		body.replaceChildren();
+		if (s.addr) body.append(element("p", s.addr, "detail-address"));
+		body.append(overview);
+		if (s.total == null) {
+			body.append(element("p", "충전기 정보를 불러오지 못했습니다.", "detail-warning"));
+			return;
 		}
+		if (!chargers.length) {
+			body.append(element("p", "등록된 충전기 정보가 없습니다.", "detail-hint"));
+			return;
+		}
+		const usage = detailCard("이용 안내", [["운영 시간", s.useTime], ["주차", parkingLabel(s.parkingFree)], ["이용 조건", restrictionLabel(s.limitYn)], ["제한 사유", s.limitDetail ?? (s.limitYn === "N" ? "해당 없음" : null)]]);
+		if (s.limitYn === "Y") usage.append(element("p", "이용 제한이 있는 충전소입니다.", "detail-warning"));
+		if (s.note) usage.append(element("p", s.note, "detail-warning"));
+		body.append(usage, detailCard("위치 정보", [["상세 주소", s.addrDetail], ["상세 위치", s.location], ["설치 층", floorLabel(s)]]), detailCard("운영기관 정보", [["기관명", s.bnm], ["운영기관", s.busiNm], ["연락처", s.busiCall]]));
+		const heading = element("h3", null, "detail-section-title");
+		heading.append(element("span", "충전기 정보"), element("span", chargers.length + "대", "muted"));
+		const list = element("div", null, "charger-list");
+		for (const c of chargers) {
+			const block = element("div", null, "charger");
+			const header = element("div", null, "charger-header");
+			const statusCss = c.stat === "2" ? "is-available" : blockedCodes.includes(c.stat) ? "is-blocked" : "";
+			header.append(element("h3", c.chgerId + "번 충전기"), element("span", statuses[c.stat] ?? "정보 미확인", "charger-status " + statusCss));
+			const spec = element("div", null, "charger-spec");
+			spec.append(element("span", types[c.chgerType] ?? (c.chgerType ? "기타 (" + c.chgerType + ")" : "커넥터 미확인"), "charger-connector"), element("span", c.output == null ? "미확인" : c.output + " kW", "charger-output"));
+			block.append(header, spec, fields([["방식", c.method], ["갱신 시각", formatDateTime(c.statUpdDt)], ["설치 연도", c.year ? c.year + "년" : null], ["편의제공", { Y: "제공", N: "미제공" }[c.trafficYn]]]));
+			const extra = element("details", null, "charger-extra");
+			extra.append(element("summary", "충전 이력 및 추가 정보"), fields([["최근 시작", formatDateTime(c.lastTsdt)], ["최근 종료", formatDateTime(c.lastTedt)], ["현재 시작", c.stat === "3" ? formatDateTime(c.nowTsdt) : "해당 없음"], ...differentFields(c, s)]));
+			block.append(extra);
+			list.append(block);
+		}
+		body.append(heading, list);
 	}
 	// 마커 및 충전소 목록 클릭: 선택한 충전소만 상세 조회
 	async function showDetail(id) {
@@ -366,6 +462,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("detail-title").textContent = station.statNm;
 		byId("detail-body").replaceChildren(element("p", "충전기 정보 조회 중"));
 		byId("detail").hidden = false;
+		byId("detail").scrollTop = 0;
 		byId("detail-title").focus({ preventScroll: true });
 		byId("detail").closest(".search-pane").scrollTop = 0;
 		try {
@@ -561,9 +658,6 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			byId("station-list").hidden = false;
 			byId("region-prompt").hidden = false;
 			list.hidden = false;
-			byId("station-toggle").setAttribute("aria-controls", "region-choices");
-			byId("station-toggle").setAttribute("aria-expanded", "true");
-			byId("station-toggle").textContent = "목록 닫기";
 		} else {
 			byId("candidates").hidden = false;
 			message("");
@@ -653,6 +747,15 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		refresh(true);
 	});
 	byId("close").addEventListener("click", closeDetail);
+	// 목록만 닫고 지도 마커와 상세 조회 상태는 유지한다.
+	byId("close-station-list").addEventListener("click", () => {
+		closeStationList();
+		byId("word").focus({ preventScroll: true });
+	});
+	byId("close-candidates").addEventListener("click", () => {
+		clearCandidates();
+		byId("word").focus({ preventScroll: true });
+	});
 	document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
 	// 지도 초기화 및 인증 실패 처리
 	const style = config.styleId;
