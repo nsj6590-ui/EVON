@@ -365,8 +365,24 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	function parkingLabel(value) {
 		return { Y: "무료", N: "유료" }[value] ?? "현장 확인";
 	}
-	function restrictionLabel(value) {
-		return { Y: "이용 제한", N: "제한 없음" }[value] ?? "미확인";
+	// 이용 제한 여부와 실제 사유를 한 항목으로 표시
+	function isGenericRestriction(value) {
+		const text = String(value ?? "").replace(/[\s().·]/g, "");
+		return ["제한있음", "이용제한", "이용제한있음", "이용자제한", "이용자제한있음", "부분개방", "부분개방이용자제한", "이용제한이있는충전소입니다"].includes(text);
+	}
+	function restrictionLabel(s) {
+		const detail = String(s.limitDetail ?? "").trim();
+		if (s.limitYn === "N") return "제한 없음";
+		if (detail && !isGenericRestriction(detail) && !["해당 없음", "제한 없음", "미확인", "-"].includes(detail)) return detail;
+		return s.limitYn === "Y" ? "이용 제한" : "미확인";
+	}
+	function usageNote(s) {
+		const note = String(s.note ?? "").trim();
+		if (!note || note === restrictionLabel(s) || note === s.useTime || (s.limitYn === "Y" && isGenericRestriction(note))) return null;
+		return note;
+	}
+	function usageTime(s) {
+		return s.limitYn === "Y" && isGenericRestriction(s.useTime) ? null : s.useTime;
 	}
 	function detailCard(title, pairs) {
 		const card = element("div", null, "detail-card");
@@ -388,11 +404,11 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		add("상세 주소", ["addrDetail"], c.addrDetail);
 		add("상세 위치", ["location"], c.location);
 		add("설치 층", ["floorNum", "floorType"], floorLabel(c));
-		add("운영 시간", ["useTime"], c.useTime);
+		if (usageTime(c) !== usageTime(s)) pairs.push(["운영 시간", usageTime(c)]);
 		add("주차", ["parkingFree"], parkingLabel(c.parkingFree));
-		add("이용 조건", ["limitYn"], restrictionLabel(c.limitYn));
-		add("제한 사유", ["limitDetail"], c.limitDetail);
-		add("안내 사항", ["note"], c.note);
+		if (restrictionLabel(c) !== restrictionLabel(s)) pairs.push(["이용 조건", restrictionLabel(c)]);
+		const note = usageNote(c);
+		if (note && note !== usageNote(s)) pairs.push(["안내 사항", note]);
 		add("운영기관", ["busiNm"], c.busiNm);
 		add("기관명", ["bnm"], c.bnm);
 		add("연락처", ["busiCall"], c.busiCall);
@@ -415,7 +431,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		const counts = element("div", null, "count-grid");
 		counts.append(countCell("전체", s.total), countCell("충전 가능", s.total == null ? null : available, "count-available"), countCell("충전 불가", s.total == null ? null : blocked, "count-blocked"));
 		overview.append(statusLine, counts);
-		if (unknown > 0) overview.append(element("p", "상태 미확인 " + unknown + "대 (집계에서 별도 구분)", "detail-hint"));
+		if (unknown > 0) overview.append(element("p", "상태 미확인 " + unknown + "대", "detail-hint"));
 		body.replaceChildren();
 		if (s.addr) body.append(element("p", s.addr, "detail-address"));
 		body.append(overview);
@@ -427,9 +443,9 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			body.append(element("p", "등록된 충전기 정보가 없습니다.", "detail-hint"));
 			return;
 		}
-		const usage = detailCard("이용 안내", [["운영 시간", s.useTime], ["주차", parkingLabel(s.parkingFree)], ["이용 조건", restrictionLabel(s.limitYn)], ["제한 사유", s.limitDetail ?? (s.limitYn === "N" ? "해당 없음" : null)]]);
-		if (s.limitYn === "Y") usage.append(element("p", "이용 제한이 있는 충전소입니다.", "detail-warning"));
-		if (s.note) usage.append(element("p", s.note, "detail-warning"));
+		const usage = detailCard("이용 안내", [["운영 시간", usageTime(s)], ["주차", parkingLabel(s.parkingFree)], ["이용 조건", restrictionLabel(s)]]);
+		const note = usageNote(s);
+		if (note) usage.append(element("p", note, "detail-warning"));
 		body.append(usage, detailCard("위치 정보", [["상세 주소", s.addrDetail], ["상세 위치", s.location], ["설치 층", floorLabel(s)]]), detailCard("운영기관 정보", [["기관명", s.bnm], ["운영기관", s.busiNm], ["연락처", s.busiCall]]));
 		const heading = element("h3", null, "detail-section-title");
 		heading.append(element("span", "충전기 정보"), element("span", chargers.length + "대", "muted"));
@@ -654,7 +670,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		for (const item of rows) listButton(list, region ? item.name : item.statNm, item.addr, () => select(item));
 		if (region) {
 			byId("station-title").textContent = "지역 선택";
-			byId("station-list").classList.add("region-select", "expanded");
+			byId("station-list").classList.add("region-select");
 			byId("station-list").hidden = false;
 			byId("region-prompt").hidden = false;
 			list.hidden = false;
