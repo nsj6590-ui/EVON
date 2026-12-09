@@ -45,5 +45,9 @@ public class MemberService {
 	public int updateMember(Member m) {
 		return mapper.updateMember(m);
 	}
+
+	public int deleteMember(String id) {
+		return mapper.deleteMember(id);
+	}
 	
 }

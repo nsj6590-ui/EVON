@@ -24,4 +24,6 @@ public interface MemberMapper {
 	int updateProfile(Member m);
 
 	int updateMember(Member m);
+
+	int deleteMember(String id);
 }
