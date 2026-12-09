@@ -15,7 +15,6 @@ import lombok.ToString;
 @AllArgsConstructor
 @ToString
 public class Maps {
-
 	// API 충전소 상세 정보
 	private String addr;
 	private String addrDetail;
@@ -30,14 +29,11 @@ public class Maps {
 	private String note;
 	private String floorNum;
 	private String floorType;
-
 	// 충전기 상태 집계
 	private Integer total;
 	private String availability = "UNKNOWN";
-
 	// 충전기 목록
 	private List<Charger> chargers = new ArrayList<>();
-
 	// 개별 충전기 정보
 	@Setter
 	@Getter

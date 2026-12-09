@@ -1,10 +1,12 @@
 package kh.evion.map.controller;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -40,6 +42,15 @@ public class MapController {
 	public ResponseEntity<Maps> getStationDetail(@RequestParam("statId") String statId) {
 		Maps data = mService.getStationDetail(statId);
 		return data == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(data);
+	}
+	// 현재 위치에서 선택한 충전소까지 자동차 경로 조회
+	@ResponseBody
+	@PostMapping("/route")
+	public Map<String, Object> getRoute(
+			@RequestParam("statId") String statId,
+			@RequestParam("lat") double lat,
+			@RequestParam("lng") double lng) {
+		return mService.getRoute(statId, lat, lng);
 	}
 	// 충전소명 검색
 	@ResponseBody
