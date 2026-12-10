@@ -20,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @RequestMapping("/map")
 public class MapController {
+	private static final int SEARCH_PAGE_SIZE = 20;
 	private final MapService mService;
 	@GetMapping("/mapview")
 	public String mapView() {
@@ -61,7 +62,17 @@ public class MapController {
 	// 충전소명 검색
 	@ResponseBody
 	@GetMapping("/searchStation")
-	public List<Station> searchStation(@RequestParam("keyword") String keyword) {
-		return mService.searchStation(keyword);
+	public ResponseEntity<List<Station>> searchStation(
+			@RequestParam("keyword") String keyword,
+			@RequestParam(value = "after", required = false) String after) {
+		if (keyword.isBlank()) return ResponseEntity.ok(List.of());
+		List<Station> rows = mService.searchStation(keyword.trim(), after, SEARCH_PAGE_SIZE + 1);
+		if (rows.size() <= SEARCH_PAGE_SIZE) return ResponseEntity.ok(rows);
+
+		// 한 건을 더 읽어 다음 페이지가 있을 때만 마지막 표시 ID를 전달
+		List<Station> page = rows.subList(0, SEARCH_PAGE_SIZE);
+		return ResponseEntity.ok()
+				.header("X-Next-Station-Id", page.getLast().getStatId())
+				.body(page);
 	}
 }

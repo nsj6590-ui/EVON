@@ -58,8 +58,8 @@ public class MapService {
 		return mapper.selectRegionCounts();
 	}
 	// 충전소명 검색
-	public List<Station> searchStation(String keyword) {
-		return mapper.searchStation(keyword);
+	public List<Station> searchStation(String keyword, String after, int rowLimit) {
+		return mapper.searchStation(keyword, after, rowLimit);
 	}
 	// 출발지 좌표와 DB의 충전소 좌표로 Directions 5 경로 조회
 	public Map<String, Object> getRoute(String statId, double lat, double lng) {
@@ -182,22 +182,6 @@ public class MapService {
 					if (!chargerIds.add(chgerId)) {
 						continue;
 					}
-					// 충전소 대표 상세 정보
-					if (data.getChargers().isEmpty()) {
-						data.setAddr(getText(item, "addr"));
-						data.setAddrDetail(getText(item, "addrDetail"));
-						data.setLocation(getText(item, "location"));
-						data.setUseTime(getText(item, "useTime"));
-						data.setBusiNm(getText(item, "busiNm"));
-						data.setBnm(getText(item, "bnm"));
-						data.setBusiCall(getText(item, "busiCall"));
-						data.setParkingFree(getText(item, "parkingFree"));
-						data.setLimitYn(getText(item, "limitYn"));
-						data.setLimitDetail(getText(item, "limitDetail"));
-						data.setNote(getText(item, "note"));
-						data.setFloorNum(getText(item, "floorNum"));
-						data.setFloorType(getText(item, "floorType"));
-					}
 					Charger charger = new Charger();
 					charger.setChgerId(chgerId);
 					charger.setChgerType(chgerType);
@@ -223,6 +207,7 @@ public class MapService {
 					charger.setBnm(getText(item, "bnm"));
 					charger.setBusiCall(getText(item, "busiCall"));
 					charger.setAddr(getText(item, "addr"));
+					if (data.getChargers().isEmpty()) copyStationInfo(data, charger);
 					data.getChargers().add(charger);
 				}
 				received += items.getLength();
@@ -241,6 +226,22 @@ public class MapService {
 			data = new Maps();
 		}
 		return data;
+	}
+	// 필터를 통과한 첫 충전기의 운영 정보를 충전소 대표값으로 사용
+	private void copyStationInfo(Maps station, Charger charger) {
+		station.setAddr(charger.getAddr());
+		station.setAddrDetail(charger.getAddrDetail());
+		station.setLocation(charger.getLocation());
+		station.setUseTime(charger.getUseTime());
+		station.setBusiNm(charger.getBusiNm());
+		station.setBnm(charger.getBnm());
+		station.setBusiCall(charger.getBusiCall());
+		station.setParkingFree(charger.getParkingFree());
+		station.setLimitYn(charger.getLimitYn());
+		station.setLimitDetail(charger.getLimitDetail());
+		station.setNote(charger.getNote());
+		station.setFloorNum(charger.getFloorNum());
+		station.setFloorType(charger.getFloorType());
 	}
 	// 충전기 상태 및 대수 집계
 	private void checkAvailability(Maps data) {

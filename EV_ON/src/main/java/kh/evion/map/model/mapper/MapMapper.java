@@ -19,5 +19,9 @@ public interface MapMapper {
 	);
 	List<Map<String, Object>> selectRegionCounts();
 	Station selectStationById(@Param("statId") String statId);
-	List<Station> searchStation(@Param("keyword") String keyword);
+	List<Station> searchStation(
+		@Param("keyword") String keyword,
+		@Param("after") String after,
+		@Param("rowLimit") int rowLimit
+	);
 }

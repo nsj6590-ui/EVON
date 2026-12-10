@@ -30,7 +30,7 @@
 			and lng between -180 and 180
 		)
 		where region_code in (
-			'11', '26', '27', '28', '29', '30', '31', '36', '41', '43', '44', '46', '47', '48', '50', '51', '52'
+			'11', '12', '26', '27', '28', '29', '30', '31', '36', '41', '43', '44', '46', '47', '48', '50', '51', '52'
 		)
 		group by region_code
 	</select>
@@ -43,7 +43,16 @@
 	<!-- 충전소명 검색 -->
 	<select id="searchStation" resultType="kh.evion.charge.model.vo.Station">
 		select stat_id, stat_nm, lat, lng, zcode
-		from stat
-		where stat_nm like '%' || #{keyword} || '%'
+		from (
+			select stat_id, stat_nm, lat, lng, zcode
+			from stat
+			where stat_nm like '%' || #{keyword} || '%'
+			<if test="after != null and after != ''">
+				and stat_id &gt; #{after}
+			</if>
+			order by stat_id
+		)
+		where rownum &lt;= #{rowLimit}
+		order by stat_id
 	</select>
 </mapper>
