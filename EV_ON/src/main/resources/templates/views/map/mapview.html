@@ -502,7 +502,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	async function showDetail(id) {
 		const station = stationRows.get(String(id));
 		if (!station) return;
-		cancelRouteRequest();
+		if (routeStationId !== station.statId) clearRoute();
+		else cancelRouteRequest();
 		byId("route-status").hidden = true;
 		byId("detail-address").hidden = true;
 		tooltip?.close();
@@ -515,7 +516,6 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("detail-body").replaceChildren(element("p", "충전기 정보 조회 중"));
 		byId("detail").hidden = false;
 		byId("detail").scrollTop = 0;
-		byId("detail-title").focus({ preventScroll: true });
 		byId("detail").closest(".search-pane").scrollTop = 0;
 		try {
 			const params = new URLSearchParams({ statId: station.statId });
@@ -633,6 +633,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			byId("count").textContent = "충전소 " + stationCount + "곳";
 			if (announce && token === navigation) byId("station-list").hidden = false;
 			renderStationList();
+			return true;
 		} catch (error) {
 			if (version !== refreshVersion) return;
 			console.error(error);
@@ -641,15 +642,21 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		}
 	}
 	// 중심과 검색 축척이 반영된 화면 경계로 한 번만 조회
-	function refreshAtSearchZoom(point) {
+	function refreshAtSearchZoom(point, stationId) {
 		const token = navigation;
+		const selectionVersion = detailVersion;
 		++refreshVersion;
 		let done = false;
-		const settled = () => {
+		const settled = async () => {
 			if (done) return;
 			done = true;
 			naver.maps.Event.removeListener(listener);
-			if (token === navigation) refresh();
+			if (token !== navigation) return;
+			const loaded = await refresh();
+			if (loaded && stationId != null && token === navigation && selectionVersion === detailVersion && markers.has(String(stationId))) {
+				locationPin?.setMap(null);
+				showDetail(stationId);
+			}
 		};
 		const listener = naver.maps.Event.addListener(map, "idle", settled);
 		map.updateBy(point, config.searchZoom);
@@ -672,7 +679,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		} else {
 			locationPin = new naver.maps.Marker({ map, position: point, clickable: false, title: "검색한 위치", icon: { content: element("span", null, "location-pin"), anchor: new naver.maps.Point(7, 7) } });
 		}
-		refreshAtSearchZoom(point);
+		refreshAtSearchZoom(point, stationId);
 		return true;
 	}
 	// 검색 후보 목록과 선택 이벤트
@@ -732,7 +739,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		return token;
 	}
 	// 홈의 지역 버튼은 같은 이름의 충전소가 있어도 지역 검색으로 연결
-	const homeRegions = new Set(["서울", "경기", "인천", "부산"]);
+	const homeRegions = new Set(["서울", "수원", "인천", "부산"]);
 	async function searchHomeKeyword(word, token) {
 		let stationError;
 		try {
