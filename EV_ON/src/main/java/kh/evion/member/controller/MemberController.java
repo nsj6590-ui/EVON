@@ -1,12 +1,10 @@
 package kh.evion.member.controller;
 
-import java.io.File;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -17,6 +15,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
 
 import jakarta.servlet.http.HttpSession;
 import kh.evion.member.model.service.MemberService;
@@ -30,9 +31,7 @@ public class MemberController {
 	
 	private final MemberService mService;
 	private final BCryptPasswordEncoder bcrypt;
-	
-	@Value("${file.upload.path}")
-	private String uploadPath;
+	private final Cloudinary cloudinary;
 	
 	@GetMapping("/enroll")
 	public String enroll() {
@@ -58,6 +57,8 @@ public class MemberController {
 		
 		int result = mService.insertMember(m);
 		if(result > 0) {
+			session.removeAttribute("verifiedEmail");
+		    session.removeAttribute("verifiedEmailTime");
 			ra.addFlashAttribute("msg", "회원가입이 완료되었습니다.");
 			return "redirect:/member/login";			
 		} else {
@@ -127,7 +128,12 @@ public class MemberController {
 	}
 	
 	@GetMapping("myPage")
-	public String myPage(HttpSession session) {
+	public String myPage(HttpSession session, Model model) {
+		Member m = (Member)session.getAttribute("loginUser");
+		if(m.getProfile() != null){
+		    String profileUrl = cloudinary.url().secure(true).generate(m.getProfile());
+		    model.addAttribute("profileUrl", profileUrl);
+		}
 	    return "views/member/myPage";
 	}
 	
@@ -138,99 +144,105 @@ public class MemberController {
 	
 	@PostMapping("updateProfile")
 	public String updateProfile(@RequestParam("profileFile") MultipartFile file, HttpSession session, RedirectAttributes ra) {
-		 Member m = (Member)session.getAttribute("loginUser");
-
-		 if(file.isEmpty()){
-		        ra.addFlashAttribute("msg", "이미지를 선택해주세요.");
-		        return "redirect:/member/myPage";
+	    Member m = (Member)session.getAttribute("loginUser");
+	    if(m == null){
+	        return "redirect:/member/login";
 	    }
-
-	    File folder = new File(uploadPath, "profile");
-
-	    if(!folder.exists()){
-	        folder.mkdirs();
+	    if(file.isEmpty()){
+	        ra.addFlashAttribute("msg", "이미지를 선택해주세요.");
+	        return "redirect:/member/myPage";
 	    }
-
+	    if(file.getSize() > 1024 * 1024){
+	        ra.addFlashAttribute("msg", "이미지 용량은 1MB 이하로 등록해주세요.");
+	        return "redirect:/member/myPage";
+	    }
 	    String oldProfile = m.getProfile();
-
-	    SimpleDateFormat sdf = new SimpleDateFormat("yyyyMMddHHmmssSSS");
-	    int ranNum = (int)(Math.random()*100000);
-
 	    String originFileName = file.getOriginalFilename();
-
 	    if(originFileName == null || originFileName.lastIndexOf(".") == -1){
 	        ra.addFlashAttribute("msg", "올바른 이미지 파일을 선택해주세요.");
 	        return "redirect:/member/myPage";
 	    }
-
 	    String extension = originFileName.substring(originFileName.lastIndexOf(".")).toLowerCase();
-
 	    if(!extension.equals(".jpg") && !extension.equals(".jpeg") && !extension.equals(".png") && !extension.equals(".webp")){
 	        ra.addFlashAttribute("msg", "이미지 파일만 등록할 수 있습니다.");
 	        return "redirect:/member/myPage";
 	    }
-
-	    String renameFileName = sdf.format(new Date()) + ranNum + extension;
-
-	    File saveFile = new File(folder, renameFileName);
+	    String publicId;
 	    try{
-	        file.transferTo(saveFile);
-	    }catch(IllegalStateException | IOException e){
+	        Map<?, ?> uploadResult = cloudinary.uploader().upload(
+	            file.getBytes(),
+	            ObjectUtils.asMap(
+	                "resource_type", "image",
+	                "allowed_formats", new String[]{"jpg", "jpeg", "png", "webp"},
+	                "public_id", "evion/profile/" + UUID.randomUUID(),
+	                "overwrite", false
+	            )
+	        );
+	        publicId = (String)uploadResult.get("public_id");
+	    }catch(IOException | RuntimeException e){
 	        e.printStackTrace();
-	        saveFile.delete();
-
 	        ra.addFlashAttribute("msg", "이미지 저장에 실패했습니다.");
-	        return "redirect:/member/myPage";
-	    }
-	    m.setProfile(renameFileName);
-	    int result;
-	    try{
-	        result = mService.updateProfile(m);
-	    }catch(RuntimeException e){
-	        e.printStackTrace();
-	        result = 0;
-	    }
-	    if(result > 0){
-	    	if(oldProfile != null){
-	            File f = new File(folder, oldProfile);
-	            if(f.isFile() && !f.delete()){
-	                System.err.println("기존 프로필 이미지 삭제 실패");
-	            }
-	        }
-	        session.setAttribute("loginUser", m);
-	        ra.addFlashAttribute("msg", "프로필 이미지가 변경되었습니다.");
-	    }else{
-	        saveFile.delete();
-	        m.setProfile(oldProfile);
-	        ra.addFlashAttribute("msg", "프로필 이미지 변경에 실패했습니다.");
-	    }
-
-	    return "redirect:/member/myPage";
-	}
-	
-	@PostMapping("deleteProfile")
-	public String deleteProfileImage(HttpSession session, RedirectAttributes ra) {
-
-	    Member m = (Member)session.getAttribute("loginUser");
-
-	    String oldProfile = m.getProfile();
-
-	    if(oldProfile == null){
 	        return "redirect:/member/myPage";
 	    }
 
 	    Member updateMember = new Member();
 	    updateMember.setId(m.getId());
-	    updateMember.setProfile(null);
-
-	    int result = mService.updateProfile(updateMember);
-
+	    updateMember.setProfile(publicId);
+	    int result;
+	    try{
+	        result = mService.updateProfile(updateMember);
+	    }catch(RuntimeException e){
+	        e.printStackTrace();
+	        result = 0;
+	    }
 	    if(result > 0){
-	        File folder = new File(uploadPath, "profile");
-	        if(oldProfile.matches("[a-zA-Z0-9-]+\\.(jpg|jpeg|png|webp)")){
-	            File f = new File(folder, oldProfile);
-	            f.delete();
+	        deleteCloudinaryImage(oldProfile);
+	        m.setProfile(publicId);
+	        session.setAttribute("loginUser", m);
+	        ra.addFlashAttribute("msg", "프로필 이미지가 변경되었습니다.");
+	    }else{
+	        deleteCloudinaryImage(publicId);
+	        ra.addFlashAttribute("msg", "프로필 이미지 변경에 실패했습니다.");
+	    }
+	    return "redirect:/member/myPage";
+	}
+	
+	private void deleteCloudinaryImage(String publicId) {
+	    if(publicId != null && publicId.startsWith("evion/profile/")){
+	        try{
+	            Map<?, ?> result = cloudinary.uploader().destroy(
+	                publicId,
+	                ObjectUtils.asMap(
+	                    "resource_type", "image",
+	                    "invalidate", true
+	                )
+	            );
+	            if(!"ok".equals(result.get("result")) &&
+	               !"not found".equals(result.get("result"))){
+	                System.err.println("Cloudinary 이미지 삭제 실패");
+	            }
+	        }catch(IOException | RuntimeException e){
+	            e.printStackTrace();
 	        }
+	    }
+	}
+	
+	@PostMapping("deleteProfile")
+	public String deleteProfileImage(HttpSession session, RedirectAttributes ra) {
+	    Member m = (Member)session.getAttribute("loginUser");
+	    if(m == null){
+	        return "redirect:/member/login";
+	    }
+	    String oldProfile = m.getProfile();
+	    if(oldProfile == null){
+	        return "redirect:/member/myPage";
+	    }
+	    Member updateMember = new Member();
+	    updateMember.setId(m.getId());
+	    updateMember.setProfile(null);
+	    int result = mService.updateProfile(updateMember);
+	    if(result > 0){
+	        deleteCloudinaryImage(oldProfile);
 	        m.setProfile(null);
 	        session.setAttribute("loginUser", m);
 	        ra.addFlashAttribute("msg", "기본 이미지로 변경되었습니다.");
@@ -243,12 +255,14 @@ public class MemberController {
 	@PostMapping("updateMember")
 	public String updateMember(@ModelAttribute Member m, HttpSession session, RedirectAttributes ra) {
 		String verifiedEmail = (String)session.getAttribute("verifiedEmail");
+		Long verifiedEmailTime = (Long)session.getAttribute("verifiedEmailTime");
 		Member loginUser = (Member)session.getAttribute("loginUser");
 		if(m.getEmail() == null || m.getEmail().isBlank()){
 		    return "redirect:/member/editMember";
 		}
 		if(!loginUser.getEmail().equals(m.getEmail())){
-		    if(!m.getEmail().equals(verifiedEmail)){
+		    if(!m.getEmail().equals(verifiedEmail) || verifiedEmailTime == null || System.currentTimeMillis() >= verifiedEmailTime){
+		        ra.addFlashAttribute("msg", "이메일 인증을 다시 진행해주세요.");
 		        return "redirect:/member/editMember";
 		    }
 		}
@@ -260,6 +274,7 @@ public class MemberController {
 			Member login = mService.login(map);
 			session.setAttribute("loginUser", login);
 			session.removeAttribute("verifiedEmail");
+			session.removeAttribute("verifiedEmailTime");
 			ra.addFlashAttribute("msg", "회원정보가 정상적으로 수정되었습니다.");
 			return "redirect:/member/myPage";
 		}
@@ -269,18 +284,22 @@ public class MemberController {
 	
 	@PostMapping("withdraw")
 	public String deleteMember(@RequestParam("pwd") String pwd, HttpSession session, RedirectAttributes ra) {
-		Member loginUser = (Member)session.getAttribute("loginUser");
-		HashMap<String, String> map = new HashMap<>();
-		map.put("id", loginUser.getId());
-		Member m = mService.login(map);
-		if(loginUser != null && bcrypt.matches(pwd, m.getPwd())) {
-			int result = mService.deleteMember(loginUser.getId());
-			if(result > 0 ) {
-				session.invalidate();
-				return "views/member/withdrawComplete";
-			}
-		}
-		ra.addFlashAttribute("msg", "회원 탈퇴에 실패했습니다. 잠시 후 다시 시도해 주세요.");
-		return "redirect:/member/myPage";
+	    Member loginUser = (Member)session.getAttribute("loginUser");
+	    if(loginUser == null){
+	        return "redirect:/member/login";
+	    }
+	    HashMap<String, String> map = new HashMap<>();
+	    map.put("id", loginUser.getId());
+	    Member m = mService.login(map);
+	    if(m != null && bcrypt.matches(pwd, m.getPwd())){
+	        int result = mService.deleteMember(loginUser.getId());
+	        if(result > 0){
+	            deleteCloudinaryImage(m.getProfile());
+	            session.invalidate();
+	            return "views/member/withdrawComplete";
+	        }
+	    }
+	    ra.addFlashAttribute("msg", "회원 탈퇴에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+	    return "redirect:/member/myPage";
 	}
 }

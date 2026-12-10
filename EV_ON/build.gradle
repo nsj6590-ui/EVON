@@ -39,6 +39,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-mail:4.1.2")	
     
     implementation 'org.springframework.security:spring-security-crypto'
+    
+    implementation 'com.cloudinary:cloudinary-http5:2.6.0'
 }
 
 

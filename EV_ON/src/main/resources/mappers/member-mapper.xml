@@ -42,19 +42,20 @@
 	
 	<update id="updateProfile">
 		update member
-		set profile = #{profile}
+		set profile = #{profile}, update_date = sysdate
 		where id = #{id} and status = 'Y'
 	</update>
 	
 	<update id="updateMember">
 		update member
-		set name = #{name}, nickname = #{nickName}, phone = #{phone}, email = #{email}, connector_Type = #{connectorType}, gender = #{gender}, birth_date = #{birthDate}
+		set name = #{name}, nickname = #{nickName}, phone = #{phone}, email = #{email}, connector_Type = #{connectorType}, 
+					gender = #{gender}, birth_date = #{birthDate}, update_date = sysdate
 		where id = #{id} and status = 'Y'
 	</update>
 	
 	<update id="deleteMember">
 		update member
-		set status = 'N', update_date = sysdate
+		set status = 'N', update_date = sysdate, profile = null
 		where id = #{id} and status = 'Y'
 	</update>
 </mapper>
