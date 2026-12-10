@@ -210,7 +210,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 					</form>
 					<!-- 충전소 상세 패널 -->
 					<section id="detail" aria-labelledby="detail-title" hidden>
-						<div class="panel-heading"><h2 id="detail-title" tabindex="-1">충전소 상세</h2><button id="close" class="panel-close" type="button" aria-label="충전소 상세 닫기">×</button></div>
+						<div class="panel-heading"><h2 id="detail-title">충전소 상세</h2><button id="close" class="panel-close" type="button" aria-label="충전소 상세 닫기">×</button></div>
 						<p id="detail-address" class="detail-address" hidden></p>
 						<button id="route-start" type="button">길찾기</button>
 						<p id="route-status" role="status" hidden></p>
@@ -868,13 +868,13 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			});
 			setRouteBusy(false);
 			clearRoute();
+			locationPin?.setMap(null);
 			routeStationId = station.statId;
 			updateMarkerHighlight(routeStationId);
-			routeLine = new naver.maps.Polyline({ map, path, strokeColor: "#3479eb", strokeOpacity: .95, strokeWeight: 6, clickable: false });
+			routeLine = new naver.maps.Polyline({ map, path, strokeColor: "#00FFAA", strokeOpacity: .95, strokeWeight: 10, clickable: false });
 			const start = new naver.maps.LatLng(origin.lat, origin.lng), goal = new naver.maps.LatLng(station.lat, station.lng);
 			routeStartPin = new naver.maps.Marker({ map, position: start, clickable: false, title: "출발 위치", icon: { content: element("span", null, "location-pin"), anchor: new naver.maps.Point(7, 7) } });
 			routeEndPin = new naver.maps.Marker({ position: goal, clickable: false, title: station.statNm });
-			if (!markers.has(routeStationId)) routeEndPin.setMap(map);
 			const minutes = Math.max(1, Math.round(data.duration / 60000));
 			byId("route-duration").textContent = minutes >= 60 ? Math.floor(minutes / 60) + "시간 " + minutes % 60 + "분" : minutes + "분";
 			byId("route-distance").textContent = data.distance < 1000 ? Math.round(data.distance) + " m" : (data.distance / 1000).toFixed(1) + " km";
@@ -943,6 +943,12 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 				controls.disabled = byId("locate").disabled = byId("refresh").disabled = false;
 				const url = new URL(location.href);
 				const incoming = url.searchParams;
+				if (incoming.get("locate") === "1") {
+					incoming.delete("locate");
+					history.replaceState(history.state, "", url);
+					byId("locate").click();
+					return;
+				}
 				const word = (incoming.get("keyword") ?? "").trim();
 				byId("word").value = word;
 				if (incoming.has("keyword")) {
