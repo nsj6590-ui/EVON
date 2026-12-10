@@ -65,8 +65,9 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 /* 상세 패널: 검색 목록과 동일한 닫기 버튼, 정보별 카드 */
 .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .panel-heading h2 { min-width: 0; margin: 0; overflow-wrap: anywhere; }
-#app .panel-close { flex: 0 0 28px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: #eaf0eb; color: #405b49; font: 22px/1 system-ui; }
-#app .panel-close:hover { background: #dce8df; color: var(--green); }
+.detail-actions { display: flex; flex: none; gap: 6px; }
+#app .panel-close, #app #favorite-btn { flex: 0 0 28px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: #eaf0eb; color: #405b49; font: 22px/1 system-ui; }
+#app .panel-close:hover, #app #favorite-btn:hover { background: #dce8df; color: var(--green); }
 #detail { background: #f4f9f5; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
 #detail-title { font-size: 1.12rem; line-height: 1.4; }
 #detail-body { display: grid; gap: 10px; margin-top: 10px; }
@@ -164,7 +165,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	.search-pane:has(#detail:not([hidden])) { z-index: 1002; }
 	#detail { position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 1003; max-height: max(0px, min(52dvh, calc(var(--stage-height, 80dvh) - var(--search-height, 150px) - 24px))); overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 16px; border-radius: 18px 18px 10px 10px; background: white; box-shadow: 0 -4px 22px #182c2233; }
 	#detail::before { content: ''; display: block; width: 32px; height: 4px; border-radius: 4px; background: #c4cfc6; margin: 0 auto 10px; }
-	#app .panel-close { width: 32px; height: 32px; flex-basis: 32px; }
+	#app .panel-close, #app #favorite-btn { width: 32px; height: 32px; flex-basis: 32px; }
 	#detail:not([hidden]) { animation: sheet-in .18s ease-out; }
 	#app:has(#detail:not([hidden])) #map-dock { visibility: hidden; }
 	/* 지도 조작 */
@@ -213,7 +214,13 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 					</form>
 					<!-- 충전소 상세 패널 -->
 					<section id="detail" aria-labelledby="detail-title" hidden>
-						<div class="panel-heading"><h2 id="detail-title">충전소 상세</h2><button id="close" class="panel-close" type="button" aria-label="충전소 상세 닫기">×</button></div>
+						<div class="panel-heading">
+							<h2 id="detail-title">충전소 상세</h2>
+							<div class="detail-actions">
+								<button id="favorite-btn" type="button" data-stat-id="" aria-label="즐겨찾기" title="즐겨찾기">☆</button>
+								<button id="close" class="panel-close" type="button" aria-label="충전소 상세 닫기">×</button>
+							</div>
+						</div>
 						<p id="detail-address" class="detail-address" hidden></p>
 						<button id="route-start" type="button">길찾기</button>
 						<p id="route-status" role="status" hidden></p>
@@ -410,6 +417,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		++detailVersion;
 		const previousId = detailStationId;
 		detailStationId = null;
+		byId("favorite-btn").dataset.statId = "";
 		updateMarkerHighlight(previousId);
 		byId("detail").hidden = true;
 	}
@@ -560,6 +568,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("detail-address").hidden = true;
 		const previousId = detailStationId;
 		detailStationId = station.statId;
+		byId("favorite-btn").dataset.statId = station.statId;
 		updateMarkerHighlight(previousId);
 		updateMarkerHighlight(detailStationId);
 		const version = ++detailVersion;
@@ -691,7 +700,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		const sw = bounds.getSW(), ne = bounds.getNE();
 		return { south: sw.lat(), west: sw.lng(), north: ne.lat(), east: ne.lng(), zoom: map.getZoom() };
 	}
-	// 전국 집계는 지도 중심이나 경계가 바뀌어도 같은 조회로 유지
+	// 전국 집계는 지도 중심이나 경계가 바뀌어도 같은 조회다.
 	function areaKey(area) {
 		return area.zoom <= 10 ? "regions" : new URLSearchParams(area).toString();
 	}
@@ -735,7 +744,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			if (token === navigation) message("충전소 조회에 실패했습니다. 다시 검색해 주세요.");
 		}
 	}
-	// 첫 검색이나 위치 요청이 지도를 이동시키지 않았으면 기본 화면을 한 번 채움
+	// 첫 검색이나 위치 요청이 지도를 이동시키지 않았으면 기본 화면을 한 번 채운다.
 	function loadInitialAreaIfNeeded(token) {
 		if (mapReady && token === navigation && !areaRequested) refresh();
 	}
