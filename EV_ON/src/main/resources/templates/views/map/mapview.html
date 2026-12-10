@@ -54,7 +54,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 .unknown { background: #5f6c65; }
 .status-line { display: flex; align-items: center; gap: 6px; }
 .station-marker { display: inline-block; line-height: 0; transform-origin: center; transition: transform 0.15s ease; }
-.station-marker.emphasized { transform: scale(1.25); }
+.station-marker.emphasized { transform: scale(2); }
 .station-marker .selection-ring { opacity: 0; pointer-events: none; }
 .station-marker.selected .selection-ring { opacity: 1; }
 .region-marker { display: grid; place-content: center; width: 66px; height: 66px; border: 3px solid white; border-radius: 50%; background: #167447; color: white; text-align: center; box-shadow: 0 2px 8px #182c2244; cursor: pointer; }
@@ -660,13 +660,13 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 					zIndex: s.statId === detailStationId || s.statId === routeStationId ? 200 : s.statId === hoveredStationId ? 100 : 0,
 					icon: {
 						content: `
-							<svg xmlns="http://www.w3.org/2000/svg" class="station-marker${s.statId === detailStationId || s.statId === routeStationId || s.statId === hoveredStationId ? " emphasized" : ""}${s.statId === detailStationId || s.statId === routeStationId ? " selected" : ""}" data-station-id="${encodeURIComponent(s.statId)}" width="40" height="40" viewBox="0 0 40 40">
+							<svg xmlns="http://www.w3.org/2000/svg" class="station-marker${s.statId === detailStationId || s.statId === routeStationId || s.statId === hoveredStationId ? " emphasized" : ""}${s.statId === detailStationId || s.statId === routeStationId ? " selected" : ""}" data-station-id="${encodeURIComponent(s.statId)}" width="25" height="25" viewBox="0 0 40 40">
 								<circle class="selection-ring" cx="20" cy="20" r="18.8" fill="none" stroke="#F5B700" stroke-width="2.4"/>
 								<circle cx="20" cy="20" r="16" fill="#167447" stroke="white" stroke-width="2"/>
 								<path d="M22 8 L11 22 H19 L17 32 L29 17 H21 Z" fill="white"/>
 							</svg>
 						`,
-						anchor: new naver.maps.Point(20, 20)
+						anchor: new naver.maps.Point(12.5, 12.5)
 					}
 				});
 				markers.set(s.statId, marker);
