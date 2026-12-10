@@ -131,7 +131,6 @@ a{text-decoration:none;color:inherit}
     background: #075b35;
 }
 
-
 .quick-cities{display:flex;gap:7px;align-items:center;margin-top:13px;flex-wrap:wrap}
 .city-chip{background:#fffdfdcc;border:1px solid #cbded1;
 	color:#45604d;border-radius:25px;padding:6px 15px;font-size:13px;font-weight:650}
@@ -164,32 +163,8 @@ align-items:center;
 gap:9px}
 .panel-header 
 .icon{color:var(--green)}
-.feature-news{display:flex;
-gap:15px;margin:0 20px 14px;
-padding:12px;background:#f0f8f1;
-border-radius:13px;cursor:pointer;align-items:center}
-.feature-news img{width:142px;height:125px;object-fit:cover;border-radius:10px}
-.feature-news h4{font-size:15px;line-height:1.42;margin:7px 0;font-weight:850}
-.feature-news p{font-size:12px;color:#6d7c72;margin:0}
-.pills{display:flex;gap:7px;flex-wrap:wrap}
-.tag{display:inline-flex;align-items:center;
-background:#e7f5e9;color:#19814b;
-font-size:11px;padding:4px 9px;
-border-radius:99px;font-weight:800}
-.tag.gray{background:#f0f3f0;color:#6e7b6e}
-.tag.orange{background:#fff2df;color:#966626}
 .list-mini{padding:0 21px 14px;display:grid;gap:0}
-.mini-row{border:0;border-top:1px solid #edf2ee;
-background:transparent;display:flex;align-items:center;
-gap:10px;padding:12px 0;
-text-align:left;
-justify-content:space-between;
-width:100%;
-font-size:13px;color:#35433b}
-.mini-row:hover{color:var(--green)}
-.mini-row .dot{width:5px;height:5px;background:#3dbe6b;border-radius:50%}
-.mini-row .label{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.mini-row .hint{font-size:11px;color:#9aa69b;flex:none}
+
 .nearby-placeholder{margin:0 20px 13px;background:linear-gradient(110deg,#ecf8ee,#f8fcf8);
 padding:11px 13px;
 border-radius:12px;
@@ -199,13 +174,7 @@ gap:12px;
 font-size:12px;color:#55715d}
 .nearby-placeholder 
 .icon{color:var(--green)}
-.charger-mini{display:flex;
-align-items:center;gap:10px;
-border-top:1px solid #edf1ed;
-padding:10px 0}
-.charger-mini-name{font-size:13px;font-weight:750}
-.charger-mini-info{font-size:11px;color:#7f8d83}
-.charger-mini .distance{font-size:11px;color:#677a6a;margin-left:auto}
+
 .status-light{width:7px;height:7px;background:#24a760;display:inline-block;border-radius:50%;margin-right:5px}
 .status-light.busy{background:#d99e39}
 .value-bar{display:grid;grid-template-columns:repeat(3,1fr);
@@ -225,24 +194,44 @@ justify-content:center;gap:13px;
 
 
 /* 하단바 */
-.board-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}.board-header .category-pills{margin:0}.post-list{padding:7px 18px}.post-row{display:flex;gap:15px;align-items:center;padding:18px 3px;border-bottom:1px solid #edf2ee;cursor:pointer}.post-row:last-child{border:0}.post-row:hover h3{color:var(--green)}
-.post-row h3{font-size:15px;margin:4px 0 5px}.post-row p{font-size:12px;color:#91a095;margin:0}.post-number{background:#eff6ef;width:41px;height:41px;border-radius:11px;display:grid;place-items:center;color:#278d4e;font-size:15px;font-weight:900}.post-meta{margin-left:auto;font-size:12px;color:#8b9a90;white-space:nowrap}.about-article{padding:30px}
-.about-header{border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:23px}.about-header h2{font-size:28px;margin:6px 0 8px}
-.about-image{width:100%;height:238px;object-fit:cover;object-position:center;border-radius:14px}.about-body{padding:14px 5px}.about-body h3{margin:24px 0 10px;font-size:18px}.about-body p{font-size:14px;color:#4a6150;line-height:1.9}
-.about-features{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:15px 0}.about-feature{border:1px solid var(--line);background:#f6faf6;border-radius:12px;padding:15px;display:grid;gap:6px}
-.about-feature .icon{color:var(--green)}.about-feature b{font-size:13px}
-.about-feature span{font-size:11px;color:#778a7b}.info-strip{padding:18px;background:#edf8ee;border-radius:13px;color:#275637;font-size:14px}.footer{border-top:1px solid var(--line);background:#fff}.footer-in{padding:29px 0;display:flex;align-items:center;justify-content:space-between;gap:20px}.footer small{color:#96a39a;font-size:12px}.footer-actions{display:flex;gap:14px}
-.footer-actions button{background:none;border:0;color:#899a8c;font-size:12px}.footer-actions button:hover{color:var(--green)}
+.board-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
+.info-strip{padding:18px;background:#edf8ee;border-radius:13px;color:#275637;font-size:14px}
+.footer{border-top:1px solid var(--line);background:#fff}
+.footer-in{padding:29px 0;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.footer small{color:#96a39a;font-size:12px}
+.footer-actions{display:flex;gap:14px}
+.footer-actions button{background:none;border:0;color:#899a8c;font-size:12px}
+.footer-actions button:hover{color:var(--green)}
+.data-item span{display:block;font-size:11px;color:#8c9d8f;margin-bottom:5px}
+.data-item b{font-size:13px}
+.toast{
+	position:fixed;left:50%;
+	bottom:32px;
+	transform:translate(-50%,25px);
+	opacity:0;pointer-events:none;
+	transition:.24s;
+	z-index:300;
+	background:#1c4b2b;
+	color:white;padding:12px 20px;
+	border-radius:11px;
+	box-shadow:0 8px 27px #09210d3b;
+	font-size:13px
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.demo-ribbon{
+	position:fixed;
+	right:16px;
+	bottom:16px;
+	z-index:12;
+	font-size:11px;
+	color:#507359;
+	background:#ecf8efdf;
+	border:1px solid #cbe5d2;
+	padding:7px 10px;
+	border-radius:99px;
+	pointer-events:none
+}
 
-.modal-backdrop{position:fixed;inset:0;background:rgba(13,38,24,.58);z-index:120;display:flex;align-items:center;justify-content:center;padding:18px}.modal{width:min(640px,100%);max-height:90vh;overflow:auto;background:white;border-radius:21px;box-shadow:0 20px 70px #091e133c;padding:25px}.modal-head{display:flex;align-items:start;gap:15px;justify-content:space-between;margin-bottom:19px}
-.modal-head h2{font-size:22px;margin:0}.modal-head p{margin:5px 0 0;color:#839384;font-size:13px}
-.close-btn{border:0;color:#586f5c;background:#eff5f0;border-radius:9px;width:37px;height:37px;font-size:20px}.modal-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.data-item{padding:11px 12px;background:#f7faf7;border-radius:10px}.data-item span{display:block;font-size:11px;color:#8c9d8f;margin-bottom:5px}.data-item b{font-size:13px}
-.field{display:grid;gap:6px;font-size:13px;font-weight:750;color:#4f6755;margin:11px 0}.field input,.field textarea,
-.field select{border:1px solid #d8e7db;background:#fff;border-radius:10px;padding:12px 13px;outline:0;width:100%;color:#233a2b}.field input:focus,.field textarea:focus{border-color:#32975d;box-shadow:0 0 0 3px #32975d20}.form-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.article-detail p{font-size:14px;line-height:1.9;color:#516653}
-.article-detail img{width:100%;height:220px;object-fit:cover;border-radius:12px;margin:7px 0 12px}
-.comment-line{padding:11px 2px;border-bottom:1px solid var(--line);font-size:13px}.comment-line b{color:#46644e}.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,25px);opacity:0;pointer-events:none;transition:.24s;z-index:300;background:#1c4b2b;color:white;padding:12px 20px;border-radius:11px;box-shadow:0 8px 27px #09210d3b;font-size:13px}
-.toast.on{opacity:1;transform:translate(-50%,0)}.demo-ribbon{position:fixed;right:16px;bottom:16px;z-index:12;font-size:11px;color:#507359;background:#ecf8efdf;border:1px solid #cbe5d2;padding:7px 10px;border-radius:99px;pointer-events:none}
-.meter{height:6px;border-radius:20px;background:#e8f1e8;margin-top:12px;overflow:hidden}
 
 /*화면 비에 따른 css변경사항*/
 @media(max-width:1100px){
@@ -289,17 +278,7 @@ justify-content:center;gap:13px;
   }
   .backgroundcar-in{height:100%;display:flex;align-items:stretch;justify-content:center}
   .backgroundcar-copy{height:100%;width:100%;max-width:1170px;position:relative;display:block;padding:0}
-  .backgroundcar-content-group{
-    position:absolute;top:var(--hero-search-y);left:0;right:0;
-    display:flex;flex-direction:column;align-items:center;text-align:center;
-    transform:translateY(calc(-100% + 33.5px));
-  }
-  .backgroundcar-content-group .eyebrow{position:static;margin:0 0 10px}
-  .backgroundcar-content-group h1{position:static;margin:0 0 16px;font-size:clamp(34px,3.5vw,46px);line-height:1.09}
-  .backgroundcar-content-group .hero-desc{position:static;margin:0 0 24px;font-size:15px;line-height:1.48}
-  .backgroundcar-content-group .search-box{
-    position:static;top:auto;left:auto;transform:none;width:100%;height:67px;
-  }
+  
   .backgroundcar .quick-cities{
     position:absolute;top:calc(var(--hero-search-y) + 53px);left:0;right:0;
     margin:0;justify-content:center;display:flex;flex-wrap:wrap;gap:9px;
@@ -310,7 +289,6 @@ justify-content:center;gap:13px;
   .backgroundcar-in{display:flex;height:auto;justify-content:center}
   .backgroundcar-copy{position:static;height:auto;width:100%;display:flex;flex-direction:column;align-items:center;padding:36px 0 36px}
   .backgroundcar-content-group{position:static;transform:none;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center}
-  .backgroundcar-content-group .eyebrow,.hero-content-group h1,.hero-content-group .hero-desc,
   .backgroundcar-content-group .search-box{position:static;top:auto;left:auto;right:auto;transform:none}
   .backgroundcar-content-group .eyebrow{margin:0 0 10px}
   .backgroundcar-content-group h1{margin:0 0 15px;font-size:36px;line-height:1.13}
@@ -318,10 +296,7 @@ justify-content:center;gap:13px;
   .backgroundcar-content-group .search-box{width:100%;height:61px;margin:0 auto}
   .backgroundcar .quick-cities{position:static;top:auto;left:auto;right:auto;transform:none;margin:16px 0 0;justify-content:center;display:flex;flex-wrap:wrap;gap:8px}
 }
-@media(max-width:430px){
-  .backgroundcar-content-group h1{font-size:32px}
-  .backgroundcar-content-group .hero-desc{font-size:13px}
-}
+
 
 /* EVI-ON V4 | Lift copy slightly above the search bar, keep the search bar centered at 50% viewport height, and soften background photo intrusion. */
 .backgroundcar-picture{width:54%;filter:saturate(1.08) contrast(1.07) brightness(1.03)}
@@ -335,21 +310,12 @@ justify-content:center;gap:13px;
   .backgroundcar-copy{height:100%;width:100%;max-width:1170px;position:relative;display:block;padding:0}
   
   }
-  .backgroundcar-content-group .eyebrow{margin:0 0 12px}
-  .backgroundcar-content-group h1{margin:0 0 14px;font-size:clamp(34px,3.5vw,46px);line-height:1.09}
-  .backgroundcar-content-group .hero-desc{margin:0 0 28px;font-size:15px;line-height:1.55;white-space:nowrap}
-  .backgroundcar-content-group .search-box{width:min(1170px,calc(100vw - 72px));height:67px}
-  .backgroundcar .quick-cities{position:absolute;top:calc(var(--hero-search-y) + 57px);left:0;right:0;margin:0;justify-content:center;display:flex;flex-wrap:wrap;gap:9px}
-@media(max-width:1200px) and (min-width:761px){
-  .backgroundcar-content-group .hero-desc{white-space:normal;max-width:880px}}
 
 @media(max-width:760px){
   .backgroundcar{height:auto;min-height:0}
   .backgroundcar-copy{padding:40px 0 36px}
+  
   .backgroundcar-content-group .hero-desc{margin:0 0 22px;font-size:14px;line-height:1.55}}
-
-@media(max-width:430px){
-  .backgroundcar-content-group .hero-desc{font-size:13px}}
 
 /* EVI-ON V5: separate intro and search layers, 65% of V4 width, hero-only midpoint, right-side photography. */
 .backgroundcar{height:clamp(530px,60vh,620px);min-height:530px;background:#eef8f0;isolation:isolate}
@@ -488,6 +454,7 @@ justify-content:center;gap:13px;
   right:0;
   bottom:0;
   height:clamp(115px, 26%, 190px);
+  
   background:linear-gradient(to bottom,
     rgba(255,255,255,0) 0%,
     rgba(255,255,255,.08) 20%,
@@ -495,14 +462,14 @@ justify-content:center;gap:13px;
     rgba(255,255,255,.51) 62%,
     rgba(255,255,255,.80) 82%,
     #fff 100%);
+    
   pointer-events:none;
   z-index:0;
 }
-/* Keep all text, search controls, and city chips crisp above the fade. */
-.backgroundcar > .backgroundcar-in,
-.backgroundcar > .wrap.hero-in {position:relative;z-index:1}
-@media(max-width:760px){
-  .hero::after{height:clamp(85px,22%,135px)}
+
+.backgroundcar > .backgroundcar-in{
+	position:relative;
+	z-index:1
 }
 
 /* V9 responsive correction: V2's later fixed-width grid rule overrides the
@@ -514,60 +481,8 @@ justify-content:center;gap:13px;
   .panel-header h3{overflow-wrap:break-word}
 }
 
-/* EVI-ON V10 — broader, clearer hero photo blending gradually into the mint background.
-   This overrides image rendering only; V9 layout, controls and the bottom fade stay intact. */
-.hero-picture {
-  width:88%;
-  opacity:1;
-  background-image:url('assets/hero.webp');
-  background-position:right center;
-  background-size:cover;
-  background-repeat:no-repeat;
-  filter:contrast(1.14) saturate(1.15) brightness(1.015);
-  -webkit-mask-image:linear-gradient(to right,
-    transparent 0%,
-    rgba(0,0,0,.075) 9%,
-    rgba(0,0,0,.24) 19%,
-    rgba(0,0,0,.49) 34%,
-    rgba(0,0,0,.74) 48%,
-    rgba(0,0,0,.92) 61%,
-    #000 72%);
-  mask-image:linear-gradient(to right,
-    transparent 0%,
-    rgba(0,0,0,.075) 9%,
-    rgba(0,0,0,.24) 19%,
-    rgba(0,0,0,.49) 34%,
-    rgba(0,0,0,.74) 48%,
-    rgba(0,0,0,.92) 61%,
-    #000 72%);
-}
-/* Keep the downward fade, but retain a little more detail above its final edge. */
-.hero::after {
-  height:clamp(115px,23%,172px);
-  background:linear-gradient(to bottom,
-    rgba(255,255,255,0) 0%,
-    rgba(255,255,255,.02) 18%,
-    rgba(255,255,255,.16) 42%,
-    rgba(255,255,255,.47) 65%,
-    rgba(255,255,255,.82) 86%,
-    #fff 100%);
-}
-@media(max-width:760px) {
-  /* Mobile keeps its original vertical layout and preserves text legibility. */
-  .hero-picture {
-    width:95%;
-    opacity:.30;
-    background-position:right center;
-    filter:contrast(1.13) saturate(1.12);
-    -webkit-mask-image:linear-gradient(to right,
-      transparent 0%,rgba(0,0,0,.10) 14%,rgba(0,0,0,.48) 48%,#000 80%);
-    mask-image:linear-gradient(to right,
-      transparent 0%,rgba(0,0,0,.10) 14%,rgba(0,0,0,.48) 48%,#000 80%);
-  }
-  .hero::after{height:clamp(85px,22%,135px)}
-}
+
 </style>
-<body>
 <div id="transition-line" aria-hidden="true"></div>
 <main id="app" class="main" th:data-map-url="@{/map/mapview}"></main>
 
@@ -668,7 +583,7 @@ const home=()=>`
 
 <div class="panel home-card">
 	<div class="panel-header"><h3>${icon('pin')} 가까운 충전소 찾기</h3>
-		<a class="text-link" href="/map/mapview">검색하기 ${icon('arrow','sm')}</a>
+		<a class="text-link" href="/map/mapview?locate=1">검색하기 ${icon('arrow','sm')}</a>
 	</div>
 </div>
 
@@ -801,7 +716,7 @@ document.addEventListener('submit', e => {
         window.location.assign(form.action);
         return;
     }
-    input.value = (city ?? input.value).trim();
+    input.value = (city === '경기' ? '수원' : city ?? input.value);
     if (!input.value) {
         e.preventDefault();
         window.alert('검색어를 입력해 주세요.');

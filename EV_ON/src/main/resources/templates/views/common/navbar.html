@@ -11,7 +11,7 @@
     .header {
      	font-family: 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo',
                  'Malgun Gothic', system-ui, sans-serif;
-        fonr-size: 15px;line-height: 1.55;
+        font-size: 15px;line-height: 1.55;
         --forest: #0a4329;
 	    --deep: #075b35;
 	    --green: #158249;
@@ -113,6 +113,61 @@
 	.header .header-actions .nav-signup-btn {
 	    width: 104px;height: 38px;padding: 0;margin: 0;display: inline-flex;align-items: center;
 	    justify-content: center; font-size: 13px;line-height: 1; border-radius: 9px;box-sizing: border-box}
+	/* 로그인 회원 마이페이지 버튼 */
+.header .mypage-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 4px 12px;
+    min-height: 40px;
+
+    background: #f0f8f2;
+    border: 1px solid #cbded1;
+    border-radius: 30px;
+
+    color: #174d31;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.header .mypage-btn:hover {
+    background: #dcefe3;
+}
+
+/* 프로필 이미지 */
+.header .profile-img {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* 프로필 이미지가 없을 경우 */
+.header .profile-placeholder {
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #dcefe3;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 닉네임과 마이페이지 문구 */
+.header .mypage-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.header .mypage-info strong {
+    font-size: 13px;
+    font-weight: 750;
+}
 </style>
 </head>
 
@@ -141,7 +196,6 @@
 		        <a class="nav-link" th:href="@{/intro}">
 		            EVI-ON 소개
 		        </a>
-		
 		    </nav>
 	
 		    <!-- 기존 로그인 상태별 버튼 -->
@@ -159,16 +213,41 @@
 			        </a>		
 			    </th:block>
 			    <!-- 로그인한 사용자 -->
-			    <th:block th:if="${session.loginUser != null}">	
-			        <a class="btn white sm nav-login-btn"
-			           th:href="@{/member/myPage}">
-			            마이페이지
-			        </a>		
-			        <a class="btn sm nav-signup-btn"
-			           th:href="@{/member/logout}">
-			            로그아웃
-			        </a>		
-			    </th:block>		
+			   <th:block th:if="${session.loginUser != null}">
+			
+			    <a th:href="@{/member/myPage}"
+			       class="mypage-btn"
+			       th:with="profileUrl=${session.loginUser.profile != null
+			           ? @profileImageUtil.getProfileUrl(session.loginUser.profile)
+			           : null}">
+			
+			        <!-- 등록된 프로필 이미지 -->
+			        <img th:if="${profileUrl != null}"
+			             th:src="${profileUrl}"
+			             class="profile-img"
+			             alt="회원 프로필">
+			
+			        <!-- 이미지가 없을 때 기본 아이콘 -->
+			        <span th:if="${profileUrl == null}"
+			              class="profile-placeholder">
+			            👤
+			        </span>
+			
+			        <!-- 로그인 회원 닉네임 -->
+			        <span class="user-mypage">
+			            <strong th:text="${session.loginUser.nickName}">
+			                닉네임
+			            </strong>
+			        </span>
+			
+			    </a>
+			
+			    <a class="btn sm nav-logout-btn"
+			       th:href="@{/member/logout}">
+			        로그아웃
+			    </a>
+			
+			</th:block>
 			</div>
 		</div>
 	</div>
