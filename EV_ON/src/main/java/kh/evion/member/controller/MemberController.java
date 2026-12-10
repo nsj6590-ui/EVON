@@ -129,11 +129,6 @@ public class MemberController {
 	
 	@GetMapping("myPage")
 	public String myPage(HttpSession session, Model model) {
-		Member m = (Member)session.getAttribute("loginUser");
-		if(m.getProfile() != null){
-		    String profileUrl = cloudinary.url().secure(true).generate(m.getProfile());
-		    model.addAttribute("profileUrl", profileUrl);
-		}
 	    return "views/member/myPage";
 	}
 	
@@ -291,7 +286,11 @@ public class MemberController {
 	    HashMap<String, String> map = new HashMap<>();
 	    map.put("id", loginUser.getId());
 	    Member m = mService.login(map);
-	    if(m != null && bcrypt.matches(pwd, m.getPwd())){
+	    if(m != null){
+	        if(!bcrypt.matches(pwd, m.getPwd())){
+	            ra.addFlashAttribute("msg", "현재 비밀번호가 일치하지 않습니다.");
+	            return "redirect:/member/myPage";
+	        }
 	        int result = mService.deleteMember(loginUser.getId());
 	        if(result > 0){
 	            deleteCloudinaryImage(m.getProfile());
@@ -301,5 +300,23 @@ public class MemberController {
 	    }
 	    ra.addFlashAttribute("msg", "회원 탈퇴에 실패했습니다. 잠시 후 다시 시도해 주세요.");
 	    return "redirect:/member/myPage";
+	}
+	
+	@PostMapping("updatePassword")
+	public String updatePassword(@RequestParam HashMap<String, String> map, HttpSession session, RedirectAttributes ra) {
+		Member m = (Member)session.getAttribute("loginUser");
+		String id = m.getId();
+		map.put("id", id);
+		Member login = mService.login(map);
+		if(m != null && bcrypt.matches(map.get("currentPwd"), login.getPwd())) {
+			int result = mService.udpatePassword(map);
+			if(result > 0) {
+				session.invalidate();
+				ra.addFlashAttribute("msg", "비밀번호가 정상적으로 변경되었습니다. 새 비밀번호로 다시 로그인해 주세요.");
+				return "redirect:/member/login";
+			}
+		}
+		ra.addFlashAttribute("msg", "비밀번호 변경에 실패했습니다. 잠시 후 다시 시도해 주세요.");
+		return "redirect:/";
 	}
 }

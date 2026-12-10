@@ -213,7 +213,7 @@
         </div>
 
         <!-- 회원 인사말 -->
-        <section class="mypage-welcome">
+        <section class="mypage-welcome" th:with="profileUrl=${@profileImageUtil.getProfileUrl(session.loginUser.profile)}">
 		    <div class="mypage-profile-wrap">
 		        <div class="mypage-avatar">
 		            <svg th:if="${profileUrl == null}" class="mypage-icon" viewBox="0 0 24 24">
@@ -499,6 +499,7 @@
         	const changePwdForm = document.getElementById('changePwdForm');
 
         	const currentPwd = document.getElementById('currentPwd');
+        	const currentPwdResult = document.getElementById('currentPwdResult')
         	const newPwd = document.getElementById('newPwd');
         	const newPwdConfirm = document.getElementById('newPwdConfirm');
 
@@ -520,7 +521,7 @@
         	changePwdModal.addEventListener('close', () => {
         	    changePwdForm.reset();
 
-        	    document.getElementById('currentPwdResult').innerText = '';
+        	    currentPwdResult.innerText = '';
 
         	    newPwdResult.innerText = '8자 이상 입력해주세요.';
         	    newPwdResult.style.color = '#788780';
@@ -545,6 +546,20 @@
         	            btn.innerText = '보기';
         	        }
         	    });
+        	});
+        	
+        	currentPwd.addEventListener('change', () => {
+        		fetch('/member/checkPwd', {
+        			method: 'post',
+        			headers: {'content-type': 'application/x-www-form-urlencoded'},
+                    body: 'pwd=' + currentPwd.value
+        		})
+        		.then(res => res.json())
+        		.then(data => {
+        			if(data > 0){
+        				currentPwdResult.innerText = '';
+        			}
+        		})
         	});
         	
         	newPwd.addEventListener('input', () => {

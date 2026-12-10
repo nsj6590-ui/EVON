@@ -58,4 +58,10 @@
 		set status = 'N', update_date = sysdate, profile = null
 		where id = #{id} and status = 'Y'
 	</update>
+	
+	<update id="updatePassword">
+		update member
+		set pwd = #{newPwd}, update_date = sysdate
+		where id = #{id} and status = 'Y'
+	</update>
 </mapper>

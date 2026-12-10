@@ -26,4 +26,6 @@ public interface MemberMapper {
 	int updateMember(Member m);
 
 	int deleteMember(String id);
+
+	int updatePassword(HashMap<String, String> map);
 }

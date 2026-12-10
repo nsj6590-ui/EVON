@@ -49,5 +49,9 @@ public class MemberService {
 	public int deleteMember(String id) {
 		return mapper.deleteMember(id);
 	}
+
+	public int udpatePassword(HashMap<String, String> map) {
+		return mapper.updatePassword(map);
+	}
 	
 }
