@@ -68,6 +68,9 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 .detail-actions { display: flex; flex: none; gap: 6px; }
 #app .panel-close, #app #favorite-btn { flex: 0 0 28px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: #eaf0eb; color: #405b49; font: 22px/1 system-ui; }
 #app .panel-close:hover, #app #favorite-btn:hover { background: #dce8df; color: var(--green); }
+#favorite-btn::before { content: '☆'; transform: translateY(-2px); }
+#favorite-btn.active::before { content: '★'; color: #F5B700; }
+.panel-close > span { transform: translateY(-1px); }
 #detail { background: #f4f9f5; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
 #detail-title { font-size: 1.12rem; line-height: 1.4; }
 #detail-body { display: grid; gap: 10px; margin-top: 10px; }
@@ -217,8 +220,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 						<div class="panel-heading">
 							<h2 id="detail-title">충전소 상세</h2>
 							<div class="detail-actions">
-								<button id="favorite-btn" type="button" data-stat-id="" aria-label="즐겨찾기" title="즐겨찾기">☆</button>
-								<button id="close" class="panel-close" type="button" aria-label="충전소 상세 닫기">×</button>
+								<button id="favorite-btn" type="button" data-stat-id="" aria-label="즐겨찾기" aria-pressed="false" title="즐겨찾기"></button>
+								<button id="close" class="panel-close" type="button" aria-label="충전소 상세 닫기"><span>×</span></button>
 							</div>
 						</div>
 						<p id="detail-address" class="detail-address" hidden></p>
@@ -228,16 +231,16 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 					</section>
 					<!-- 검색 후보와 지도 범위 내 충전소 목록 -->
 					<section id="candidates" hidden>
-						<div class="panel-heading"><h2>충전소명 검색 결과</h2><button id="close-candidates" class="panel-close" type="button" aria-label="충전소명 검색 결과 닫기">×</button></div>
+						<div class="panel-heading"><h2>충전소명 검색 결과</h2><button id="close-candidates" class="panel-close" type="button" aria-label="충전소명 검색 결과 닫기"><span>×</span></button></div>
 						<ul id="choices"></ul>
 						<button id="more-choices" type="button" aria-controls="choices" hidden>더 보기</button>
 					</section>
-					<section id="station-list" hidden><div class="panel-heading"><h2 id="station-title">지도 내 충전소</h2><button id="close-station-list" class="panel-close" type="button" aria-label="검색 목록 닫기">×</button></div><div class="station-summary"><p id="count" class="muted">충전소 조회 대기 중</p><p id="region-prompt" class="muted" hidden>이동할 지역을 선택해 주세요.</p><button id="station-toggle" type="button" aria-controls="stations" aria-expanded="false">목록 보기</button></div><ul id="stations"></ul><ul id="region-choices" hidden></ul></section>
+					<section id="station-list" hidden><div class="panel-heading"><h2 id="station-title">지도 내 충전소</h2><button id="close-station-list" class="panel-close" type="button" aria-label="검색 목록 닫기"><span>×</span></button></div><div class="station-summary"><p id="count" class="muted">충전소 조회 대기 중</p><p id="region-prompt" class="muted" hidden>이동할 지역을 선택해 주세요.</p><button id="station-toggle" type="button" aria-controls="stations" aria-expanded="false">목록 보기</button></div><ul id="stations"></ul><ul id="region-choices" hidden></ul></section>
 				</aside>
 			</div>
 			<!-- 지도 위 길찾기 결과: 상세 보기와 독립적으로 표시 -->
 			<section id="route-result" aria-labelledby="route-title" hidden>
-				<div class="panel-heading"><h2 id="route-title">자동차 경로</h2><button id="close-route" class="panel-close" type="button" aria-label="경로 지우기">×</button></div>
+				<div class="panel-heading"><h2 id="route-title">자동차 경로</h2><button id="close-route" class="panel-close" type="button" aria-label="경로 지우기"><span>×</span></button></div>
 				<p id="route-destination"></p>
 				<div id="route-summary" aria-live="polite"><strong id="route-duration"></strong><span id="route-distance"></span></div>
 			</section>
@@ -339,6 +342,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	const statuses = { "0": "알 수 없음", "1": "통신 이상", "2": "충전대기", "3": "충전 중", "4": "운영 중지", "5": "점검 중", "6": "예약 중", "9": "상태 미확인" };
 	let map, locationPin, tooltip;
 	let detailStationId = null;
+	let favoriteIds = new Set();
 	const pendingDetails = new Map();
 	let routeLine, routeStartPin, routeEndPin;
 	let routeStationId = null;
@@ -411,6 +415,29 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		updateMarkerHighlight(id);
 		tooltip?.close();
 	}
+	// 즐겨찾기 표시: 회원 담당자가 전달한 충전소 ID 목록만 사용
+	function renderFavorite() {
+		const button = byId("favorite-btn");
+		const active = favoriteIds.has(button.dataset.statId);
+		button.classList.toggle("active", active);
+		button.setAttribute("aria-pressed", String(active));
+	}
+	// Member 연동용: 최초 목록 수신 및 등록·삭제 성공 후 상태 반영
+	window.evonFavorites = {
+		setIds(ids) {
+			if (!Array.isArray(ids) || ids.some(id => typeof id !== "string" || !id.trim())) return false;
+			favoriteIds = new Set(ids);
+			renderFavorite();
+			return true;
+		},
+		setFavorite(statId, isFavorite) {
+			if (typeof statId !== "string" || !statId.trim() || typeof isFavorite !== "boolean") return false;
+			if (isFavorite) favoriteIds.add(statId);
+			else favoriteIds.delete(statId);
+			renderFavorite();
+			return true;
+		}
+	};
 	// 상세 패널 닫기
 	function closeDetail() {
 		cancelRouteRequest();
@@ -418,6 +445,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		const previousId = detailStationId;
 		detailStationId = null;
 		byId("favorite-btn").dataset.statId = "";
+		renderFavorite();
 		updateMarkerHighlight(previousId);
 		byId("detail").hidden = true;
 	}
@@ -569,6 +597,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		const previousId = detailStationId;
 		detailStationId = station.statId;
 		byId("favorite-btn").dataset.statId = station.statId;
+		renderFavorite();
 		updateMarkerHighlight(previousId);
 		updateMarkerHighlight(detailStationId);
 		const version = ++detailVersion;
