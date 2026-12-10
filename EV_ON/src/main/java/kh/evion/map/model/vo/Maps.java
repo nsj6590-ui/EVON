@@ -31,6 +31,9 @@ public class Maps {
 	private String floorType;
 	// 충전기 상태 집계
 	private Integer total;
+	private Integer availableCount;
+	private Integer blockedCount;
+	private Integer unknownCount;
 	private String availability = "UNKNOWN";
 	// 충전기 목록
 	private List<Charger> chargers = new ArrayList<>();
@@ -46,6 +49,7 @@ public class Maps {
 		private String output;
 		private String method;
 		private String stat;
+		private String availability = "UNKNOWN";
 		private String statUpdDt;
 		private String lastTsdt;
 		private String lastTedt;

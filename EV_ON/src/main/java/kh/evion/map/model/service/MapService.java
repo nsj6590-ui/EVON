@@ -53,6 +53,10 @@ public class MapService {
 	public List<Station> selectStationsInArea(double south, double north, double west, double east, int zoom) {
 		return mapper.selectStationsInArea(south, north, west, east, zoom);
 	}
+	// 시·도별 충전소 수 조회
+	public List<Map<String, Object>> selectRegionCounts() {
+		return mapper.selectRegionCounts();
+	}
 	// 충전소명 검색
 	public List<Station> searchStation(String keyword) {
 		return mapper.searchStation(keyword);
@@ -247,15 +251,20 @@ public class MapService {
 			String stat = charger.getStat();
 			if ("2".equals(stat)) {
 				available++;
+				charger.setAvailability("AVAILABLE");
 			} else if ("3".equals(stat)
 					|| "4".equals(stat)
 					|| "5".equals(stat)
 					|| "6".equals(stat)) {
 				blocked++;
+				charger.setAvailability("BLOCKED");
 			}
 		}
 		boolean known = total > 0 && available + blocked == total;
 		data.setTotal(total);
+		data.setAvailableCount(available);
+		data.setBlockedCount(blocked);
+		data.setUnknownCount(total - available - blocked);
 		if (available > 0) {
 			data.setAvailability("AVAILABLE");
 		} else if (known) {

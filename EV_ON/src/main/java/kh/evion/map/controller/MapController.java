@@ -36,6 +36,12 @@ public class MapController {
 			@RequestParam("zoom") int zoom) {
 		return mService.selectStationsInArea(south, north, west, east, zoom);
 	}
+	// 시·도별 충전소 집계 조회
+	@ResponseBody
+	@GetMapping("/regions")
+	public List<Map<String, Object>> selectRegionCounts() {
+		return mService.selectRegionCounts();
+	}
 	// 선택한 충전소 상세 정보 조회
 	@ResponseBody
 	@GetMapping("/stationDetail")

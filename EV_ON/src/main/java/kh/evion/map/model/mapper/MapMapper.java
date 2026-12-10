@@ -1,6 +1,7 @@
 package kh.evion.map.model.mapper;
 
 import java.util.List;
+import java.util.Map;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -16,6 +17,7 @@ public interface MapMapper {
 		@Param("east") double east,
 		@Param("zoom") int zoom
 	);
+	List<Map<String, Object>> selectRegionCounts();
 	Station selectStationById(@Param("statId") String statId);
 	List<Station> searchStation(@Param("keyword") String keyword);
 }

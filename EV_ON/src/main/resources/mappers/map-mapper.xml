@@ -7,7 +7,32 @@
 		from stat
 		where lat between #{south} and #{north}
 		and lng between #{west} and #{east}
-		<if test="zoom &lt; 15"> and rownum &lt;= 1000 </if>
+		<choose>
+			<when test="zoom &lt;= 12"> and rownum &lt;= 100 </when>
+			<when test="zoom &lt; 15"> and rownum &lt;= 1000 </when>
+		</choose>
+	</select>
+	<!-- 시·도별 충전소 수 및 대표 좌표 조회 -->
+	<select id="selectRegionCounts" resultType="map">
+		select region_code as "zcode",
+			   count(distinct stat_id) as "stationCount",
+			   avg(lat) as "lat",
+			   avg(lng) as "lng"
+		from (
+			select stat_id, lat, lng,
+				   case trim(zcode)
+					   when '42' then '51'
+					   when '45' then '52'
+					   else trim(zcode)
+				   end as region_code
+			from stat
+			where lat between -90 and 90
+			and lng between -180 and 180
+		)
+		where region_code in (
+			'11', '26', '27', '28', '29', '30', '31', '36', '41', '43', '44', '46', '47', '48', '50', '51', '52'
+		)
+		group by region_code
 	</select>
 	<!-- 선택한 충전소 ID 조회 -->
 	<select id="selectStationById" resultType="kh.evion.charge.model.vo.Station">
