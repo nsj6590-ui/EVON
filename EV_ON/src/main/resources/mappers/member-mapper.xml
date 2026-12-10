@@ -64,4 +64,12 @@
 		set pwd = #{newPwd}, update_date = sysdate
 		where id = #{id} and status = 'Y'
 	</update>
+	
+	<select id="selectFavorites" resultType="kh.evion.charge.model.vo.Station">
+	    select s.stat_id, s.stat_nm, s.lat, s.lng, s.zcode
+	    from favorite f
+	    join stat s on f.stat_id = s.stat_id
+	    where f.id = #{id}
+	    order by f.reg_date desc
+	</select>
 </mapper>

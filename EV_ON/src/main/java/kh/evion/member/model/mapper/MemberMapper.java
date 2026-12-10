@@ -1,9 +1,11 @@
 package kh.evion.member.model.mapper;
 
 import java.util.HashMap;
+import java.util.List;
 
 import org.apache.ibatis.annotations.Mapper;
 
+import kh.evion.charge.model.vo.Station;
 import kh.evion.member.model.vo.Member;
 
 @Mapper
@@ -28,4 +30,6 @@ public interface MemberMapper {
 	int deleteMember(String id);
 
 	int updatePassword(HashMap<String, String> map);
+
+	List<Station> selectFavorites(String id);
 }

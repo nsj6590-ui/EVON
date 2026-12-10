@@ -2,6 +2,7 @@ package kh.evion.member.controller;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -20,6 +21,7 @@ import com.cloudinary.Cloudinary;
 import com.cloudinary.utils.ObjectUtils;
 
 import jakarta.servlet.http.HttpSession;
+import kh.evion.charge.model.vo.Station;
 import kh.evion.member.model.service.MemberService;
 import kh.evion.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
@@ -125,11 +127,14 @@ public class MemberController {
 	
 	@GetMapping("myPage")
 	public String myPage(HttpSession session, Model model) {
+		Member loginUser = (Member)session.getAttribute("loginUser");
+	    List<Station> favorites = mService.selectFavorites(loginUser.getId());
+	    model.addAttribute("favorites", favorites);
 	    return "views/member/myPage";
 	}
 	
 	@GetMapping("editMember")
-	public String editMember(HttpSession session) {
+	public String editMember() {
 		return "views/member/editMember";
 	}
 	

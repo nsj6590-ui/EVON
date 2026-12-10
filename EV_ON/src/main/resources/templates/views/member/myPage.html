@@ -343,7 +343,7 @@
 
                         <div class="mypage-station-content">
                             <h3 th:text="${station.statNm}">충전소 이름</h3>
-                            <p th:text="${station.addr}">충전소 주소</p>
+                            <p class="station-address" th:data-station-id="${station.statId}">주소 불러오는 중...</p>
 
                             <a class="mypage-detail" th:href="@{/map/mapview(statId=${station.statId},lat=${station.lat},lng=${station.lng},keyword=${station.statNm})}">
                                 상세 정보 보기
@@ -661,6 +661,26 @@
         	    });
         	}
         }
+        const stationAddresses = document.querySelectorAll('.station-address');
+
+        stationAddresses.forEach(address => {
+            const statId = address.dataset.stationId;
+
+            fetch('/map/stationDetail?statId=' + encodeURIComponent(statId))
+            .then(res => {
+                if(!res.ok){
+                    throw new Error('주소 조회 실패');
+                }
+                return res.json();
+            })
+            .then(data => {
+                address.innerText = data.addr || '주소 정보가 없습니다.';
+            })
+            .catch(error => {
+                address.innerText = '주소를 불러오지 못했습니다.';
+                console.error(error);
+            });
+        });
     </script>
 </body>
 </html>

@@ -1,9 +1,11 @@
 package kh.evion.member.model.service;
 
 import java.util.HashMap;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import kh.evion.charge.model.vo.Station;
 import kh.evion.member.model.mapper.MemberMapper;
 import kh.evion.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
@@ -52,6 +54,10 @@ public class MemberService {
 
 	public int udpatePassword(HashMap<String, String> map) {
 		return mapper.updatePassword(map);
+	}
+
+	public List<Station> selectFavorites(String id) {
+		return mapper.selectFavorites(id);
 	}
 	
 }

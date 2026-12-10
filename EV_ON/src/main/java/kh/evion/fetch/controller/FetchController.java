@@ -63,7 +63,7 @@ public class FetchController {
 		      + "border-bottom:4px solid #198754;'>";
 
 		body += "<h1 style='color:#198754; font-size:36px; margin:0;'>"
-		      + "&#9889; EVI-ON</h1>";
+		      + "&#9889;EVI-ON</h1>";
 
 		body += "<p style='color:#73857a; font-size:13px; margin:8px 0 0;'>"
 		      + "전기차 충전의 새로운 시작</p>";
