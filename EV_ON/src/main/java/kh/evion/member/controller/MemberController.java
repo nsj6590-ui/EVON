@@ -106,18 +106,14 @@ public class MemberController {
 	    String verifiedEmail = (String)session.getAttribute("verifiedEmail");
 	    Long verifiedEmailTime = (Long)session.getAttribute("verifiedEmailTime");
 
-	    if(id == null || findIdEmail == null || verifiedEmail == null || verifiedEmailTime == null) {
+	    if(id == null || findIdEmail == null || verifiedEmail == null || verifiedEmailTime == null
+	    		|| !findIdEmail.equals(verifiedEmail) || System.currentTimeMillis() >= verifiedEmailTime) {
+	    	session.removeAttribute("id");
+	        session.removeAttribute("findIdEmail");
+	        session.removeAttribute("verifiedEmail");
+	        session.removeAttribute("verifiedEmailTime");
 	        return "redirect:/member/findPwd";
 	    }
-
-	    if(!findIdEmail.equals(verifiedEmail)) {
-	        return "redirect:/member/findPwd";
-	    }
-
-	    if(System.currentTimeMillis() >= verifiedEmailTime) {
-	        return "redirect:/member/findPwd";
-	    }
-
 	    return "views/member/findPwdResult";
 	}
 	
@@ -309,6 +305,7 @@ public class MemberController {
 		map.put("id", id);
 		Member login = mService.login(map);
 		if(m != null && bcrypt.matches(map.get("currentPwd"), login.getPwd())) {
+			map.put("newPwd", bcrypt.encode(map.get("newPwd")));
 			int result = mService.udpatePassword(map);
 			if(result > 0) {
 				session.invalidate();

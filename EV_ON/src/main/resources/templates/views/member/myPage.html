@@ -557,9 +557,14 @@
         		.then(res => res.json())
         		.then(data => {
         			if(data > 0){
-        				currentPwdResult.innerText = '';
+        				currentPwdResult.innerText = '현재 비밀번호가 확인되었습니다.';
+        				currentPwdResult.style.color = 'green';
+        			} else{
+        				currentPwdResult.innerText = '현재 비밀번호가 일치하지 않습니다.';
+        				currentPwdResult.style.color = 'red';
         			}
         		})
+        		.catch(err => console.log(err));
         	});
         	
         	newPwd.addEventListener('input', () => {
@@ -593,7 +598,11 @@
         	});
 
         	changePwdForm.addEventListener('submit', e => {
-        	    if(newPwd.value.length < 8){
+        		if(currentPwdResult.style.color == 'red'){
+        	        e.preventDefault();
+        	        alert('현재 비밀번호가 일치하지 않습니다.');
+        	        currentPwd.focus();
+        		} else if(newPwd.value.length < 8){
         	        e.preventDefault();
         	        alert('비밀번호는 8자 이상 입력해주세요.');
         	        newPwd.focus();

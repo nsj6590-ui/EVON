@@ -268,4 +268,28 @@ public class FetchController {
 	    }
 	    return 0;
 	}
+	
+	@PostMapping("checkPwd")
+	public int checkPwd(@RequestParam("pwd") String pwd, HttpSession session) {
+		Member m = (Member)session.getAttribute("loginUser");
+		HashMap<String, String> map = new HashMap<>();
+		map.put("id", m.getId());
+		Member login = mService.login(map);
+		if(m != null && bcrypt.matches(pwd, login.getPwd())) {
+			return 1;
+		}
+		return 0;
+	}
+	
+	@PostMapping("checkSamePwd")
+	public boolean checkSamePwd(@RequestParam("pwd") String pwd, HttpSession session) {
+		String id = (String)session.getAttribute("id");
+		HashMap<String, String> map = new HashMap<>();
+		map.put("id", id);
+		Member m = mService.login(map);
+		if(m != null && bcrypt.matches(pwd, m.getPwd())) {
+			return true;
+		}
+		return false;
+	}
 }

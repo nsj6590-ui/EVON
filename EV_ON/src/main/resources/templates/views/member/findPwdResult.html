@@ -64,9 +64,7 @@
                 <p>새로운 비밀번호를 설정해주세요.</p>
             </div>
             <form id="findPwdResultForm" autocomplete="off">
-
                 <h2 class="section-title">새 비밀번호 입력</h2>
-
                 <!-- 새 비밀번호 -->
                 <div class="login-field">
                     <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -75,9 +73,9 @@
                     </svg>
                     <input type="password" id="pwd" name="pwd" minlength="8" placeholder="새 비밀번호를 입력해주세요" required>
                 </div>
-
                 <span id="pwdCheckResult" class="error-message"></span>
-
+				
+				<h2 class="section-title">새 비밀번호 확인</h2>
                 <!-- 새 비밀번호 확인 -->
                 <div class="login-field">
                     <svg class="field-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -86,7 +84,6 @@
                     </svg>
                     <input type="password" id="pwdConfirm" name="pwdConfirm" placeholder="새 비밀번호를 다시 입력해주세요" required>
                 </div>
-
                 <span id="pwdConfirmResult" class="error-message"></span>
 
                 <!-- 비밀번호 변경 버튼 -->
@@ -115,19 +112,6 @@
 			e.target.value = e.target.value.replace(/[^\x21-\x7E]/g, '');
 		});
 		
-		function checkPwd(){
-			if(pwd.value.length < pwd.minLength){
-		        pwdCheckResult.innerText = '비밀번호는 8자 이상 입력하셔야 합니다.';
-		        pwdCheckResult.style.color = 'red';
-		        pwd.classList.add('input-error');
-		        return false;
-		    } else{
-		        pwdCheckResult.innerText = '';
-		        pwd.classList.remove('input-error');
-		        return true;
-		    }
-		}
-		
 		function checkPwdConfirm(){
 		    if(pwdConfirm.value == ''){
 		        pwdConfirmResult.innerText = '비밀번호를 확인해주세요.';
@@ -146,24 +130,58 @@
 		        return false;
 		    }
 		}
-		
-		pwd.addEventListener('change', () => {
-		    checkPwd();
+
+		pwd.addEventListener('input', () => {
+		    if(pwd.value.length < pwd.minLength){
+		        pwdCheckResult.innerText = '비밀번호는 8자 이상 입력하셔야 합니다.';
+		        pwdCheckResult.style.color = 'red';
+		        pwd.classList.add('input-error');
+		    } else{
+		    	pwdCheckResult.innerText = '';
+		    	pwdCheckResult.style.color = '';
+		    	pwd.classList.remove('input-error');
+		    }
 		    if(pwdConfirm.value != ''){
 		        checkPwdConfirm();
 		    }
 		});
 		
-		pwdConfirm.addEventListener('change', () => {
+		pwd.addEventListener('input', () => {
+			if(pwd.value.length < pwd.minLength){
+		        return;
+		    }
+			fetch('/member/checkSamePwd', {
+	            method: 'post',
+	            headers: {'content-type': 'application/x-www-form-urlencoded'},
+	            body: 'pwd=' + encodeURIComponent(pwd.value)
+	        })
+	        .then(res =>  res.json())
+	        .then(data => {
+	            if(data === true){
+	                pwdCheckResult.innerText = '기존 비밀번호와 다른 비밀번호를 입력해 주세요.';
+	                pwdCheckResult.style.color = 'red';
+	                pwd.classList.add('input-error');
+	            } else if(data === false){
+	                pwdCheckResult.innerText = '사용 가능한 비밀번호입니다.';
+	                pwdCheckResult.style.color = 'green';
+	                pwd.classList.remove('input-error');
+	            } 
+	        })
+	        .catch(err => console.log(err));
+		});
+		
+		pwdConfirm.addEventListener('input', () => {
 		    checkPwdConfirm();
 		});
 		
 		resetPwdBtn.addEventListener('click', () => {
-			if(!checkPwd()){
+			if(pwdCheckResult.style.color == 'red'){
+				alert('새 비밀번호를 다시 입력해주세요.');
 				pwd.focus();
 				return;
 			}
-			if(!checkPwdConfirm()){
+			if(pwdConfirmResult.style.color == 'red'){
+				alert('새 비밀번호를 확인해주세요.');
 				pwdConfirm.focus();
 				return;
 			}
