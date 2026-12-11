@@ -77,7 +77,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 #app .panel-close, #app #favorite-btn { flex: 0 0 28px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: #eaf0eb; color: #405b49; font: 22px/1 system-ui; }
 #app .panel-close:hover, #app #favorite-btn:hover { background: #dce8df; color: var(--green); }
 #favorite-btn::before { content: '☆'; transform: translateY(-2px); }
-#favorite-btn.active::before { content: '★'; color: #F5B700; }
+#favorite-btn.active::before { content: '★'; color: #FFBF00; }
 .panel-close > span { transform: translateY(-1px); }
 #detail { background: #f4f9f5; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
 #detail-title { font-size: 1.12rem; line-height: 1.4; }
@@ -739,14 +739,14 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		return {
 			content: `
 				<svg xmlns="http://www.w3.org/2000/svg" class="station-marker${emphasized ? " emphasized" : ""}${selected ? " selected" : ""}${favoriteIds.has(id) ? " favorite" : ""}" data-station-id="${encodeURIComponent(id)}" width="25" height="25" viewBox="0 0 40 40">
-					<circle class="selection-ring" cx="20" cy="20" r="18.8" fill="none" stroke="#F5B700" stroke-width="2.4"/>
+					<circle class="selection-ring" cx="20" cy="20" r="18.8" fill="none" stroke="#FFBF00" stroke-width="2.4"/>
 					<g class="normal-symbol">
 						<circle cx="20" cy="20" r="16" fill="#167447" stroke="white" stroke-width="2"/>
 						<path d="M22 8 L11 22 H19 L17 32 L29 17 H21 Z" fill="white"/>
 					</g>
 					<g class="favorite-symbol">
-						<circle cx="20" cy="20" r="16" fill="white" stroke="#F5B700" stroke-width="1.5"/>
-						<path d="M20 7 L24 15.3 L33 16.5 L26.5 23 L28 32 L20 27.6 L12 32 L13.5 23 L7 16.5 L16 15.3 Z" fill="#F5B700"/>
+						<circle cx="20" cy="20" r="16" fill="white" stroke="#FF9500" stroke-width="1.5"/>
+						<path d="M20 7 L24 15.3 L33 16.5 L26.5 23 L28 32 L20 27.6 L12 32 L13.5 23 L7 16.5 L16 15.3 Z" fill="#FF9500"/>
 					</g>
 				</svg>`,
 			anchor: new naver.maps.Point(12.5, 12.5)
