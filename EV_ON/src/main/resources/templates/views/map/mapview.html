@@ -195,6 +195,15 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 }
 @keyframes sheet-in { from { transform: translateY(18px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #detail:not([hidden]) { animation: none; } }
+/* 내 차량 커넥터 및 호환 정보 */
+.vehicle-connector {padding: 10px 12px; background: #eaf8ef; border: 1px solid #d5e8da; border-radius: 8px; color: #167447; font-size: .85rem; font-weight: 700;}
+.charger-compatible {margin-top: 10px !important; padding: 7px 10px; border-radius: 6px; font-size: .8rem; font-weight: 700;}
+.charger-compatible.is-compatible {background: #e8f5e9; color: #167447;}
+.charger-compatible.is-incompatible {background: #f0f2f1; color: #788780;}
+.charger-compatible.is-unknown {background: #fff4e8; color: #985b20;}
+.vehicle-summary {border-color: #c5ddcc;}
+.vehicle-summary .vehicle-connector {margin: 0 0 10px; padding: 0; background: none; border: none;}
+.vehicle-count-grid {grid-template-columns: repeat(2, minmax(0, 1fr));}
 	</style>
 </head>
 <body>
@@ -268,6 +277,11 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	</div>
 	<noscript>충전소 지도를 사용하려면 브라우저에서 자바스크립트를 켜세요.</noscript>
 </main>
+<script th:inline="javascript">
+    const loggedIn = /*[[${loggedIn}]]*/ false;
+    const memberConnectorType = /*[[${memberConnectorType}]]*/ null;
+    const compatibleTypes = /*[[${compatibleTypes}]]*/ [];
+</script>
 <script th:inline="none">
 "use strict";
 (() => {
@@ -354,6 +368,15 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	const types = {
 		"01": "DC 차데모", "02": "AC 완속", "03": "DC 차데모 + AC 3상", "04": "DC 콤보", "05": "DC 차데모 + DC 콤보", "06": "DC 차데모 + AC 3상 + DC 콤보", "07": "AC 3상", "08": "DC 콤보(완속)", "09": "NACS", "10": "DC 콤보 + NACS"
 	};
+	function isCompatible(chgerType){
+	    if(!loggedIn || compatibleTypes.length === 0){
+	        return null;
+	    }
+	    if(!Object.hasOwn(types, chgerType)){
+	        return null;
+	    }
+	    return compatibleTypes.includes(chgerType);
+	}
 	const statuses = { "0": "알 수 없음", "1": "통신 이상", "2": "충전대기", "3": "충전 중", "4": "운영 중지", "5": "점검 중", "6": "예약 중", "9": "상태 미확인" };
 	let map, locationPin, tooltip;
 	let detailStationId = null;
@@ -635,6 +658,54 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("detail-address").textContent = s.addr ?? "";
 		byId("detail-address").hidden = !s.addr;
 		body.append(overview);
+		if(loggedIn){
+		    if(compatibleTypes.length > 0){
+		        const vehicleSummary = element("div", null, "detail-card vehicle-summary");
+		        vehicleSummary.append(element(
+		            "p",
+		            "내 차량 커넥터 : " + types[memberConnectorType],
+		            "vehicle-connector"
+		        ));
+		        if(s.total != null && chargers.length > 0){
+		            const compatibleChargers = chargers.filter(c => isCompatible(c.chgerType) === true);
+		            const availableChargers = compatibleChargers.filter(c => c.availability === "AVAILABLE");
+		            const unknownChargers = chargers.filter(c => isCompatible(c.chgerType) === null);
+		            const vehicleCounts = element("div", null, "count-grid vehicle-count-grid");
+		            vehicleCounts.append(
+		                countCell("호환 충전기", compatibleChargers.length),
+		                countCell("호환 및 충전 가능", availableChargers.length, "count-available")
+		            );
+		            vehicleSummary.append(vehicleCounts);
+		            if(compatibleChargers.length === 0 && unknownChargers.length === 0){
+		                vehicleSummary.append(element(
+		                    "p",
+		                    "내 차량과 호환되는 충전기가 없습니다.",
+		                    "detail-warning"
+		                ));
+		            }else if(compatibleChargers.length > 0 && availableChargers.length === 0){
+		                vehicleSummary.append(element(
+		                    "p",
+		                    "현재 충전 가능한 호환 충전기가 없습니다.",
+		                    "detail-hint"
+		                ));
+		            }
+		            if(unknownChargers.length > 0){
+		                vehicleSummary.append(element(
+		                    "p",
+		                    "호환 여부 미확인 " + unknownChargers.length + "대",
+		                    "detail-hint"
+		                ));
+		            }
+		        }
+		        body.append(vehicleSummary);
+		    }else{
+		        body.append(element(
+		            "p",
+		            "마이페이지에서 차량 커넥터를 등록해 주세요.",
+		            "detail-hint"
+		        ));
+		    }
+		}
 		if (s.total == null) {
 			body.append(element("p", "충전기 정보를 불러오지 못했습니다.", "detail-warning"));
 			return;
@@ -658,6 +729,28 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			const spec = element("div", null, "charger-spec");
 			spec.append(element("span", types[c.chgerType] ?? (c.chgerType ? "기타 (" + c.chgerType + ")" : "커넥터 미확인"), "charger-connector"), element("span", c.output == null ? "미확인" : c.output + " kW", "charger-output"));
 			block.append(header, spec, fields([["방식", c.method], ["갱신 시각", formatDateTime(c.statUpdDt)], ["설치 연도", c.year ? c.year + "년" : null], ["편의제공", { Y: "제공", N: "미제공" }[c.trafficYn]]]));
+			if(loggedIn && compatibleTypes.length > 0){
+			    const compatible = isCompatible(c.chgerType);
+			    if(compatible === true){
+			        block.append(element(
+			            "p",
+			            "✓ 내 차량 호환 규격",
+			            "charger-compatible is-compatible"
+			        ));
+			    }else if(compatible === false){
+			        block.append(element(
+			            "p",
+			            "호환 대상 아님",
+			            "charger-compatible is-incompatible"
+			        ));
+			    }else{
+			        block.append(element(
+			            "p",
+			            "호환 여부 미확인",
+			            "charger-compatible is-unknown"
+			        ));
+			    }
+			}
 			const extra = element("details", null, "charger-extra");
 			extra.append(element("summary", "충전 이력 및 추가 정보"), fields([["최근 시작", formatDateTime(c.lastTsdt)], ["최근 종료", formatDateTime(c.lastTedt)], ["현재 시작", c.stat === "3" ? formatDateTime(c.nowTsdt) : "해당 없음"], ...differentFields(c, s)]));
 			block.append(extra);
