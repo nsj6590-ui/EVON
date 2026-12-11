@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="kh.evion.charge.charger.ChargerMapper">
+
+    <update id="mergeCharger"
+            parameterType="kh.evion.charge.charger.Charger">
+
+        MERGE INTO CHARGER C
+
+        USING (
+            SELECT
+                #{statId} AS STAT_ID,
+                #{chgerId} AS CHGER_ID
+            FROM DUAL
+        ) S
+
+        ON (
+            C.STAT_ID = S.STAT_ID
+            AND C.CHGER_ID = S.CHGER_ID
+        )
+
+        WHEN MATCHED THEN
+            UPDATE SET
+                C.CHGER_TYPE = #{chgerType},
+                C.LOCATION = #{location},
+                C.METHOD = #{method},
+                C.INSTALL_YEAR = #{installYear},
+                C.FLOOR_NUM = #{floorNum},
+                C.FLOOR_TYPE = #{floorType},
+                C.OUTPUT_KW = #{outputKw,jdbcType=NUMERIC}
+
+        WHEN NOT MATCHED THEN
+            INSERT (
+                STAT_ID,
+                CHGER_ID,
+                CHGER_TYPE,
+                LOCATION,
+                METHOD,
+                INSTALL_YEAR,
+                FLOOR_NUM,
+                FLOOR_TYPE,
+                OUTPUT_KW
+            )
+            VALUES (
+                #{statId},
+                #{chgerId},
+                #{chgerType},
+                #{location},
+                #{method},
+                #{installYear},
+                #{floorNum},
+                #{floorType},
+                #{outputKw,jdbcType=NUMERIC}
+            )
+
+    </update>
+
+</mapper>
