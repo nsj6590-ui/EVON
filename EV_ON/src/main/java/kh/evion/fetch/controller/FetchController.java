@@ -1,7 +1,9 @@
 package kh.evion.fetch.controller;
 
 import java.io.UnsupportedEncodingException;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -16,7 +18,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import kh.evion.charge.model.vo.Station;
 import kh.evion.member.model.service.MemberService;
 import kh.evion.member.model.vo.Member;
 import lombok.RequiredArgsConstructor;
@@ -291,5 +295,52 @@ public class FetchController {
 			return true;
 		}
 		return false;
+	}
+	
+	@PostMapping("FavoriteStation")
+	public int FavoriteStation(@RequestParam("statId") String statId, HttpSession session) {
+	    Member loginUser = (Member)session.getAttribute("loginUser");
+	    if(loginUser == null) {
+	        return -2;
+	    }
+	    HashMap<String, String> map = new HashMap<>();
+	    map.put("id", loginUser.getId());
+	    map.put("statId", statId);
+
+	    return mService.FavoriteStation(map);
+	}
+	
+//	@GetMapping("checkFavorite")
+//	public int checkFavorite(@RequestParam("statId") String statId, HttpSession session) {
+//	    Member loginUser = (Member)session.getAttribute("loginUser");
+//	    if(loginUser == null) {
+//	        return -2;
+//	    }
+//	    HashMap<String, String> map = new HashMap<>();
+//	    map.put("id", loginUser.getId());
+//	    map.put("statId", statId);
+//	    return mService.checkFavorite(map);
+//	}
+	
+	@PostMapping("/deleteFavorite")
+	public int deleteFavorite(@RequestParam("statId") String statId, HttpSession session) {
+	    Member loginUser = (Member)session.getAttribute("loginUser");
+	    if(loginUser == null) {
+	        return -2;
+	    }
+	    HashMap<String, String> map = new HashMap<>();
+	    map.put("id", loginUser.getId());
+	    map.put("statId", statId);
+	    return mService.deleteFavorite(map);
+	}
+	
+	@GetMapping("/favorites")
+	public List<Station> favorites(HttpSession session, HttpServletResponse response) {
+	    Member loginUser = (Member)session.getAttribute("loginUser");
+	    if(loginUser == null) {
+	    	response.setStatus(401);
+	        return Collections.emptyList();
+	    }
+	    return mService.selectFavorites(loginUser.getId());
 	}
 }

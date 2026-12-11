@@ -32,4 +32,12 @@ public interface MemberMapper {
 	int updatePassword(HashMap<String, String> map);
 
 	List<Station> selectFavorites(String id);
+
+	int checkFavorite(HashMap<String, String> map);
+
+	int deleteFavorite(HashMap<String, String> map);
+
+	int countFavorite(String string);
+
+	int insertFavorite(HashMap<String, String> map);
 }

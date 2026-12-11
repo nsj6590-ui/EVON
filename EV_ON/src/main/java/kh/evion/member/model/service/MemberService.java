@@ -59,5 +59,25 @@ public class MemberService {
 	public List<Station> selectFavorites(String id) {
 		return mapper.selectFavorites(id);
 	}
+
+	public int FavoriteStation(HashMap<String, String> map) {
+		if(mapper.checkFavorite(map) > 0) {
+	        int result = mapper.deleteFavorite(map);
+	        return result > 0 ? 0 : -3;
+	    }
+	    if(mapper.countFavorite(map.get("id")) >= 10) {
+	        return -1;
+	    }
+	    int result = mapper.insertFavorite(map);
+	    return result > 0 ? 1 : -3;
+	}
+
+//	public int checkFavorite(HashMap<String, String> map) {
+//		return mapper.checkFavorite(map);
+//	}
+
+	public int deleteFavorite(HashMap<String, String> map) {
+		return mapper.deleteFavorite(map);
+	}
 	
 }

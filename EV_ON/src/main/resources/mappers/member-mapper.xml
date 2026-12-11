@@ -72,4 +72,26 @@
 	    where f.id = #{id}
 	    order by f.reg_date desc
 	</select>
+	
+	<select id="checkFavorite" resultType="int">
+	    select count(*)
+	    from favorite
+	    where id = #{id} and stat_id = #{statId}
+	</select>
+	
+	<select id="countFavorite" resultType="int">
+	    select count(*)
+	    from favorite
+	    where id = #{id}
+	</select>
+	
+	<insert id="insertFavorite">
+	    insert into favorite (id, stat_id)
+	    values (#{id}, #{statId})
+	</insert>
+	
+	<delete id="deleteFavorite">
+	    delete from favorite
+	    where id = #{id} and stat_id = #{statId}
+	</delete>
 </mapper>

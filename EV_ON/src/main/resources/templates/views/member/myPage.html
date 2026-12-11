@@ -24,7 +24,7 @@
     .mypage-card-title {display:flex; align-items:center; gap:9px; padding-bottom:14px; margin-bottom:8px; border-bottom:1px solid #e3ede6;}
     .mypage-card-title .mypage-icon {color:#158249;}
     .mypage-card-title h2 {margin:0; font-size:19px; font-weight:850; letter-spacing:-.5px;}
-    .mypage-count {margin-left:auto; color:#087b49; font-size:14px; font-weight:800; white-space:nowrap;}
+    .mypage-count {margin-left:auto; color: #167447; font-size: 14px; font-weight: 700; white-space:nowrap;}
     .mypage-info {margin:0 0 24px;}
     .mypage-info-row {display:grid; grid-template-columns:112px minmax(0,1fr); align-items:center; gap:8px; padding:11px 0; border-bottom:1px solid #edf1ee;}
     .mypage-info-row:last-child {border-bottom:0;}
@@ -331,7 +331,7 @@
                         <path d="m12 2 3 6.5 7 .9-5.2 5 .9 7-5.7-3.4-5.7 3.4.9-7L2 9.4l7-.9Z"/>
                     </svg>
                     <h2>즐겨찾기 충전소</h2>
-                    <span class="mypage-count" th:text="${(favorites == null ? 0 : #lists.size(favorites)) + '개'}">0개</span>
+                    <span class="mypage-count" th:text="${(favorites == null ? 0 : #lists.size(favorites)) + '개 / 10개'}">0개</span>
                 </div>
 
                 <!-- 즐겨찾기 목록이 있는 경우 -->
@@ -485,8 +485,35 @@
         });
 
         for(const btn of document.querySelectorAll('.mypage-remove')){
-            btn.addEventListener('click', () => {
-                alert('즐겨찾기 삭제 기능은 구현 예정입니다.');
+        	btn.addEventListener('click', function(){
+                const statId = this.dataset.stationId;
+                if(!confirm('해당 충전소를 즐겨찾기에서 삭제하시겠습니까?')){
+                    return;
+                }
+                this.disabled = true;
+                fetch('/member/deleteFavorite', {
+                    method: 'post',
+                    headers: {'content-type': 'application/x-www-form-urlencoded'},
+                    body: 'statId=' + encodeURIComponent(statId)
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if(data > 0){
+                        alert('즐겨찾기 충전소가 삭제되었습니다.');
+                        location.reload();
+                    }else if(data === -2){
+                        alert('로그인 후 이용할 수 있는 기능입니다.');
+                    }else{
+                        alert('즐겨찾기 삭제에 실패했습니다.');
+                    }
+                })
+                .catch(error => {
+                    alert('즐겨찾기 삭제 중 오류가 발생했습니다.');
+                    console.error(error);
+                })
+                .finally(() => {
+                    this.disabled = false;
+                });
             });
         }
         
