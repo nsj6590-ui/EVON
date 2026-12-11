@@ -55,8 +55,9 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 .station-marker { display: inline-block; line-height: 0; transform-origin: center; transition: transform 0.15s ease; }
 .station-marker.emphasized, .station-marker.favorite { transform: scale(2); }
 .station-marker .selection-ring { opacity: 0; pointer-events: none; }
-.station-marker .favorite-badge { display: none; pointer-events: none; }
-.station-marker.favorite .favorite-badge { display: inline; }
+.station-marker .favorite-symbol { display: none; }
+.station-marker.favorite .normal-symbol { display: none; }
+.station-marker.favorite .favorite-symbol { display: inline; }
 #app #favorite-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: #fff9e8; border-color: #eddb9e; color: #735719; font-weight: 700; }
 #favorite-toggle .favorite-star { color: #e5aa18; }
 #favorite-panel { margin-top: 12px; padding-top: 0; border: 0; }
@@ -739,9 +740,14 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			content: `
 				<svg xmlns="http://www.w3.org/2000/svg" class="station-marker${emphasized ? " emphasized" : ""}${selected ? " selected" : ""}${favoriteIds.has(id) ? " favorite" : ""}" data-station-id="${encodeURIComponent(id)}" width="25" height="25" viewBox="0 0 40 40">
 					<circle class="selection-ring" cx="20" cy="20" r="18.8" fill="none" stroke="#F5B700" stroke-width="2.4"/>
-					<circle cx="20" cy="20" r="16" fill="#167447" stroke="white" stroke-width="2"/>
-					<path d="M22 8 L11 22 H19 L17 32 L29 17 H21 Z" fill="white"/>
-					<g class="favorite-badge"><circle cx="32" cy="8" r="7.2" fill="white" stroke="#F5B700" stroke-width="1.2"/><path d="M32 2.3 L33.8 5.9 L37.8 6.5 L34.9 9.3 L35.6 13.3 L32 11.4 L28.4 13.3 L29.1 9.3 L26.2 6.5 L30.2 5.9 Z" fill="#F5B700"/></g>
+					<g class="normal-symbol">
+						<circle cx="20" cy="20" r="16" fill="#167447" stroke="white" stroke-width="2"/>
+						<path d="M22 8 L11 22 H19 L17 32 L29 17 H21 Z" fill="white"/>
+					</g>
+					<g class="favorite-symbol">
+						<circle cx="20" cy="20" r="16" fill="white" stroke="#F5B700" stroke-width="1.5"/>
+						<path d="M20 7 L24 15.3 L33 16.5 L26.5 23 L28 32 L20 27.6 L12 32 L13.5 23 L7 16.5 L16 15.3 Z" fill="#F5B700"/>
+					</g>
 				</svg>`,
 			anchor: new naver.maps.Point(12.5, 12.5)
 		};
