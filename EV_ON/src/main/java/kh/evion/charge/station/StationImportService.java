@@ -31,11 +31,23 @@ public class StationImportService {
     }
 
     // 페이지별 API 데이터 수신 및 XML 파싱
+ // 1. 기존 API 호출 및 XML 파싱 메서드
     public StationPage parseStationPage(
             int pageNo, int numOfRows) {
 
         String xmlData =
             stationAPIService.getChargerInfo(pageNo, numOfRows);
+
+        return parseStationPage(xmlData, pageNo, numOfRows);
+    }
+
+
+    // 2. 이미 수신한 XML을 파싱하는 메서드
+    public StationPage parseStationPage(
+            String xmlData,
+            int pageNo,
+            int numOfRows) {
+
         ArrayList<Station> list = new ArrayList<>();
 
         try {
@@ -122,14 +134,22 @@ public class StationImportService {
 
                 // 필수 데이터 누락 및 길이 검사
                 if (statId.isEmpty()
-                    || statId.length() > 8
-                    || statNm.isEmpty()
-                    || statNm.length() > 100
-                    || latText.isEmpty()
-                    || lngText.isEmpty()
-                    || !zcode.matches("[0-9]{2}")) {
+                	    || statId.length() > 8
+                	    || statNm.isEmpty()
+                	    || statNm.length() > 100
+                	    || latText.isEmpty()
+                	    || lngText.isEmpty()
+                	    || !zcode.matches("[0-9]{2}")) {
 
-                    continue;
+                	    // 추가: 제외되는 충전소 정보 확인
+                	    System.out.println("===== 충전소 데이터 제외 =====");
+                	    System.out.println("충전소 ID: " + statId);
+                	    System.out.println("충전소명: " + statNm);
+                	    System.out.println("위도: " + latText);
+                	    System.out.println("경도: " + lngText);
+                	    System.out.println("지역코드: " + zcode);
+
+                	    continue;
                 }
 
                 double lat;
@@ -141,16 +161,25 @@ public class StationImportService {
                     lng = Double.parseDouble(lngText);
 
                 } catch (NumberFormatException e) {
+
+                    System.out.println("좌표 변환 실패: " + statId);
+                    System.out.println("위도: " + latText);
+                    System.out.println("경도: " + lngText);
+
                     continue;
                 }
 
                 // 좌표 유효성 검사
                 if (!Double.isFinite(lat)
-                    || !Double.isFinite(lng)
-                    || Math.abs(lat) > 90
-                    || Math.abs(lng) > 180) {
+                	    || !Double.isFinite(lng)
+                	    || Math.abs(lat) > 90
+                	    || Math.abs(lng) > 180) {
 
-                    continue;
+                	    System.out.println("잘못된 좌표: " + statId);
+                	    System.out.println("위도: " + lat);
+                	    System.out.println("경도: " + lng);
+
+                	    continue;
                 }
 
                 // Station 객체 생성
