@@ -131,26 +131,9 @@
     	margin: 0;
     	line-height: 1;}
 /* 로그인 회원 마이페이지 버튼 */
-.header .mypage-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
+.header .nav-mypage-btn {display: inline-flex; align-items: center; gap: 10px; padding: 4px 12px; min-height: 40px; background: #f0f8f2; border: 1px solid #cbded1; border-radius: 30px; color: #174d31; text-decoration: none; white-space: nowrap;}
 
-    padding: 4px 12px;
-    min-height: 40px;
-
-    background: #f0f8f2;
-    border: 1px solid #cbded1;
-    border-radius: 30px;
-
-    color: #174d31;
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.header .mypage-btn:hover {
-    background: #dcefe3;
-}
+.header .nav-mypage-btn:hover {background: #dcefe3;}
 
 /* 프로필 이미지 */
 .header .profile-img,
@@ -167,7 +150,8 @@
     align-items: center;
     justify-content: center;
 }
-
+.header .profile-img, .header .profile-placeholder {width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%;}
+.header .profile-img {object-fit: cover;}
 </style>
 </head>
 
@@ -216,7 +200,7 @@
 			   <th:block th:if="${session.loginUser != null}">
 			
 			    <a th:href="@{/member/myPage}"
-			       class="mypage-btn"
+			       class="nav-mypage-btn"
 			       th:with="profileUrl=${session.loginUser.profile != null
 			           ? @profileImageUtil.getProfileUrl(session.loginUser.profile)
 			           : null}">
