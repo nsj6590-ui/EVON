@@ -60,8 +60,18 @@ a{text-decoration:none;color:inherit}
 /*메인화면*/
 .backgroundcar{
 	position:relative;
-	/*linear-gradient:색 그라데이션 */
-	background:linear-gradient(115deg,#fafffc 0%,#eff9f1 55%,#e0f1e5 100%);}
+	isolation: isolate;
+    background: #eef8f0;
+    height: clamp(530px, 60vh, 620px);
+    min-height: 530px;
+    --hero-image: url('/png/WinterForestChargingCar.png');
+
+    position: relative;
+    isolation: isolate;
+    background: #eef8f0;
+    height: clamp(530px, 60vh, 620px);
+    min-height: 530px;
+}
 .backgroundcar-picture{
 	position:absolute;
 	right:0;
@@ -141,11 +151,12 @@ a{text-decoration:none;color:inherit}
 justify-content:space-between;
 align-items:end;margin-bottom:17px;gap:20px}
 .section-heading h2{margin:0;font-size:23px;font-weight:850;letter-spacing:-.7px}
-.section-heading p{margin:5px 0 0;color:var(--sub);
-font-size:13px}.text-link{display:inline-flex;
+.section-heading p{margin:5px 0 0;color:var(--sub);font-size:13px}
+.text-link{display:inline-flex;
 align-items:center;gap:5px;
 border:0;background:transparent;color:#368353;
-font-size:13px;font-weight:750;padding:5px}
+font-size:13px;font-weight:750;padding:5px;white-space: nowrap;
+    flex-shrink: 0;margin-left: auto;}
 .text-link:hover{text-decoration:underline}
 .home-grid{display:grid;grid-template-columns:1.08fr 1fr 1.04fr;gap:18px}
 .panel{background:#fff;border:1px solid var(--line);
@@ -153,13 +164,16 @@ border-radius:var(--radius);
 box-shadow:var(--shadow)}
 .home-card{min-height:293px;overflow:hidden}
 .panel-header{padding:19px 21px 14px;display:flex;
-align-items:center;justify-content:space-between;gap:12px}
-.panel-header h3{font-size:17px;
-font-weight:850;
-margin:0;
-display:flex;
-align-items:center;
-gap:9px}
+align-items:center;justify-content:space-between;gap:12px; flex-wrap: wrap;}
+.panel-header h3 {
+    font-size: 17px;
+    font-weight: 850;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+}
 .panel-header 
 .icon{color:var(--green)}
 .list-mini{padding:0 21px 14px;display:grid;gap:0}
@@ -247,18 +261,6 @@ justify-content:center;gap:13px;
     transform: translateX(-3px);
 }
 
-/*화면 비에 따른 css변경사항*/
-@media(max-width:1100px){
-.nav-link{padding:0 9px;font-size:13px}
-.header-in{width:calc(100% - 40px)}
-.wrap{width:calc(100% - 40px)}
-.home-grid{grid-template-columns:repeat(2,1fr)}
-.home-card:last-child{grid-column:span 2}
-.backgroundcar-picture{width:61%;opacity:.75}
-.grid-main-aside{grid-template-columns:minmax(0,1fr) 265px}
-.post-meta{display:none}}
-
-
 @keyframes evPageIn{from{opacity:.22;transform:translateY(12px)}
 to{opacity:1;transform:translateY(0)}}
 @keyframes evRouteLine{
@@ -268,9 +270,9 @@ to{opacity:1;transform:translateY(0)}}
 	100%{opacity:0;width:100%}}
 .main.page-enter{animation:evPageIn .36s cubic-bezier(.2,.75,.35,1) both}
 #transition-line{
-position:fixed;top:76px;left:0;height:3px;width:0;
-background:linear-gradient(90deg,#9ee4b5,#118148);z-index:55;pointer-events:none;
-opacity:0;border-radius:0 20px 20px 0}
+	position:fixed;top:76px;left:0;height:3px;width:0;
+	background:linear-gradient(90deg,#9ee4b5,#118148);z-index:55;pointer-events:none;
+	opacity:0;border-radius:0 20px 20px 0}
 #transition-line.is-active{animation:evRouteLine .5s ease-out forwards}
 @media(max-width:1100px){
 .header-right{gap:8px}.header-right .nav-link{padding:0 9px;font-size:13px}
@@ -308,8 +310,10 @@ opacity:0;border-radius:0 20px 20px 0}
     --hero-search-y:clamp(282px, calc(50vh - 62px), 520px);
     height:max(484px, calc(var(--hero-search-y) + 152px));
   }
-  .backgroundcar-in{height:100%;display:flex;align-items:stretch;justify-content:center}
-  .backgroundcar-copy{height:100%;width:100%;max-width:1170px;position:relative;display:block;padding:0}
+  .backgroundcar-in{
+  	height:100%;display:flex;align-items:stretch;justify-content:center}
+  .backgroundcar-copy{
+  	height:100%;width:100%;max-width:1170px;position:relative;display:block;padding:0}
   
   .backgroundcar .quick-cities{
     position:absolute;top:calc(var(--hero-search-y) + 53px);left:0;right:0;
@@ -349,21 +353,28 @@ opacity:0;border-radius:0 20px 20px 0}
   .backgroundcar-content-group .hero-desc{margin:0 0 22px;font-size:14px;line-height:1.55}}
 
 /* EVI-ON V5: separate intro and search layers, 65% of V4 width, hero-only midpoint, right-side photography. */
-.backgroundcar{height:clamp(530px,60vh,620px);min-height:530px;background:#eef8f0;isolation:isolate}
 .backgroundcar-picture{position:absolute;z-index:-1;inset:0 0 0 auto;width:60%;height:100%;opacity:1;
   background-image:url('assets/hero.webp');background-position:48% center;background-size:cover;background-repeat:no-repeat;
   filter:contrast(1.06) saturate(1.04);-webkit-mask-image:linear-gradient(to right,transparent 0%,transparent 16.67%,rgba(0,0,0,.42) 34%,#000 56%);mask-image:linear-gradient(to right,transparent 0%,transparent 16.67%,rgba(0,0,0,.42) 34%,#000 56%)}
 .backgroundcar-picture::after,
 .backgroundcar-picture::before{display:none;content:none}
-.backgroundcar-in{height:100%;display:flex;align-items:stretch;justify-content:center;text-align:center}
-.backgroundcar .backgroundcar-copy{position:relative;height:100%;width:100%;max-width:none;display:block;padding:0}
-.backgroundcar .backgroundcar-intro{position:absolute;z-index:2;left:50%;top:calc(50% - 63px);width:min(100%,1030px);transform:translate(-50%,-100%);
-  display:flex;flex-direction:column;align-items:center;text-align:center}
+.backgroundcar-in{
+	height:100%;display:flex;align-items:stretch;justify-content:center;text-align:center}
+.backgroundcar .backgroundcar-copy{
+	position:relative;height:100%;width:100%;max-width:none;display:block;padding:0}
+.backgroundcar .backgroundcar-intro{
+	position:absolute;z-index:2;left:50%;top:calc(50% - 63px);
+	width:min(100%,1030px);transform:translate(-50%,-100%);
+	display:flex;flex-direction:column;align-items:center;text-align:center}
 .backgroundcar .backgroundcar-intro .eyebrow{margin:0 0 11px;position:static}
-.backgroundcar .backgroundcar-intro h1{position:static;font-size:clamp(33px,3.5vw,46px);line-height:1.09;margin:0 0 15px;letter-spacing:-2px}
-.backgroundcar .backgroundcar-intro .backgroundcar-desc{position:static;white-space:nowrap;margin:0;font-size:15px;line-height:1.55;color:#344d3e}
-.backgroundcar .backgroundcar-search{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(912.6px,calc(100vw - 64px));height:67px;margin:0;max-width:none}
-.backgroundcar .quick-cities{position:absolute;z-index:3;top:calc(50% + 56px);left:0;right:0;margin:0;display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.backgroundcar .backgroundcar-intro h1{
+	position:static;font-size:clamp(33px,3.5vw,46px);line-height:1.09;margin:0 0 15px;letter-spacing:-2px}
+.backgroundcar .backgroundcar-intro .backgroundcar-desc{
+	position:static;white-space:nowrap;margin:0;font-size:15px;line-height:1.55;color:#344d3e}
+.backgroundcar .backgroundcar-search{
+	position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:min(912.6px,calc(100vw - 64px));height:67px;margin:0;max-width:none}
+.backgroundcar .quick-cities{
+	position:absolute;z-index:3;top:calc(50% + 56px);left:0;right:0;margin:0;display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
 
 /* 화면비에 따른 배너 설정 */
 @media(max-width:1100px){
@@ -373,23 +384,30 @@ opacity:0;border-radius:0 20px 20px 0}
 @media(max-width:760px){
   .backgroundcar{height:auto;min-height:0}
   .backgroundcar-in{height:auto;display:block}
-  .backgroundcar .backgroundcar-copy{height:auto;position:relative;display:flex;flex-direction:column;align-items:center;padding:44px 0 37px}
+  .backgroundcar .backgroundcar-copy{
+  	height:auto;position:relative;display:flex;
+  	flex-direction:column;align-items:center;padding:44px 0 37px}
   .backgroundcar .backgroundcar-intro{position:static;transform:none;width:100%;margin:0 0 29px}
   .backgroundcar .backgroundcar-intro .eyebrow{margin:0 0 10px}
   .backgroundcar .backgroundcar-intro h1{font-size:36px;margin:0 0 15px;line-height:1.13}
-  .backgroundcar .backgroundcar-intro .backgroundcar-desc{white-space:normal;font-size:13px;max-width:100%;line-height:1.65}
-  .backgroundcar .backgroundcar-search{position:static;transform:none;width:100%;height:61px;margin:0}
-  .backgroundcar .quick-cities{position:static;transform:none;width:100%;margin:16px 0 0;justify-content:center;gap:8px}
-  .backgroundcar-picture{width:75%;opacity:.20;-webkit-mask-image:linear-gradient(to right,transparent,#000 70%);mask-image:linear-gradient(to right,transparent,#000 70%)}}
+  .backgroundcar .backgroundcar-intro .backgroundcar-desc{
+  	white-space:normal;font-size:13px;max-width:100%;line-height:1.65}
+  .backgroundcar .backgroundcar-search{
+  	position:static;transform:none;width:100%;height:61px;margin:0}
+  .backgroundcar .quick-cities{
+  	position:static;transform:none;width:100%;margin:16px 0 0;justify-content:center;gap:8px}
+  .backgroundcar-picture{
+  	width:75%;opacity:.20;-webkit-mask-image:linear-gradient(to right,transparent,#000 70%);
+  	mask-image:linear-gradient(to right,transparent,#000 70%)}}
   
-@media(max-width:430px){.backgroundcar .backgroundcar-intro h1{font-size:32px}.backgroundcar .backgroundcar-intro .backgroundcar-desc{font-size:12px}}
+@media(max-width:430px){.backgroundcar .backgroundcar-intro h1{font-size:32px}
+.backgroundcar .backgroundcar-intro .backgroundcar-desc{font-size:12px}}
 
 /* EVI-ON V7: light-green to scenic photograph gradient, and viewport-centered independent search. */
-.backgroundcar{background:#eef8f0}
 .backgroundcar-picture{
   width:60%;
   opacity:1;
-  background-image:url('/png/WInterForestChargingCar.png');
+  background-image:url('/png/WinterForestChargingCar.png');
   background-size:cover;
   background-position:48% center;
   background-repeat:no-repeat;
@@ -423,9 +441,6 @@ opacity:0;border-radius:0 20px 20px 0}
   .backgroundcar .backgroundcar-search{transform:none;margin:0 auto;width:100%;height:61px}}
 
 /* EVI-ON V8 | Seamless photo-background fade: preserve V7 layout, change only scenic layering. */
-.backgroundcar{
-  background-color:#eef8f0;}
-
 .backgroundcar-picture::before{display:none;content:none}
 .backgroundcar-picture::after{
   display:block;
@@ -723,5 +738,4 @@ render();
 })();
 </script>
 </body>
-
 </html>
