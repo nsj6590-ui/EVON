@@ -231,11 +231,11 @@ void findMissingStationsOnPage12() {
 	void repairStationsOnPage12() {
 	
 	    int result = stationImportService.importStationPages(
-	        800, // 페이지당 요청 건수
-	        12,  // 시작 페이지
-	        1    // 1페이지만 저장
+	        800,
+	        554,
+	        Integer.MAX_VALUE
 	    );
-	
-	    System.out.println("충전소 복구 MERGE 건수: " + result);
+	    System.out.println("전국 충전소 상세정보 갱신 완료");
+	    System.out.println("충전소 MERGE 처리 건수: " + result);
 	}
 }

@@ -17,7 +17,15 @@
                 #{statNm} AS stat_nm,
                 #{lat} AS lat,
                 #{lng} AS lng,
-                #{zcode} AS zcode
+                #{zcode} AS zcode,
+                #{addr,jdbcType=VARCHAR} AS addr,
+                #{addrDetail,jdbcType=VARCHAR} AS addr_detail,
+                #{useTime,jdbcType=VARCHAR} AS use_time,
+                #{bnm,jdbcType=VARCHAR} AS bnm,
+                #{busiNm,jdbcType=VARCHAR} AS busi_nm,
+                #{busiCall,jdbcType=VARCHAR} AS busi_call,
+                #{zscode,jdbcType=VARCHAR} AS zscode,
+                #{parkingFree,jdbcType=CHAR} AS parking_free
             FROM dual
         ) a
 
@@ -28,16 +36,24 @@
                 s.stat_nm = a.stat_nm,
                 s.lat = a.lat,
                 s.lng = a.lng,
-                s.zcode = a.zcode
-
+                s.zcode = a.zcode,
+				s.addr = NVL(a.addr, s.addr),
+                s.addr_detail = NVL(a.addr_detail, s.addr_detail),
+                s.use_time = NVL(a.use_time, s.use_time),
+                s.bnm = NVL(a.bnm, s.bnm),
+                s.busi_nm = NVL(a.busi_nm, s.busi_nm),
+                s.busi_call = NVL(a.busi_call, s.busi_call),
+                s.zscode = NVL(a.zscode, s.zscode),
+                s.parking_free = NVL(a.parking_free, s.parking_free)
+                
         WHEN NOT MATCHED THEN
-            INSERT (stat_id, stat_nm, lat, lng, zcode)
+            INSERT (
+            	stat_id, stat_nm, lat, lng, zcode,
+            	addr,addr_detail,use_time,bnm,busi_nm,busi_call,zscode,parking_free
+            )
             VALUES (
-                a.stat_id,
-                a.stat_nm,
-                a.lat,
-                a.lng,
-                a.zcode
+                a.stat_id,a.stat_nm,a.lat,a.lng,a.zcode,
+                a.addr,a.addr_detail,a.use_time,a.bnm,a.busi_nm,a.busi_call,a.zscode,a.parking_free
             )
 
     </update>

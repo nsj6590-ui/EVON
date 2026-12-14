@@ -57,20 +57,27 @@ a{text-decoration:none;color:inherit}
 .strong{font-weight:800}
 .wrap{width:min(1280px,calc(100% - 68px));margin:auto}
 
-/* 검색바 */
-.main{min-height:calc(100vh - 178px)}
-.backgroundcar{position:relative;
-	overflow:hidden;
-	isolation:isolate;
-	background:linear-gradient(115deg,#fafffc 0%,#eff9f1 55%,#e0f1e5 100%);height:410px}
-.backgroundcar-picture{position:absolute;right:0;
+/*메인화면*/
+.backgroundcar{
+	position:relative;
+	/*linear-gradient:색 그라데이션 */
+	background:linear-gradient(115deg,#fafffc 0%,#eff9f1 55%,#e0f1e5 100%);height:410px
+}
+.backgroundcar-picture{
+	position:absolute;
+	right:0;
 	top:0;
 	width:61%;
 	height:100%;
 	background:linear-gradient(90deg,#eef8ef 0%,rgba(238,248,239,0) 35%),
-	url('/png/WinterForestChargingCar.png') center center/cover no-repeat;z-index:-1}
-.backgroundcar-picture:after{content:'';position:absolute;inset:0;
-	background:linear-gradient(90deg,rgba(247,253,248,.77),transparent 38%)}
+	url('/png/WinterForestChargingCar.png') center center/cover no-repeat;z-index:-1
+}
+.backgroundcar-picture:after{
+	content:'';
+	position:absolute;
+	inset:0;
+	background:linear-gradient(90deg,rgba(247,253,248,.77),transparent 38%)
+}
 .backgroundcar-in{height:100%;display:flex;align-items:center}
 .backgroundcar-copy{max-width:670px;padding-top:3px}
 .eyebrow{font-size:13px;letter-spacing:2px;

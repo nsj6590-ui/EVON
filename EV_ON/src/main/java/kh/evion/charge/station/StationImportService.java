@@ -131,7 +131,15 @@ public class StationImportService {
                 String latText = getTagValue(item, "lat");
                 String lngText = getTagValue(item, "lng");
                 String zcode = getTagValue(item, "zcode");
-
+                // 충전소 상세정보 추출
+                String addr = getTagValue(item, "addr");
+                String addrDetail = getTagValue(item, "addrDetail");
+                String useTime = getTagValue(item, "useTime");
+                String bnm = getTagValue(item, "bnm");
+                String busiNm = getTagValue(item, "busiNm");
+                String busiCall = getTagValue(item, "busiCall");
+                String zscode = getTagValue(item, "zscode");
+                String parkingFree = getTagValue(item, "parkingFree");
                 // 필수 데이터 누락 및 길이 검사
                 if (statId.isEmpty()
                 	    || statId.length() > 8
@@ -186,7 +194,14 @@ public class StationImportService {
                 Station station = new Station(
                     statId, statNm, lat, lng, zcode
                 );
-
+                station.setAddr(addr);
+                station.setAddrDetail(addrDetail);
+                station.setUseTime(useTime);
+                station.setBnm(bnm);
+                station.setBusiNm(busiNm);
+                station.setBusiCall(busiCall);
+                station.setZscode(zscode);
+                station.setParkingFree(parkingFree);
                 // 목록에 객체 추가
                 list.add(station);
             }
