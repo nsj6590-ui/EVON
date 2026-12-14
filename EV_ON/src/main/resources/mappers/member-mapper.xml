@@ -66,7 +66,8 @@
 	</update>
 	
 	<select id="selectFavorites" resultType="kh.evion.charge.model.vo.Station">
-	    select s.stat_id, s.stat_nm, s.lat, s.lng, s.zcode
+	    select s.stat_id, s.stat_nm, s.lat, s.lng, s.zcode,
+	           s.addr, s.addr_detail
 	    from favorite f
 	    join stat s on f.stat_id = s.stat_id
 	    where f.id = #{id}
