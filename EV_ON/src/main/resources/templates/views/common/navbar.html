@@ -29,6 +29,8 @@
 		align-items:center;
 		justify-content:space-between;gap:22px}
 		
+	.header a {text-decoration: none;}
+	
 	.logo{
 		display:flex;
 		align-items:center;
@@ -40,27 +42,31 @@
 		font-family: inherit;
 		line-height: 1.55}
 	
-	.header a {text-decoration: none;}
+	/* 메뉴 선택 및 마우스 접근 시 색상 변경 */
+	.header .header-right .nav > a.nav-link:hover,
+	.header .header-right .nav > a.nav-link.active {
+	    color: var(--green);
+	}
 	
-	.header .nav{display:flex;gap:8px;
-		align-items:stretch;
-		height:100%}
-	.nav-link{font-weight:750;
-		font-size:15px;
-		white-space:nowrap;padding:0 16px;
-		border:0;background:transparent;
-		color:#303b33;position:relative}
-	.header .nav-link:hover{color:var(--green);}
+	/* 선택된 메뉴의 하단 표시선 */
+	.header .header-right .nav > a.nav-link.active::after {
+	    content: '';
+	    height: 3px;
+	    background: var(--green);
+	    border-radius: 10px 10px 0 0;
+	    position: absolute;
+	    bottom: 0;
+	    left: 16px;
+	    right: 16px;
+	}
 	
-	.header .nav-link.active{color:var(--green);}
-	
-	.header .nav-link.active::after{
-		content:'';height:3px;
-		background:var(--green);border-radius:10px 10px 0 0;
-		position:absolute;bottom:0;
-		left:16px;
-		right:16px}
-	
+	.header .header-right .nav {
+	    display: flex;
+	    align-items: center;
+	    height: 100%;
+	    gap: 2px;
+	}
+
 	.header-actions{
 		display:flex;gap:9px;
 		align-items:center}
@@ -100,8 +106,6 @@
 	.header .btn.iconbtn{padding:9px}
 	.header .menu-toggle{display:none}
 	.header-right{margin-left:auto;height:100%;display:flex;align-items:center;gap:14px}
-	.header-right .nav{height:100%;align-items:stretch;gap:2px}
-	.header-right .nav-link{padding:0 13px;font-size:14px}
 	.header-actions .login-btn {
 		width: 104px; height: 38px; padding: 0; 
 		font-size: 13px; line-height: 1.55; box-sizing: border-box; 
@@ -168,11 +172,29 @@
     font-size: 13px;
     font-weight: 750;
 }
+
+
+.header .header-right .nav > a.nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 0 13px;
+    
+    font-weight: 750;
+    font-size: 14px;
+    color: #303b33;
+    white-space: nowrap;
+
+    border: 0;
+    background: transparent;
+    position: relative;
+}
 </style>
 </head>
 
 <body>
-	<th:block th:replace="~{views/common/adminSymbol}"></th:block>
+<th:block th:replace="~{views/common/adminSymbol}"></th:block>
 <header class="header" th:fragment="navbar">
 	<div class="header-in">
 		<button type="button" class="logo" aria-label="EVI-ON 홈"
