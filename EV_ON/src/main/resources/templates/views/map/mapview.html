@@ -97,7 +97,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 .count-cell.count-available { background: #e8f5e9; color: #17643d; }
 .count-cell.count-blocked { background: #fff1e5; color: #98450d; }
 .detail-hint { color: var(--muted); font-size: .75rem; margin-top: 8px !important; }
-.detail-warning { color: #85450d; background: #fff4e8; border-radius: 7px; padding: 8px; font-size: .8rem; overflow-wrap: anywhere; }
+.detail-warning { color: #85450d; background: #fff4e8; border-radius: 7px; padding: 8px; font-size: .8rem; overflow-wrap: anywhere; text-align: center;}
 .detail-card .detail-warning { margin-top: 8px !important; }
 .detail-section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 2px 0 0; font-size: .98rem; }
 .charger-list { display: grid; gap: 8px; }
@@ -204,10 +204,10 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 .vehicle-summary {border-color: #c5ddcc;}
 .vehicle-summary .vehicle-connector {margin: 0 0 10px; padding: 0; background: none; border: none;}
 .vehicle-count-grid {grid-template-columns: repeat(2, minmax(0, 1fr));}
-.compatible-filter {margin-top: 12px; padding: 12px; background: #eaf8ef; border: 1px solid #d5e8da; border-radius: 8px;}
-.compatible-filter p {margin: 0 0 8px; color: #167447; font-size: .85rem; font-weight: 700;}
-.compatible-filter label {display: flex; align-items: center; gap: 6px; color: #20332e; font-size: .85rem; font-weight: 700; cursor: pointer;}
-.compatible-filter input {width: 16px; height: 16px; accent-color: #167447; cursor: pointer;}
+.compatible-filter {display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 10px 12px; background: #eaf8ef; border: 1px solid #d5e8da; border-radius: 8px;}
+.compatible-filter p {margin: 0; color: #167447; font-size: .8rem; font-weight: 700;}
+.compatible-filter label {display: flex; align-items: center; gap: 5px; color: #20332e; font-size: .8rem; font-weight: 700; cursor: pointer; white-space: nowrap;}
+.compatible-filter input {width: 16px; height: 16px; margin: 0; accent-color: #167447; cursor: pointer; flex-shrink: 0;}
 	</style>
 </head>
 <body>
@@ -237,8 +237,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 						</fieldset>
 					</form>
 					<section class="compatible-filter" th:if="${loggedIn and compatibleTypes != null and !compatibleTypes.isEmpty()}">
-					    <p th:text="'내 차량 커넥터 : ' + ${memberConnectorType}"></p>
-					    <label><input type="checkbox" id="compatible-only"> 내 차량 호환 충전소만 보기</label>
+					    <p th:text="${memberConnectorType}"></p>
+					    <label><input type="checkbox" id="compatible-only"> 호환만 보기</label>
 					</section>
 					<section id="favorite-panel" th:if="${session.loginUser != null}">
 						<button id="favorite-toggle" type="button" aria-expanded="false" aria-controls="favorite-content"><span><span class="favorite-star">★</span> 내 즐겨찾기 <span id="favorite-count">(-/10)</span></span><span id="favorite-arrow">▾</span></button>
@@ -385,8 +385,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	}
 
 	if(compatibleFilter){
-	    document.querySelector(".compatible-filter p").textContent =
-	        "내 차량 커넥터 : " + types[memberConnectorType];
+	    document.querySelector(".compatible-filter p").textContent = types[memberConnectorType];
 	    compatibleFilter.addEventListener("change", () => {
 	        if(!mapReady) return;
 	        beginSearch();
@@ -687,7 +686,6 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		body.replaceChildren();
 		byId("detail-address").textContent = s.addr ?? "";
 		byId("detail-address").hidden = !s.addr;
-		body.append(overview);
 		if(loggedIn){
 		    if(compatibleTypes.length > 0){
 		        const vehicleSummary = element("div", null, "detail-card vehicle-summary");
@@ -709,7 +707,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		            if(compatibleChargers.length === 0 && unknownChargers.length === 0){
 		                vehicleSummary.append(element(
 		                    "p",
-		                    "내 차량과 호환되는 충전기가 없습니다.",
+		                    "호환되는 충전기가 없습니다.",
 		                    "detail-warning"
 		                ));
 		            }else if(compatibleChargers.length > 0 && availableChargers.length === 0){
@@ -736,6 +734,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		        ));
 		    }
 		}
+		body.append(overview);
 		if (s.total == null) {
 			body.append(element("p", "충전기 정보를 불러오지 못했습니다.", "detail-warning"));
 			return;
