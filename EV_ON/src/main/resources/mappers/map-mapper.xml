@@ -1,12 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kh.evion.map.model.mapper.MapMapper">
+	<sql id="compatibleCondition">
+	    <if test="compatibleTypes != null and !compatibleTypes.isEmpty()">
+	        and exists (
+	            select 1
+	            from charger c
+	            where c.stat_id = stat.stat_id
+	            and c.chger_type in
+	            <foreach collection="compatibleTypes" item="type" open="(" separator="," close=")">
+	                #{type}
+	            </foreach>
+	        )
+	    </if>
+	</sql>
 	<!-- 지도 범위 내 충전소 조회 -->
 	<select id="selectStationsInArea" resultType="kh.evion.charge.model.vo.Station">
 		select stat_id, stat_nm, lat, lng, zcode
 		from stat
 		where lat between #{south} and #{north}
 		and lng between #{west} and #{east}
+		<include refid="compatibleCondition"/>
 		<choose>
 			<when test="zoom &lt;= 12"> and rownum &lt;= 100 </when>
 			<when test="zoom &lt; 15"> and rownum &lt;= 1000 </when>
@@ -28,6 +42,7 @@
 			from stat
 			where lat between -90 and 90
 			and lng between -180 and 180
+			<include refid="compatibleCondition"/>
 		)
 		where region_code in (
 			'11', '12', '26', '27', '28', '29', '30', '31', '36', '41', '43', '44', '46', '47', '48', '50', '51', '52'
@@ -40,19 +55,20 @@
 		from stat
 		where stat_id = #{statId}
 	</select>
-	<!-- 충전소명 검색 -->
+	
 	<select id="searchStation" resultType="kh.evion.charge.model.vo.Station">
-		select stat_id, stat_nm, lat, lng, zcode
-		from (
-			select stat_id, stat_nm, lat, lng, zcode
-			from stat
-			where stat_nm like '%' || #{keyword} || '%'
-			<if test="after != null and after != ''">
-				and stat_id &gt; #{after}
-			</if>
-			order by stat_id
-		)
-		where rownum &lt;= #{rowLimit}
-		order by stat_id
+	    select stat_id, stat_nm, lat, lng, zcode
+	    from (
+	        select stat_id, stat_nm, lat, lng, zcode
+	        from stat
+	        where stat_nm like '%' || #{keyword} || '%'
+	        <include refid="compatibleCondition"/>
+	        <if test="after != null and after != ''">
+	            and stat_id &gt; #{after}
+	        </if>
+	        order by stat_id
+	    )
+	    where rownum &lt;= #{rowLimit}
+	    order by stat_id
 	</select>
 </mapper>

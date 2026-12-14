@@ -204,6 +204,10 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 .vehicle-summary {border-color: #c5ddcc;}
 .vehicle-summary .vehicle-connector {margin: 0 0 10px; padding: 0; background: none; border: none;}
 .vehicle-count-grid {grid-template-columns: repeat(2, minmax(0, 1fr));}
+.compatible-filter {margin-top: 12px; padding: 12px; background: #eaf8ef; border: 1px solid #d5e8da; border-radius: 8px;}
+.compatible-filter p {margin: 0 0 8px; color: #167447; font-size: .85rem; font-weight: 700;}
+.compatible-filter label {display: flex; align-items: center; gap: 6px; color: #20332e; font-size: .85rem; font-weight: 700; cursor: pointer;}
+.compatible-filter input {width: 16px; height: 16px; accent-color: #167447; cursor: pointer;}
 	</style>
 </head>
 <body>
@@ -232,6 +236,10 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 							<div class="search-row"><input id="word" type="search" maxlength="100" placeholder="지역명 또는 주소 입력" required><button class="primary">검색</button></div>
 						</fieldset>
 					</form>
+					<section class="compatible-filter" th:if="${loggedIn and compatibleTypes != null and !compatibleTypes.isEmpty()}">
+					    <p th:text="'내 차량 커넥터 : ' + ${memberConnectorType}"></p>
+					    <label><input type="checkbox" id="compatible-only"> 내 차량 호환 충전소만 보기</label>
+					</section>
 					<section id="favorite-panel" th:if="${session.loginUser != null}">
 						<button id="favorite-toggle" type="button" aria-expanded="false" aria-controls="favorite-content"><span><span class="favorite-star">★</span> 내 즐겨찾기 <span id="favorite-count">(-/10)</span></span><span id="favorite-arrow">▾</span></button>
 						<div id="favorite-content" hidden>
@@ -312,7 +320,10 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	}
 	// 충전소명 검색: STAT 테이블 조회
 	async function requestStationSearch(keyword, after) {
-		const params = new URLSearchParams({ keyword });
+		const params = new URLSearchParams({
+		    keyword,
+		    compatibleOnly: isCompatibleOnly()
+		});
 		if (after) params.set("after", after);
 		const response = await fetch('/map/searchStation?' + params);
 		if (!response.ok) throw new Error("충전소명 조회 실패: " + response.status);
@@ -368,6 +379,22 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	const types = {
 		"01": "DC 차데모", "02": "AC 완속", "03": "DC 차데모 + AC 3상", "04": "DC 콤보", "05": "DC 차데모 + DC 콤보", "06": "DC 차데모 + AC 3상 + DC 콤보", "07": "AC 3상", "08": "DC 콤보(완속)", "09": "NACS", "10": "DC 콤보 + NACS"
 	};
+	const compatibleFilter = byId("compatible-only");
+	function isCompatibleOnly(){
+	    return compatibleFilter?.checked === true;
+	}
+
+	if(compatibleFilter){
+	    document.querySelector(".compatible-filter p").textContent =
+	        "내 차량 커넥터 : " + types[memberConnectorType];
+	    compatibleFilter.addEventListener("change", () => {
+	        if(!mapReady) return;
+	        beginSearch();
+	        drawStations([]);
+	        clearRegions();
+	        refresh(true);
+	    });
+	}
 	function isCompatible(chgerType){
 	    if(!loggedIn || compatibleTypes.length === 0){
 	        return null;
@@ -477,6 +504,9 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		note.hidden = !note.textContent;
 		for (const s of favoriteRows.values()) {
 			listButton(list, "★ " + s.statNm, "", () => {
+				if(mapReady && compatibleFilter?.checked){
+				    compatibleFilter.checked = false;
+				}
 				if (!showLocation(s.lat, s.lng, s.statId)) {
 					alert("충전소 위치를 확인할 수 없습니다.");
 					return;
@@ -926,7 +956,13 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	}
 	// 전국 집계는 지도 중심이나 경계가 바뀌어도 같은 조회다.
 	function areaKey(area) {
-		return area.zoom <= 10 ? "regions" : new URLSearchParams(area).toString();
+		if(area.zoom <= 10){
+			return "regions:" + isCompatibleOnly();
+		}
+		return new URLSearchParams({
+	        ...area,
+	        compatibleOnly: isCompatibleOnly()
+	    }).toString();
 	}
 	// 지도 범위 내 DB 충전소 조회: Station JSON 응답으로 마커와 목록 갱신
 	async function refresh(announce = false) {
@@ -943,8 +979,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			const count = byId("count");
 			count.textContent = "충전소 조회 중";
 			const rows = regional
-				? await requestJson('/map/regions', "지역 집계 조회 실패")
-				: await requestJson('/map/stations?' + lastArea, "충전소 조회 실패");
+				? await requestJson('/map/regions?compatibleOnly=' + isCompatibleOnly(), "지역 집계 조회 실패")
+			    : await requestJson('/map/stations?' + lastArea, "충전소 조회 실패");
 			if (version !== refreshVersion) return;
 			if (regional) {
 				drawRegions(rows);

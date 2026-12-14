@@ -283,4 +283,19 @@ public class MapService {
 		String value = nodes.item(0).getTextContent().trim();
 		return value.isEmpty() ? null : value;
 	}
+	
+	// 지도 범위 내 충전소 조회
+	public List<Station> selectStationsInArea(double south, double north, double west, double east, int zoom, Set<String> compatibleTypes) {
+	    return mapper.selectStationsInArea(south, north, west, east, zoom, compatibleTypes);
+	}
+
+	// 시·도별 충전소 수 조회
+	public List<Map<String, Object>> selectRegionCounts(Set<String> compatibleTypes) {
+	    return mapper.selectRegionCounts(compatibleTypes);
+	}
+
+	// 충전소명 검색
+	public List<Station> searchStation(String keyword, String after, int rowLimit, Set<String> compatibleTypes) {
+	    return mapper.searchStation(keyword, after, rowLimit, compatibleTypes);
+	}
 }

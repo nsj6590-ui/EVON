@@ -2,7 +2,9 @@ package kh.evion.map.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.server.ResponseStatusException;
 
 import jakarta.servlet.http.HttpSession;
 import kh.evion.charge.model.vo.Station;
@@ -35,23 +38,6 @@ public class MapController {
 	    model.addAttribute("compatibleTypes", ConnectorUtil.getCompatibleTypes(connectorType));
 		return "views/map/mapview";
 	}
-	// 지도 범위 내 충전소 조회 (DB만 사용)
-	@ResponseBody
-	@GetMapping("/stations")
-	public List<Station> selectStationsInArea(
-			@RequestParam("south") double south,
-			@RequestParam("north") double north,
-			@RequestParam("west") double west,
-			@RequestParam("east") double east,
-			@RequestParam("zoom") int zoom) {
-		return mService.selectStationsInArea(south, north, west, east, zoom);
-	}
-	// 시·도별 충전소 집계 조회
-	@ResponseBody
-	@GetMapping("/regions")
-	public List<Map<String, Object>> selectRegionCounts() {
-		return mService.selectRegionCounts();
-	}
 	// 선택한 충전소 상세 정보 조회
 	@ResponseBody
 	@GetMapping("/stationDetail")
@@ -68,20 +54,59 @@ public class MapController {
 			@RequestParam("lng") double lng) {
 		return mService.getRoute(statId, lat, lng);
 	}
-	// 충전소명 검색
+	
+	private Set<String> getCompatibleTypes(boolean compatibleOnly, HttpSession session) {
+	    if(!compatibleOnly) {
+	        return Set.of();
+	    }
+	    Member loginUser = (Member)session.getAttribute("loginUser");
+	    if(loginUser == null) {
+	        throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+	    }
+	    Set<String> compatibleTypes = ConnectorUtil.getCompatibleTypes(loginUser.getConnectorType());
+	    if(compatibleTypes.isEmpty()) {
+	        throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+	    }
+	    return compatibleTypes;
+	}
+	
+	@ResponseBody
+	@GetMapping("/stations")
+	public List<Station> selectStationsInArea(
+	        @RequestParam("south") double south,
+	        @RequestParam("north") double north,
+	        @RequestParam("west") double west,
+	        @RequestParam("east") double east,
+	        @RequestParam("zoom") int zoom,
+	        @RequestParam(value = "compatibleOnly", defaultValue = "false") boolean compatibleOnly,
+	        HttpSession session) {
+	    Set<String> compatibleTypes = getCompatibleTypes(compatibleOnly, session);
+	    return mService.selectStationsInArea(south, north, west, east, zoom, compatibleTypes);
+	}
+	
+	@ResponseBody
+	@GetMapping("/regions")
+	public List<Map<String, Object>> selectRegionCounts(
+	        @RequestParam(value = "compatibleOnly", defaultValue = "false") boolean compatibleOnly,
+	        HttpSession session) {
+	    Set<String> compatibleTypes = getCompatibleTypes(compatibleOnly, session);
+	    return mService.selectRegionCounts(compatibleTypes);
+	}
+	
 	@ResponseBody
 	@GetMapping("/searchStation")
 	public ResponseEntity<List<Station>> searchStation(
-			@RequestParam("keyword") String keyword,
-			@RequestParam(value = "after", required = false) String after) {
-		if (keyword.isBlank()) return ResponseEntity.ok(List.of());
-		List<Station> rows = mService.searchStation(keyword.trim(), after, SEARCH_PAGE_SIZE + 1);
-		if (rows.size() <= SEARCH_PAGE_SIZE) return ResponseEntity.ok(rows);
-
-		// 한 건을 더 읽어 다음 페이지가 있을 때만 마지막 표시 ID를 전달
-		List<Station> page = rows.subList(0, SEARCH_PAGE_SIZE);
-		return ResponseEntity.ok()
-				.header("X-Next-Station-Id", page.getLast().getStatId())
-				.body(page);
+	        @RequestParam("keyword") String keyword,
+	        @RequestParam(value = "after", required = false) String after,
+	        @RequestParam(value = "compatibleOnly", defaultValue = "false") boolean compatibleOnly,
+	        HttpSession session) {
+	    if(keyword.isBlank()) return ResponseEntity.ok(List.of());
+	    Set<String> compatibleTypes = getCompatibleTypes(compatibleOnly, session);
+	    List<Station> rows = mService.searchStation(keyword.trim(), after, SEARCH_PAGE_SIZE + 1, compatibleTypes);
+	    if(rows.size() <= SEARCH_PAGE_SIZE) return ResponseEntity.ok(rows);
+	    List<Station> page = rows.subList(0, SEARCH_PAGE_SIZE);
+	    return ResponseEntity.ok()
+	            .header("X-Next-Station-Id", page.getLast().getStatId())
+	            .body(page);
 	}
 }
