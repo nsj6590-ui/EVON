@@ -913,9 +913,19 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		clearStationHover();
 		if (mobileLayout.matches && !panel.classList.contains("expanded")) return;
 		const fragment = document.createDocumentFragment();
-		for (const { row, label, point } of regionMarkers) {
-			listButton(fragment, label, Number(row.stationCount).toLocaleString() + "곳",
-				() => focusRegion(point, row.groupLevel));
+		if (regionMarkers.length) {
+			// 지도 화면의 가로·세로 2배 범위에서 가까운 지역부터 표시
+			const projection = map.getProjection(), center = projection.fromCoordToOffset(map.getCenter());
+			const { width, height } = map.getSize();
+			const nearby = regionMarkers.map(entry => {
+				const p = projection.fromCoordToOffset(entry.point);
+				return { ...entry, dx: p.x - center.x, dy: p.y - center.y };
+			}).filter(p => Math.abs(p.dx) <= width && Math.abs(p.dy) <= height)
+				.sort((a, b) => a.dx ** 2 + a.dy ** 2 - b.dx ** 2 - b.dy ** 2);
+			for (const { row, label, point } of nearby) {
+				listButton(fragment, label, Number(row.stationCount).toLocaleString() + "곳",
+					() => focusRegion(point, row.groupLevel));
+			}
 		}
 		for (const s of stationRows.values()) {
 			if (!s.pinnedOnly) listButton(fragment, s.statNm, "", () => showDetail(s.statId), s.statId);
@@ -1583,7 +1593,9 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 					clearTimeout(autoRefreshTimer);
 					if (dragging) return;
 					autoRefreshTimer = setTimeout(() => {
-						if (mapReady && !dragging && lastArea !== areaKey(getArea())) refresh();
+						if (!mapReady || dragging) return;
+						if (lastArea !== areaKey(getArea())) refresh();
+						else if (regionLevel) renderStationList();
 					}, 300);
 				};
 				naver.maps.Event.addListener(map, "dragstart", () => { dragging = true; clearTimeout(autoRefreshTimer); });
