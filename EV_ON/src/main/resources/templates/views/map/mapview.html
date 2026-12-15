@@ -69,7 +69,13 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 .region-marker strong { font-size: 15px; line-height: 1.3; }
 .region-marker span { font-size: 11px; line-height: 1.3; }
 .location-pin { display: block; width: 15px; height: 15px; border: 2px solid white; border-radius: 50%; background: #2459b8; box-shadow: 0 0 0 3px #286bd444; }
-.tooltip { padding: 5px 10px; font-size: .88rem; }
+/* 마커 미리보기: 충전소명과 설치 대수만 표시 */
+.preview-overlay { position: absolute; transform: translate(-50%, calc(-100% - 32px)); pointer-events: none; }
+.tooltip { position: relative; display: flex; align-items: center; gap: 12px; width: max-content; max-width: min(290px, calc(100vw - 40px)); padding: 10px 13px; border: 1px solid #c5cec7; border-radius: 12px; background: #fff; box-shadow: 0 3px 10px rgba(24, 44, 34, .15); pointer-events: none; white-space: normal; }
+.tooltip::after { content: ''; position: absolute; left: 50%; bottom: -6px; width: 10px; height: 10px; background: #fff; border-right: 1px solid #c5cec7; border-bottom: 1px solid #c5cec7; transform: translateX(-50%) rotate(45deg); }
+.tooltip-name { min-width: 0; color: #111; font: 700 16px/1.35 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; overflow-wrap: anywhere; }
+.tooltip-count { flex: none; display: flex; align-items: baseline; min-height: 25px; padding-left: 12px; border-left: 1px solid var(--line); color: var(--green); font: 700 20px/1.25 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tooltip-count small { font-size: 13px; }
 /* 상세 패널: 검색 목록과 동일한 닫기 버튼, 정보별 카드 */
 .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
 .panel-heading h2 { min-width: 0; margin: 0; overflow-wrap: anywhere; }
@@ -184,14 +190,14 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	#map-dock > * { position: static; max-width: 100%; pointer-events: auto; }
 	#map-dock #message:not(:empty) { position: static; max-width: 100%; width: 100%; overflow-wrap: anywhere; }
 	#map-dock #message:empty { display: none; }
-	#map-dock .map-tools { padding: 0; border: 0; background: transparent; }
-	#locate { width: 48px; height: 48px; border-radius: 50%; padding: 0; font-size: .78rem; font-weight: 700; background: white; box-shadow: 0 2px 8px #182c2222; }
-	#refresh { position: absolute; top: calc(var(--search-height, 150px) + 16px); left: 50%; transform: translateX(-50%); min-height: 44px; border-radius: 22px; white-space: nowrap; background: white; box-shadow: 0 2px 8px #182c2222; }
+	#map-dock .map-tools { padding: 0; border: 0; background: transparent; flex-direction: column-reverse; flex-wrap: nowrap; gap: 8px; }
+	#locate, #refresh { width: 48px; height: 48px; border-radius: 50%; padding: 0; font-size: .78rem; font-weight: 700; white-space: nowrap; background: white; box-shadow: 0 2px 8px #182c2222; }
 }
-/* 화면 높이가 짧으면 재검색을 하단 버튼 옆에 배치 */
+/* 화면 높이가 짧으면 지도 조작 버튼을 가로로 배치 */
 @media (max-width: 660px) and (max-height: 480px) {
-	#refresh { position: static; transform: none; }
+	#map-dock .map-tools { flex-direction: row-reverse; }
 	#map-dock { gap: 4px; padding-bottom: 12px; }
+	#route-result { width: min(270px, calc(100% - 132px)); }
 }
 @keyframes sheet-in { from { transform: translateY(18px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #detail:not([hidden]) { animation: none; } }
@@ -203,10 +209,26 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 .vehicle-summary {border-color: #c5ddcc;}
 .vehicle-summary .vehicle-connector {margin: 0 0 10px; color: #167447; font-size: .85rem; font-weight: 700;}
 .vehicle-count-grid {grid-template-columns: repeat(2, minmax(0, 1fr));}
-.compatible-filter {display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 10px 12px; background: #eaf8ef; border: 1px solid #d5e8da; border-radius: 8px;}
-.compatible-filter p {margin: 0; color: #167447; font-size: .8rem; font-weight: 700;}
-.compatible-filter label {display: flex; align-items: center; gap: 5px; color: #20332e; font-size: .8rem; font-weight: 700; cursor: pointer; white-space: nowrap;}
-.compatible-filter input {width: 16px; height: 16px; margin: 0; accent-color: #167447; cursor: pointer; flex-shrink: 0;}
+#app .compatible-filter {display: block; width: 100%; margin-top: 12px; padding: 10px 12px; background: #eaf8ef; border: 1px solid #d5e8da; border-radius: 8px; color: #167447; font-size: 15px; font-weight: 700; text-align: center; overflow-wrap: anywhere;}
+#app .compatible-filter[aria-pressed="true"] {background: #bce0c6; border-color: #86b696; box-shadow: inset 0 2px 5px rgba(18, 91, 57, .24);}
+#app .compatible-filter:active:not(:disabled) {box-shadow: inset 0 2px 5px rgba(18, 91, 57, .24);}
+/* 모바일: 호환 필터와 즐겨찾기 버튼을 한 줄에, 목록은 전체 너비로 */
+@media (max-width: 660px) {
+	.member-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+	.member-tools:has(.compatible-filter):has(#favorite-panel) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+	.member-tools:has(.compatible-filter, #favorite-panel) { margin-top: 8px; }
+	#app .member-tools .compatible-filter { min-width: 0; min-height: 44px; margin: 0; padding: 6px; font-size: .78rem; }
+	.compatible-filter .connector-detail { display: none; }
+	.member-tools #favorite-panel { display: contents; }
+	#app .member-tools #favorite-toggle { min-width: 0; min-height: 44px; padding: 5px 6px; gap: 3px; justify-content: center; font-size: .78rem; white-space: nowrap; }
+	#favorite-toggle .favorite-prefix { display: none; }
+	#favorite-content { grid-column: 1 / -1; min-width: 0; }
+	#favorite-stations { max-height: min(180px, 24dvh); overflow-y: auto; overscroll-behavior: contain; padding-right: 4px; }
+}
+@media (max-width: 300px) {
+	#app .member-tools #favorite-toggle, #app .member-tools .compatible-filter { font-size: .72rem; }
+	#favorite-toggle .favorite-star { display: none; }
+}
 	</style>
 </head>
 <body>
@@ -235,17 +257,16 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 							<div class="search-row"><input id="word" type="search" maxlength="100" placeholder="지역명 또는 주소 입력" required><button class="primary">검색</button></div>
 						</fieldset>
 					</form>
-					<section class="compatible-filter" th:if="${loggedIn and compatibleTypes != null and !compatibleTypes.isEmpty()}">
-						<p th:text="${memberConnectorType}"></p>
-						<label><input type="checkbox" id="compatible-only"> 호환만 보기</label>
-					</section>
-					<section id="favorite-panel" th:if="${session.loginUser != null}">
-						<button id="favorite-toggle" type="button" aria-expanded="false" aria-controls="favorite-content"><span><span class="favorite-star">★</span> 내 즐겨찾기 <span id="favorite-count">(-/10)</span></span><span id="favorite-arrow">▾</span></button>
-						<div id="favorite-content" hidden>
-							<p id="favorite-message" hidden></p>
-							<ul id="favorite-stations"></ul>
-						</div>
-					</section>
+					<div class="member-tools">
+						<button type="button" class="compatible-filter" id="compatible-only" aria-pressed="false" disabled th:if="${loggedIn and compatibleTypes != null and !compatibleTypes.isEmpty()}">내 커넥터<span class="connector-detail"> : <span id="vehicle-connector-label" th:text="${memberConnectorType}"></span></span></button>
+						<section id="favorite-panel" th:if="${session.loginUser != null}">
+							<button id="favorite-toggle" type="button" aria-expanded="false" aria-controls="favorite-content"><span><span class="favorite-star">★</span> <span class="favorite-prefix">내 </span>즐겨찾기 <span id="favorite-count">(-/10)</span></span><span id="favorite-arrow">▾</span></button>
+							<div id="favorite-content" hidden>
+								<p id="favorite-message" hidden></p>
+								<ul id="favorite-stations"></ul>
+							</div>
+						</section>
+					</div>
 					<!-- 충전소 상세 패널 -->
 					<section id="detail" aria-labelledby="detail-title" hidden>
 						<div class="panel-heading">
@@ -278,7 +299,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			<!-- 지도 조작 -->
 			<div id="map-dock">
 				<p id="message" role="status" aria-live="polite"></p>
-				<div class="map-tools"><button type="button" id="locate" disabled>내 위치</button><button type="button" id="refresh" disabled>이 지역 재검색</button></div>
+				<div class="map-tools"><button type="button" id="locate" disabled>내 위치</button><button type="button" id="refresh" aria-label="이 지역 재검색" title="이 지역 재검색" disabled>재검색</button></div>
 			</div>
 		</div>
 	</div>
@@ -296,6 +317,10 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	// 지도 설정: 사용자 지정 스타일은 필요 시 적용
 	const config = {
 		styleId: "",
+		provinceMaxZoom: 7, // 20km 초과: 시·도 집계
+		metroMaxZoom: 9, // 10~20km: 특별시·광역시만 통합
+		districtMaxZoom: 12, // 일반 시·군 집계 시작 (1km)
+		metroDistrictMaxZoom: 13, // 특별시·광역시 구·군 집계 시작 (500m)
 		searchZoom: 15 // 국내 지도 축척 막대 100m
 	};
 	// 지역명 및 주소 검색: 네이버 Geocoding으로 좌표 조회
@@ -380,14 +405,16 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	};
 	const compatibleFilter = byId("compatible-only");
 	function isCompatibleOnly() {
-		return compatibleFilter?.checked === true;
+		return compatibleFilter?.getAttribute("aria-pressed") === "true";
 	}
 
 	if (compatibleFilter) {
-		document.querySelector(".compatible-filter p").textContent = types[memberConnectorType];
-		compatibleFilter.addEventListener("change", () => {
+		byId("vehicle-connector-label").textContent = types[memberConnectorType] ?? memberConnectorType;
+		compatibleFilter.addEventListener("click", () => {
 			if (!mapReady) return;
+			compatibleFilter.setAttribute("aria-pressed", String(!isCompatibleOnly()));
 			beginSearch();
+			lastStationRows = [];
 			drawStations([]);
 			clearRegions();
 			refresh(true);
@@ -403,7 +430,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		return compatibleTypes.includes(chgerType);
 	}
 	const statuses = { "0": "알 수 없음", "1": "통신 이상", "2": "충전대기", "3": "충전 중", "4": "운영 중지", "5": "점검 중", "6": "예약 중", "9": "상태 미확인" };
-	let map, locationPin, tooltip;
+	let map, locationPin, tooltip, selectedTooltip;
+	let pinnedPreview = null;
 	let detailStationId = null;
 	let favoriteRows = new Map();
 	let favoritesLoaded = false;
@@ -426,10 +454,65 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	let searchFromHome = false;
 	const markers = new Map();
 	let stationRows = new Map();
+	let lastStationRows = []; // 최근 화면 범위에서 조회한 개별 충전소
 	const regionMarkers = [];
 	let regionRows = null;
+	let regionLevel = null;
+	let regionLayoutZoom = null;
+	let displayLevel = null;
+	const metroCodes = new Set(["11", "26", "27", "28", "29", "30", "31"]);
 	const regionNames = {
 		"11": "서울", "12": "전남광주", "26": "부산", "27": "대구", "28": "인천", "29": "광주", "30": "대전", "31": "울산", "36": "세종", "41": "경기", "43": "충북", "44": "충남", "46": "전남", "47": "경북", "48": "경남", "50": "제주", "51": "강원", "52": "전북"
+	};
+	// 한국환경공단 OpenAPI 활용가이드 v1.25: 상세 지역 코드별 명칭
+	const districtNames = {
+		"11110": "종로구", "11140": "중구", "11170": "용산구", "11200": "성동구", "11215": "광진구", "11230": "동대문구",
+		"11260": "중랑구", "11290": "성북구", "11305": "강북구", "11320": "도봉구", "11350": "노원구", "11380": "은평구",
+		"11410": "서대문구", "11440": "마포구", "11470": "양천구", "11500": "강서구", "11530": "구로구", "11545": "금천구",
+		"11560": "영등포구", "11590": "동작구", "11620": "관악구", "11650": "서초구", "11680": "강남구", "11710": "송파구",
+		"11740": "강동구",
+		"12780": "강진군", "12740": "고흥군", "12720": "곡성군", "12330": "광산구", "12190": "광양시", "12730": "구례군",
+		"12170": "나주시", "12270": "남구", "12710": "담양군", "12210": "동구", "12110": "목포시", "12810": "무안군",
+		"12750": "보성군", "12300": "북구", "12240": "서구", "12150": "순천시", "12870": "신안군", "12130": "여수시",
+		"12830": "영광군", "12800": "영암군", "12850": "완도군", "12840": "장성군", "12770": "장흥군", "12860": "진도군",
+		"12820": "함평군", "12790": "해남군", "12760": "화순군",
+		"26110": "중구", "26140": "서구", "26170": "동구", "26200": "영도구", "26230": "부산진구", "26260": "동래구",
+		"26290": "남구", "26320": "북구", "26350": "해운대구", "26380": "사하구", "26410": "금정구", "26440": "강서구",
+		"26470": "연제구", "26500": "수영구", "26530": "사상구", "26710": "기장군",
+		"27110": "중구", "27140": "동구", "27170": "서구", "27200": "남구", "27230": "북구", "27260": "수성구",
+		"27290": "달서구", "27710": "달성군", "27720": "군위군",
+		"28110": "중구", "28140": "동구", "28710": "강화군", "28290": "검단구", "28245": "계양구", "28200": "남동구",
+		"28177": "미추홀구", "28237": "부평구", "28275": "서해구", "28185": "연수구", "28155": "영종구", "28720": "옹진군",
+		"28125": "제물포구",
+		"29110": "동구", "29140": "서구", "29155": "남구", "29170": "북구", "29200": "광산구",
+		"30110": "동구", "30140": "중구", "30170": "서구", "30200": "유성구", "30230": "대덕구",
+		"31110": "중구", "31140": "남구", "31170": "동구", "31200": "북구", "31710": "울주군",
+		"36110": "세종특별자치시",
+		"41110": "수원시", "41130": "성남시", "41150": "의정부시", "41170": "안양시", "41190": "부천시", "41210": "광명시",
+		"41220": "평택시", "41250": "동두천시", "41270": "안산시", "41280": "고양시", "41290": "과천시", "41310": "구리시",
+		"41360": "남양주시", "41370": "오산시", "41390": "시흥시", "41410": "군포시", "41430": "의왕시", "41450": "하남시",
+		"41460": "용인시", "41480": "파주시", "41500": "이천시", "41550": "안성시", "41570": "김포시", "41590": "화성시",
+		"41610": "광주시", "41630": "양주시", "41650": "포천시", "41670": "여주시", "41800": "연천군", "41820": "가평군",
+		"41830": "양평군",
+		"43110": "청주시", "43130": "충주시", "43150": "제천시", "43720": "보은군", "43730": "옥천군", "43740": "영동군",
+		"43745": "증평군", "43750": "진천군", "43760": "괴산군", "43770": "음성군", "43800": "단양군",
+		"44130": "천안시", "44150": "공주시", "44180": "보령시", "44200": "아산시", "44210": "서산시", "44230": "논산시",
+		"44250": "계룡시", "44270": "당진시", "44710": "금산군", "44760": "부여군", "44770": "서천군", "44790": "청양군",
+		"44800": "홍성군", "44810": "예산군", "44825": "태안군",
+		"47110": "포항시", "47130": "경주시", "47150": "김천시", "47170": "안동시", "47190": "구미시", "47210": "영주시",
+		"47230": "영천시", "47250": "상주시", "47280": "문경시", "47290": "경산시", "47720": "군위군", "47730": "의성군",
+		"47750": "청송군", "47760": "영양군", "47770": "영덕군", "47820": "청도군", "47830": "고령군", "47840": "성주군",
+		"47850": "칠곡군", "47900": "예천군", "47920": "봉화군", "47930": "울진군", "47940": "울릉군",
+		"48120": "창원시", "48170": "진주시", "48220": "통영시", "48240": "사천시", "48250": "김해시", "48270": "밀양시",
+		"48310": "거제시", "48330": "양산시", "48720": "의령군", "48730": "함안군", "48740": "창녕군", "48820": "고성군",
+		"48840": "남해군", "48850": "하동군", "48860": "산청군", "48870": "함양군", "48880": "거창군", "48890": "합천군",
+		"50110": "제주시", "50130": "서귀포시",
+		"51110": "춘천시", "51130": "원주시", "51150": "강릉시", "51170": "동해시", "51190": "태백시", "51210": "속초시",
+		"51230": "삼척시", "51720": "홍천군", "51730": "횡성군", "51750": "영월군", "51760": "평창군", "51770": "정선군",
+		"51780": "철원군", "51790": "화천군", "51800": "양구군", "51810": "인제군", "51820": "고성군", "51830": "양양군",
+		"52110": "전주시", "52130": "군산시", "52140": "익산시", "52180": "정읍시", "52190": "남원시", "52210": "김제시",
+		"52710": "완주군", "52720": "진안군", "52730": "무주군", "52740": "장수군", "52750": "임실군", "52770": "순창군",
+		"52790": "고창군", "52800": "부안군",
 	};
 	const mobileLayout = window.matchMedia("(max-width: 660px)");
 	mobileLayout.addEventListener("change", renderStationList);
@@ -465,22 +548,76 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		}
 		markers.get(id)?.setZIndex(selected ? 200 : active ? 100 : 0);
 	}
+	// 선택과 마우스 오버 미리보기는 같은 내용을 사용하되 창은 독립적으로 관리
+	function stationPreview(station) {
+		const content = element("div", null, "tooltip");
+		content.append(element("strong", station.statNm, "tooltip-name"));
+		if (Number.isInteger(station.chargerCount)) {
+			const count = element("span", station.chargerCount, "tooltip-count");
+			count.append(element("small", "대"));
+			content.append(count);
+		}
+		return content;
+	}
+	// InfoWindow는 지도당 하나만 표시되므로 독립적인 사용자 정의 오버레이를 사용한다.
+	function createPreviewOverlay(zIndex) {
+		const overlay = new naver.maps.OverlayView();
+		const root = element("div", null, "preview-overlay");
+		root.style.zIndex = String(zIndex);
+		let anchor = null;
+		overlay.onAdd = function() {
+			this.getPanes().floatPane.appendChild(root);
+		};
+		overlay.draw = function() {
+			if (!this.getMap() || !anchor) return;
+			const point = this.getProjection().fromCoordToOffset(anchor.getPosition());
+			root.style.left = point.x + "px";
+			root.style.top = point.y + "px";
+		};
+		overlay.onRemove = function() { root.remove(); };
+		return {
+			setContent(content) { root.replaceChildren(content); },
+			open(map, marker) {
+				anchor = marker;
+				if (overlay.getMap() !== map) overlay.setMap(map);
+				overlay.draw();
+			},
+			close() {
+				if (overlay.getMap()) overlay.setMap(null);
+				anchor = null;
+			}
+		};
+	}
+	function syncSelectedPreview() {
+		if (!selectedTooltip) return;
+		const id = detailStationId ?? routeStationId;
+		const station = stationRows.get(id), marker = markers.get(id);
+		if (!station || !marker) {
+			if (pinnedPreview) selectedTooltip.close();
+			pinnedPreview = null;
+			return;
+		}
+		if (hoveredStationId === id) clearStationHover(id);
+		if (pinnedPreview?.marker !== marker || pinnedPreview.name !== station.statNm || pinnedPreview.count !== station.chargerCount) {
+			selectedTooltip.setContent(stationPreview(station));
+			pinnedPreview = { marker, name: station.statNm, count: station.chargerCount };
+		}
+		selectedTooltip.open(map, marker);
+	}
 	// 마커와 충전소 목록의 공통 마우스 오버 처리
 	function showStationHover(id) {
 		if (window.matchMedia("(hover: none)").matches) return;
 		const station = stationRows.get(id), marker = markers.get(id);
 		if (!station || !marker) return;
+		if (id === detailStationId || id === routeStationId) {
+			clearStationHover();
+			return;
+		}
 		const previousId = hoveredStationId;
 		hoveredStationId = id;
 		updateMarkerHighlight(previousId);
 		updateMarkerHighlight(id);
-		const content = element("div", null, "tooltip");
-		content.append(element("strong", station.statNm));
-		if (station.addr) content.append(element("div", station.addr));
-		if (Number.isInteger(station.chargerCount)) {
-			content.append(element("div", "설치 충전기 " + station.chargerCount + "대"));
-		}
-		tooltip.setContent(content);
+		tooltip.setContent(stationPreview(station));
 		tooltip.open(map, marker);
 	}
 	function clearStationHover(id = hoveredStationId) {
@@ -507,7 +644,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		note.hidden = !note.textContent;
 		for (const s of favoriteRows.values()) {
 			listButton(list, "★ " + s.statNm, "", () => {
-				if (mapReady && compatibleFilter) compatibleFilter.checked = false;
+				if (mapReady && compatibleFilter) compatibleFilter.setAttribute("aria-pressed", "false");
 				if (!showLocation(s.lat, s.lng, s.statId)) {
 					alert("충전소 위치를 확인할 수 없습니다.");
 					return;
@@ -581,7 +718,12 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("favorite-btn").dataset.statId = "";
 		renderFavorite();
 		updateMarkerHighlight(previousId);
+		syncSelectedPreview();
 		byId("detail").hidden = true;
+		if (mapReady && previousId !== null && previousId !== routeStationId && groupLevel(map.getZoom()) && stationRows.has(previousId)) {
+			drawStations(lastStationRows);
+			renderStationList();
+		}
 	}
 	// 상세 항목 표시
 	function fields(pairs) {
@@ -789,10 +931,15 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("detail-address").hidden = true;
 		const previousId = detailStationId;
 		detailStationId = station.statId;
+		if (previousId !== null && previousId !== detailStationId && groupLevel(map.getZoom())) {
+			drawStations(lastStationRows);
+			renderStationList();
+		}
 		byId("favorite-btn").dataset.statId = station.statId;
 		renderFavorite();
 		updateMarkerHighlight(previousId);
 		updateMarkerHighlight(detailStationId);
+		syncSelectedPreview();
 		const version = ++detailVersion;
 		byId("detail-title").textContent = station.statNm;
 		byId("detail-body").replaceChildren(element("p", "충전기 정보 조회 중"));
@@ -813,17 +960,22 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	function renderStationList() {
 		const panel = byId("station-list");
 		if (panel.hidden || panel.classList.contains("region-select")) return;
-		byId("station-title").textContent = regionRows !== null ? "시·도별 충전소" : "지도 내 충전소";
+		byId("station-title").textContent = regionLevel === "province" ? "시·도별 충전소" : regionLevel === "mixed" ? "시·도 및 상세 지역별 충전소" : regionLevel === "district" ? "상세 지역별 충전소" : regionLevel === "metroDistrict" ? "광역시 구·군 및 개별 충전소" : "지도 내 충전소";
 		clearStationHover();
 		if (mobileLayout.matches && !panel.classList.contains("expanded")) return;
 		const fragment = document.createDocumentFragment();
 		if (regionRows !== null) {
 			for (const r of regionRows) {
-				listButton(fragment, regionNames[r.zcode], Number(r.stationCount).toLocaleString() + "곳",
-					() => map.updateBy(new naver.maps.LatLng(r.lat, r.lng), 13));
+				const level = r.groupLevel;
+				listButton(fragment, regionLabel(r, level), Number(r.stationCount).toLocaleString() + "곳",
+					() => focusRegion(new naver.maps.LatLng(r.lat, r.lng), level));
 			}
-		} else {
-			for (const s of stationRows.values()) listButton(fragment, s.statNm, "", () => showDetail(s.statId), s.statId);
+		}
+		if (regionRows === null || regionLevel === "metroDistrict") {
+			for (const s of stationRows.values()) {
+				if (regionLevel === "metroDistrict" && isMetroRegion(s)) continue;
+				listButton(fragment, s.statNm, "", () => showDetail(s.statId), s.statId);
+			}
 		}
 		byId("stations").replaceChildren(fragment);
 	}
@@ -857,6 +1009,13 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	// 마커 생성/갱신/제거: DB 충전소 위치만 사용
 	function drawStations(rows) {
 		if (!Array.isArray(rows)) throw new Error("충전소 목록 응답 형식을 확인하세요.");
+		const level = groupLevel(map.getZoom());
+		const areaIds = level === "metroDistrict" ? new Set(rows.filter(s => !isMetroRegion(s)).map(s => String(s.statId))) : null;
+		// 집계 대상은 개별 마커 생성 전에 제외한다. 선택·경로 대상만 예외로 유지한다.
+		if (level) {
+			const selected = [...new Set([detailStationId, routeStationId])].map(id => stationRows.get(id)).filter(Boolean);
+			rows = [...rows.filter(s => level === "metroDistrict" && !isMetroRegion(s)), ...selected];
+		}
 		clearStationHover();
 		const nextRows = new Map();
 		for (const station of rows) {
@@ -895,37 +1054,139 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		// 재검색으로 목적지 마커가 목록에서 사라져도 경로의 도착점은 유지
 		if (routeEndPin) routeEndPin.setMap(markers.has(routeStationId) ? null : map);
 		if (detailStationId !== null && !stationRows.has(detailStationId)) closeDetail();
-		return stationRows.size;
+		syncSelectedPreview();
+		return level === "metroDistrict"
+			? [...stationRows.keys()].filter(id => areaIds.has(id)).length
+			: stationRows.size;
 	}
-	// 시·도별 집계 마커 제거
+	function isMetroRegion(row) {
+		return metroCodes.has(String(row?.zcode ?? "").trim());
+	}
+	// 확대 수준에 따라 시·도, 혼합 집계, 상세 지역, 개별 충전소를 선택
+	function groupLevel(zoom) {
+		if (zoom <= config.provinceMaxZoom) return "province";
+		if (zoom <= config.metroMaxZoom) return "mixed";
+		if (zoom <= config.districtMaxZoom) return "district";
+		if (zoom <= config.metroDistrictMaxZoom) return "metroDistrict";
+		return null;
+	}
+	// 기존 /map/regions 응답의 두 집계 단계에서 지역별로 하나만 선택한다.
+	function selectRegionRows(rows, level) {
+		return rows.filter(r => {
+			const metro = isMetroRegion(r);
+			if (level === "metroDistrict" && !metro) return false;
+			const target = level === "mixed" ? (metro ? "province" : "district")
+				: level === "metroDistrict" ? "district" : level;
+			return r.groupLevel === target && readCoordinates(r.lat, r.lng)
+				&& (target !== "district" || (String(r.zscode ?? "").trim() !== "" && String(r.zscode).trim() !== "UNKNOWN"));
+		});
+	}
+	function regionLabel(row, level) {
+		const province = regionNames[row.zcode] || row.zcode || "지역";
+		if (level === "province") return province;
+		return districtNames[row.zscode] || row.zscode;
+	}
+	function focusRegion(point, level) {
+		const zoom = level === "province"
+			? config.districtMaxZoom
+			: Math.max(config.searchZoom, config.metroDistrictMaxZoom + 1);
+		map.updateBy(point, zoom);
+	}
+	// 지역 집계 마커 제거
 	function clearRegions() {
-		for (const marker of regionMarkers) {
+		for (const { marker } of regionMarkers) {
 			naver.maps.Event.clearInstanceListeners(marker);
 			marker.setMap(null);
 		}
 		regionMarkers.length = 0;
+		regionLayoutZoom = null;
 		regionRows = null;
+		regionLevel = null;
 	}
-	// 시·도별 집계 마커 표시
-	function drawRegions(rows) {
+	// 시·도 및 상세 지역에 공통 집계 마커 적용
+	function drawRegions(rows, level) {
 		if (!Array.isArray(rows)) throw new Error("지역 집계 응답 오류");
-		// 길찾기 대상 충전소만 개별 마커로 유지
-		const destination = stationRows.get(routeStationId);
-		drawStations(destination ? [destination] : []);
+		// 개별 충전소와 집계 마커는 독립적으로 갱신한다.
 		clearRegions();
-		regionRows = rows;
-		for (const r of rows) {
+		regionRows = selectRegionRows(rows, level);
+		regionLevel = level;
+		for (const r of regionRows) {
 			const point = new naver.maps.LatLng(r.lat, r.lng);
+			const label = regionLabel(r, r.groupLevel);
 			const content = element("div", null, "region-marker");
-			content.append(element("span", regionNames[r.zcode]),
-				element("strong", Number(r.stationCount).toLocaleString()));
+			content.append(element("span", label === "세종특별자치시" ? "세종" : label));
+			content.append(element("strong", Number(r.stationCount).toLocaleString()));
 			const marker = new naver.maps.Marker({
 				map, position: point, zIndex: 10,
+				title: label,
 				icon: { content, anchor: new naver.maps.Point(33, 33) }
 			});
-			regionMarkers.push(marker);
-			naver.maps.Event.addListener(marker, "click", () => map.updateBy(point, 13));
+			regionMarkers.push({ marker, point, row: r });
+			naver.maps.Event.addListener(marker, "click", () => focusRegion(point, r.groupLevel));
 		}
+		layoutRegionMarkers();
+	}
+	// 지역 마커는 66px 원형이므로 중심 간 72px 간격을 유지한다.
+	// 실제 대표 좌표는 그대로 보존하고 표시 위치만 빈 공간으로 이동한다.
+	function layoutRegionMarkers() {
+		if (!regionMarkers.length) return;
+		const zoom = map.getZoom();
+		if (regionLayoutZoom === zoom) return;
+		const projection = map.getProjection();
+		const gap = 72, step = 18, cells = new Map();
+		const cellKey = (x, y) => x + ":" + y;
+		function isFree(x, y) {
+			const cx = Math.floor(x / gap), cy = Math.floor(y / gap);
+			for (let i = -1; i <= 1; i++) {
+				for (let j = -1; j <= 1; j++) {
+					for (const p of cells.get(cellKey(cx + i, cy + j)) || []) {
+						if ((x - p.x) ** 2 + (y - p.y) ** 2 < gap ** 2) return false;
+					}
+				}
+			}
+			return true;
+		}
+		// 상위 지역 및 충전소 수가 많은 지역을 우선 원래 위치에 배치한다.
+		const ordered = [...regionMarkers].sort((a, b) =>
+			Number(b.row.groupLevel === "province") - Number(a.row.groupLevel === "province")
+			|| Number(b.row.stationCount) - Number(a.row.stationCount)
+			|| String(a.row.zcode).localeCompare(String(b.row.zcode))
+			|| String(a.row.zscode ?? "").localeCompare(String(b.row.zscode ?? "")));
+		for (const { marker, point } of ordered) {
+			const origin = projection.fromCoordToOffset(point);
+			let x = origin.x, y = origin.y;
+			// 가까운 원형 탐색 경로부터 검사하여 다른 마커와 겹치지 않는 위치를 찾는다.
+			if (!isFree(x, y)) {
+				search: for (let radius = step; ; radius += step) {
+					const samples = Math.max(8, Math.ceil(2 * Math.PI * radius / step));
+					for (let i = 0; i < samples; i++) {
+						const angle = 2 * Math.PI * i / samples;
+						const nx = origin.x + Math.cos(angle) * radius;
+						const ny = origin.y + Math.sin(angle) * radius;
+						if (isFree(nx, ny)) { x = nx; y = ny; break search; }
+					}
+				}
+			}
+			const key = cellKey(Math.floor(x / gap), Math.floor(y / gap));
+			if (!cells.has(key)) cells.set(key, []);
+			cells.get(key).push({ x, y });
+			marker.setPosition(x === origin.x && y === origin.y ? point
+				: projection.fromOffsetToCoord(new naver.maps.Point(x, y)));
+		}
+		regionLayoutZoom = zoom;
+	}
+	// 집계 단계가 바뀌는 즉시 이전 단계 마커를 제거하고 이전 응답을 무효화한다.
+	function syncDisplayLevel() {
+		const level = groupLevel(map.getZoom());
+		if (displayLevel === level) return;
+		displayLevel = level;
+		++refreshVersion;
+		lastArea = null;
+		clearRegions();
+		lastStationRows = [];
+		drawStations([...new Set([detailStationId, routeStationId])].map(id => stationRows.get(id)).filter(Boolean));
+		byId("stations").replaceChildren();
+		byId("count").textContent = "충전소 조회 중";
 	}
 	// 현재 화면의 남/서/북/동 경계 계산: DB 조회 범위
 	function getArea() {
@@ -935,9 +1196,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	}
 	// 전국 집계는 지도 중심이나 경계가 바뀌어도 같은 조회다.
 	function areaKey(area) {
-		if (area.zoom <= 10) {
-			return "regions:" + isCompatibleOnly();
-		}
+		const level = groupLevel(area.zoom);
+		if (level && level !== "metroDistrict") return level + ":" + isCompatibleOnly();
 		return new URLSearchParams({
 			...area,
 			compatibleOnly: isCompatibleOnly()
@@ -946,6 +1206,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	// 지도 범위 내 DB 충전소 조회: Station JSON 응답으로 마커와 목록 갱신
 	async function refresh(announce = false) {
 		if (!mapReady) return;
+		syncDisplayLevel();
 		clearTimeout(autoRefreshTimer);
 		const token = navigation;
 		const version = ++refreshVersion;
@@ -953,24 +1214,36 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		try {
 			const area = getArea();
 			lastArea = areaKey(area);
-			const zoom = area.zoom;
-			const regional = zoom <= 10;
+			const level = groupLevel(area.zoom);
 			const count = byId("count");
 			count.textContent = "충전소 조회 중";
-			const rows = regional
-				? await requestJson('/map/regions?compatibleOnly=' + isCompatibleOnly(), "지역 집계 조회 실패")
-				: await requestJson('/map/stations?' + lastArea, "충전소 조회 실패");
-			if (version !== refreshVersion) return;
-			if (regional) {
-				drawRegions(rows);
-				const total = rows.reduce((sum, r) => sum + Number(r.stationCount), 0);
-				count.textContent = "전국 충전소 " + total.toLocaleString() + "곳";
+			const hybrid = level === "metroDistrict";
+			// 500m에서는 광역시 집계와 나머지 화면 내 충전소를 동시에 조회한다.
+			// 같은 단계의 지도 이동은 기존 집계 마커를 재사용한다.
+			const reuseRegions = hybrid && regionLevel === level && !announce;
+			const [regions, stations] = await Promise.all([
+				level && !reuseRegions ? requestJson('/map/regions?compatibleOnly=' + isCompatibleOnly(), "지역 집계 조회 실패") : null,
+				!level || hybrid ? requestJson('/map/stations?' + lastArea, "충전소 조회 실패") : []
+			]);
+			if (version !== refreshVersion || level !== groupLevel(map.getZoom())) return;
+			if (!Array.isArray(stations)) throw new Error("충전소 목록 응답 형식을 확인하세요.");
+			lastStationRows = stations;
+			if (level) {
+				if (!reuseRegions) {
+					if (!Array.isArray(regions) || regions.some(r => r.groupLevel !== "province" && r.groupLevel !== "district")) {
+						throw new Error("지역 집계 응답 형식 불일치: map-mapper.xml 교체 여부를 확인하세요.");
+					}
+					drawRegions(regions, level);
+				}
+				const stationCount = drawStations(stations);
+				const total = regionRows.reduce((sum, r) => sum + Number(r.stationCount), 0);
+				count.textContent = hybrid
+					? "특별시·광역시 전체 " + total.toLocaleString() + "곳 / 지도 내 기타 " + stationCount.toLocaleString() + "곳"
+					: "전국 충전소 " + total.toLocaleString() + "곳";
 			} else {
 				clearRegions();
-				const stationCount = drawStations(rows);
-				const limit = zoom <= 12 ? 100 : zoom < 15 ? 1000 : 0;
-				count.textContent = "충전소 " + stationCount + "곳"
-					+ (limit && stationCount === limit ? " (최대 표시 수)" : "");
+				const stationCount = drawStations(stations);
+				count.textContent = "충전소 " + stationCount + "곳";
 			}
 			if (announce && token === navigation) byId("station-list").hidden = false;
 			renderStationList();
@@ -980,7 +1253,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			console.error(error);
 			lastArea = null;
 			byId("count").textContent = "충전소 조회 실패";
-			if (token === navigation) message("충전소 조회에 실패했습니다. 다시 검색해 주세요.");
+			if (token === navigation) message(error instanceof Error ? error.message : "충전소 조회에 실패했습니다.");
 		}
 	}
 	// 첫 검색이나 위치 요청이 지도를 이동시키지 않았으면 기본 화면을 한 번 채운다.
@@ -1228,8 +1501,12 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		const previousId = routeStationId;
 		routeStationId = null;
 		updateMarkerHighlight(previousId);
+		syncSelectedPreview();
 		byId("route-result").hidden = true;
-		if (regionRows !== null && previousId !== null) drawStations([]);
+		if (mapReady && previousId !== null && groupLevel(map.getZoom()) && stationRows.has(previousId)) {
+			drawStations(lastStationRows);
+			renderStationList();
+		}
 	}
 	async function startRoute() {
 		const station = stationRows.get(detailStationId);
@@ -1260,6 +1537,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			locationPin?.setMap(null);
 			routeStationId = station.statId;
 			updateMarkerHighlight(routeStationId);
+			syncSelectedPreview();
 			routeLine = new naver.maps.Polyline({ map, path, strokeColor: "#00FFAA", strokeOpacity: .95, strokeWeight: 10, clickable: false });
 			const start = new naver.maps.LatLng(origin.lat, origin.lng), goal = new naver.maps.LatLng(station.lat, station.lng);
 			routeStartPin = new naver.maps.Marker({ map, position: start, clickable: false, title: "출발 위치", icon: { content: element("span", null, "location-pin"), anchor: new naver.maps.Point(7, 7) } });
@@ -1314,6 +1592,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		note.hidden = false;
 		note.replaceChildren(element("strong", "지도를 불러오지 못했습니다."), element("p", "네이버 지도 키와 등록된 웹 서비스 URL을 확인하세요."));
 		controls.disabled = byId("refresh").disabled = byId("locate").disabled = true;
+		if (compatibleFilter) compatibleFilter.disabled = true;
 	}
 	window.navermap_authFailure = mapError;
 	function initMap() {
@@ -1321,12 +1600,14 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			map = new naver.maps.Map("map", {
 				center: new naver.maps.LatLng(37.5665, 126.9780), zoom: config.searchZoom, ...(config.styleId ? { gl: true, customStyleId: config.styleId } : {})
 			});
-			tooltip = new naver.maps.InfoWindow({ content: " ", disableAutoPan: true });
+			selectedTooltip = createPreviewOverlay(1);
+			tooltip = createPreviewOverlay(2);
 			naver.maps.Event.once(map, "init", () => {
 				if (window.evonMapAuthFailed) return;
 				mapReady = true;
 				// 지도 이동 완료 후 충전소 마커 자동 갱신
 				let dragging = false;
+				displayLevel = groupLevel(map.getZoom());
 				lastArea = areaKey(getArea());
 				const autoRefresh = () => {
 					clearTimeout(autoRefreshTimer);
@@ -1337,10 +1618,15 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 				};
 				naver.maps.Event.addListener(map, "dragstart", () => { dragging = true; clearTimeout(autoRefreshTimer); });
 				naver.maps.Event.addListener(map, "dragend", () => { dragging = false; autoRefresh(); });
+				naver.maps.Event.addListener(map, "zoom_changed", syncDisplayLevel);
 				naver.maps.Event.addListener(map, "bounds_changed", () => clearTimeout(autoRefreshTimer));
-				naver.maps.Event.addListener(map, "idle", autoRefresh);
+				naver.maps.Event.addListener(map, "idle", () => {
+					layoutRegionMarkers();
+					autoRefresh();
+				});
 				note.hidden = true;
 				controls.disabled = byId("locate").disabled = byId("refresh").disabled = false;
+				if (compatibleFilter) compatibleFilter.disabled = false;
 				const url = new URL(location.href);
 				const incoming = url.searchParams;
 				if (incoming.get("locate") === "1") {
@@ -1368,6 +1654,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	}
 	if (window.evonMapAuthFailed || !window.naver?.maps?.Map) mapError();
 	else initMap();
+
+
 	byId("favorite-btn").addEventListener("click", async function() {
 		if (!favoritePanel) {
 			alert("로그인 후 이용할 수 있는 기능입니다.");

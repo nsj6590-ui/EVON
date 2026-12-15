@@ -28,26 +28,27 @@
 			from stat
 			where lat between #{south} and #{north}
 			and lng between #{west} and #{east}
+			<!-- 500m 축척: 특별시·광역시는 구·군 집계로 표시하므로 개별 조회 제외 -->
+			<if test="zoom == 13">
+				and (trim(zcode) is null or trim(zcode) not in ('11', '26', '27', '28', '29', '30', '31'))
+			</if>
 			<include refid="compatibleCondition"/>
-			<choose>
-				<when test="zoom &lt;= 12"> and rownum &lt;= 100 </when>
-				<when test="zoom &lt; 15"> and rownum &lt;= 1000 </when>
-			</choose>
 		) s
 	</select>
-	<!-- 시·도별 충전소 수 및 대표 좌표 조회 -->
+	<!-- 기존 /map/regions: 시·도 및 상세 지역을 DB에서 함께 집계 -->
 	<select id="selectRegionCounts" resultType="map">
-		select region_code as "zcode",
+		select region_code as "zcode", district_code as "zscode",
+				case when grouping(district_code) = 1 then 'province' else 'district' end as "groupLevel",
 				count(distinct stat_id) as "stationCount",
-				avg(lat) as "lat",
-				avg(lng) as "lng"
+				avg(lat) as "lat", avg(lng) as "lng"
 		from (
 			select stat_id, lat, lng,
 					case trim(zcode)
 						when '42' then '51'
 						when '45' then '52'
 						else trim(zcode)
-					end as region_code
+					end as region_code,
+					trim(zscode) as district_code
 			from stat
 			where lat between -90 and 90
 			and lng between -180 and 180
@@ -56,7 +57,29 @@
 		where region_code in (
 			'11', '12', '26', '27', '28', '29', '30', '31', '36', '41', '43', '44', '46', '47', '48', '50', '51', '52'
 		)
-		group by region_code
+		group by grouping sets ((region_code), (region_code, district_code))
+		having grouping(district_code) = 1 or district_code is not null
+	</select>
+	<!-- 지도 범위 내 상세 지역별 충전소 수 및 대표 좌표 조회 -->
+	<select id="selectDistrictCounts" resultType="map">
+		select region_code as "zcode", district_code as "zscode",
+				count(distinct stat_id) as "stationCount",
+				avg(lat) as "lat", avg(lng) as "lng"
+		from (
+			select stat_id, lat, lng,
+					case trim(zcode)
+						when '42' then '51'
+						when '45' then '52'
+						else trim(zcode)
+					end as region_code,
+					trim(zscode) as district_code
+			from stat
+			where lat between #{south} and #{north}
+			and lng between #{west} and #{east}
+			<include refid="compatibleCondition"/>
+		)
+		where district_code is not null
+		group by region_code, district_code
 	</select>
 	<!-- 선택한 충전소 ID 조회 -->
 	<select id="selectStationById" resultType="kh.evion.charge.model.vo.Station">
