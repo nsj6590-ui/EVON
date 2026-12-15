@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kh.evion.map.model.mapper.MapMapper">
+	<!-- 특별시·광역시 지역 코드 -->
+	<sql id="metroCodes">('11', '26', '27', '28', '29', '30', '31')</sql>
+	<!-- 회원 차량 호환 충전기 보유 조건 -->
 	<sql id="compatibleCondition">
 		<if test="compatibleTypes != null and !compatibleTypes.isEmpty()">
 			and exists (
 				select 1
 				from charger c
-				where c.stat_id = stat.stat_id
+				where c.stat_id = s.stat_id
 				and c.chger_type in
 				<foreach collection="compatibleTypes" item="type" open="(" separator="," close=")">
 					#{type}
@@ -14,7 +17,7 @@
 			)
 		</if>
 	</sql>
-	<!-- 지도 범위 내 충전소 조회 -->
+	<!-- 지도 범위 내 충전소 및 충전기 대수 조회 -->
 	<select id="selectStationsInArea" resultType="map">
 		select s.stat_id as "statId", s.stat_nm as "statNm",
 				s.lat as "lat", s.lng as "lng", s.zcode as "zcode",
@@ -22,85 +25,83 @@
 				(select count(distinct c.chger_id)
 				from charger c
 				where c.stat_id = s.stat_id
-					and (c.chger_type is null or c.chger_type &lt;&gt; '11')) as "chargerCount"
-		from (
-			select stat_id, stat_nm, lat, lng, zcode, addr, zscode
-			from stat
-			where lat between #{south} and #{north}
-			and lng between #{west} and #{east}
-			<!-- 500m 축척: 특별시·광역시는 구·군 집계로 표시하므로 개별 조회 제외 -->
-			<if test="zoom == 13">
-				and (trim(zcode) is null or trim(zcode) not in ('11', '26', '27', '28', '29', '30', '31'))
-			</if>
-			<include refid="compatibleCondition"/>
-		) s
+				and (c.chger_type is null or c.chger_type &lt;&gt; '11')) as "chargerCount"
+		from stat s
+		where s.lat between #{south} and #{north}
+		and s.lng between #{west} and #{east}
+		<!-- 500m 축척의 구·군 집계 대상 제외 -->
+		<if test="zoom == 14">
+			and (trim(s.zcode) is null or trim(s.zcode) not in <include refid="metroCodes"/>)
+		</if>
+		<include refid="compatibleCondition"/>
 	</select>
-	<!-- 기존 /map/regions: 시·도 및 상세 지역을 DB에서 함께 집계 -->
+	<!-- 시·도 및 상세 지역별 충전소 수와 대표 좌표 -->
 	<select id="selectRegionCounts" resultType="map">
 		select region_code as "zcode", district_code as "zscode",
 				case when grouping(district_code) = 1 then 'province' else 'district' end as "groupLevel",
 				count(distinct stat_id) as "stationCount",
 				avg(lat) as "lat", avg(lng) as "lng"
 		from (
-			select stat_id, lat, lng,
-					case trim(zcode)
+			select s.stat_id, s.lat, s.lng,
+					case trim(s.zcode)
 						when '42' then '51'
 						when '45' then '52'
-						else trim(zcode)
+						else trim(s.zcode)
 					end as region_code,
-					trim(zscode) as district_code
-			from stat
-			where lat between -90 and 90
-			and lng between -180 and 180
+					trim(s.zscode) as district_code
+			from stat s
+			where s.lat between -90 and 90
+			and s.lng between -180 and 180
 			<include refid="compatibleCondition"/>
 		)
-		where region_code in (
-			'11', '12', '26', '27', '28', '29', '30', '31', '36', '41', '43', '44', '46', '47', '48', '50', '51', '52'
-		)
+		<choose>
+			<when test="level == 'metroDistrict'">
+				where region_code in <include refid="metroCodes"/>
+			</when>
+			<otherwise>
+				where region_code in (
+					'11', '12', '26', '27', '28', '29', '30', '31', '36', '41', '43', '44', '46', '47', '48', '50', '51', '52'
+				)
+			</otherwise>
+		</choose>
 		group by grouping sets ((region_code), (region_code, district_code))
-		having grouping(district_code) = 1 or district_code is not null
+		<!-- 확대 단계별 집계 대상 -->
+		having (grouping(district_code) = 1 or district_code is not null)
+		<if test="level != 'all'">
+			and (grouping(district_code) = 1 or district_code &lt;&gt; 'UNKNOWN')
+		</if>
+		<choose>
+			<when test="level == 'province'">
+				and grouping(district_code) = 1
+			</when>
+			<when test="level == 'mixed'">
+				and grouping(district_code) = case when region_code in <include refid="metroCodes"/> then 1 else 0 end
+			</when>
+			<when test="level == 'district' or level == 'metroDistrict'">
+				and grouping(district_code) = 0
+			</when>
+		</choose>
 	</select>
-	<!-- 지도 범위 내 상세 지역별 충전소 수 및 대표 좌표 조회 -->
-	<select id="selectDistrictCounts" resultType="map">
-		select region_code as "zcode", district_code as "zscode",
-				count(distinct stat_id) as "stationCount",
-				avg(lat) as "lat", avg(lng) as "lng"
-		from (
-			select stat_id, lat, lng,
-					case trim(zcode)
-						when '42' then '51'
-						when '45' then '52'
-						else trim(zcode)
-					end as region_code,
-					trim(zscode) as district_code
-			from stat
-			where lat between #{south} and #{north}
-			and lng between #{west} and #{east}
-			<include refid="compatibleCondition"/>
-		)
-		where district_code is not null
-		group by region_code, district_code
-	</select>
-	<!-- 선택한 충전소 ID 조회 -->
-	<select id="selectStationById" resultType="kh.evion.charge.model.vo.Station">
-		select stat_id, stat_nm, lat, lng, zcode
-		from stat
-		where stat_id = #{statId}
-	</select>
-
+	<!-- 충전소명 검색 및 다음 페이지 조회 -->
 	<select id="searchStation" resultType="kh.evion.charge.model.vo.Station">
 		select stat_id, stat_nm, lat, lng, zcode, addr, zscode
 		from (
-			select stat_id, stat_nm, lat, lng, zcode, addr, zscode
-			from stat
-			where stat_nm like '%' || #{keyword} || '%'
+			select s.stat_id, s.stat_nm, s.lat, s.lng, s.zcode, s.addr, s.zscode
+			from stat s
+			where s.stat_nm like '%' || #{keyword} || '%'
 			<include refid="compatibleCondition"/>
 			<if test="after != null and after != ''">
-				and stat_id &gt; #{after}
+				and s.stat_id &gt; #{after}
 			</if>
-			order by stat_id
+			order by s.stat_id
 		)
 		where rownum &lt;= #{rowLimit}
 		order by stat_id
+	</select>
+	<!-- 충전소 ID 및 좌표 조회 -->
+	<select id="selectStationById" resultType="kh.evion.charge.model.vo.Station">
+		select stat_id, lat, lng
+		from stat
+		where stat_id = #{statId}
 	</select>
 </mapper>

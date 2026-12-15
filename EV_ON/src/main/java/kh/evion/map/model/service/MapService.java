@@ -1,45 +1,43 @@
 package kh.evion.map.model.service;
-
 import java.io.StringReader;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-
 import javax.xml.XMLConstants;
+import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import org.w3c.dom.Document;
+import org.springframework.web.server.ResponseStatusException;
 import org.w3c.dom.Element;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
-
 import kh.evion.charge.model.vo.Station;
+import kh.evion.common.util.ConnectorUtil;
 import kh.evion.map.model.mapper.MapMapper;
 import kh.evion.map.model.vo.Maps;
 import lombok.RequiredArgsConstructor;
-
+// 지도 조회 및 외부 API 연동
 @Service
 @RequiredArgsConstructor
 public class MapService {
+	private static final int SEARCH_PAGE_SIZE = 20;
 	private final MapMapper mapper;
+	private final RestClient restClient = createRestClient();
+	// 충전기 정보 및 길찾기 인증
 	@Value("${evon.charger.service-key}")
 	private String serviceKey;
-	// 길찾기 인증 정보는 서버 환경변수에서 읽음
 	@Value("${NAVER_MAP_CLIENT_ID:}")
 	private String naverClientId;
 	@Value("${NAVER_MAP_CLIENT_SECRET:}")
 	private String naverClientSecret;
-	private final RestClient restClient = createRestClient();
-	// API 연결 및 응답 대기 시간 설정
+	// API 연결 및 응답 대기 시간
 	private static RestClient createRestClient() {
 		SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
 		factory.setConnectTimeout(3000);
@@ -52,15 +50,18 @@ public class MapService {
 	public List<Map<String, Object>> selectStationsInArea(double south, double north, double west, double east, int zoom, Set<String> compatibleTypes) {
 		return mapper.selectStationsInArea(south, north, west, east, zoom, compatibleTypes);
 	}
-	// 시·도별 충전소 수 조회
-	public List<Map<String, Object>> selectRegionCounts(Set<String> compatibleTypes) {
-		return mapper.selectRegionCounts(compatibleTypes);
+	// 확대 단계별 지역 집계
+	public List<Map<String, Object>> selectRegionCounts(String level, Set<String> compatibleTypes) {
+		return mapper.selectRegionCounts(level, compatibleTypes);
 	}
-	// 충전소명 검색
-	public List<Station> searchStation(String keyword, String after, int rowLimit, Set<String> compatibleTypes) {
-		return mapper.searchStation(keyword, after, rowLimit, compatibleTypes);
+	// 충전소명 검색 및 다음 페이지 확인
+	public Maps.SearchPage searchStation(String keyword, String after, Set<String> compatibleTypes) {
+		List<Station> rows = mapper.searchStation(keyword, after, SEARCH_PAGE_SIZE + 1, compatibleTypes);
+		if (rows.size() <= SEARCH_PAGE_SIZE) return new Maps.SearchPage(rows, null);
+		List<Station> page = rows.subList(0, SEARCH_PAGE_SIZE);
+		return new Maps.SearchPage(page, page.getLast().getStatId());
 	}
-	// 출발지 좌표와 DB의 충전소 좌표로 Directions 5 경로 조회
+	// 네이버 Directions 5 자동차 경로 조회
 	public Map<String, Object> getRoute(String statId, double lat, double lng) {
 		if (!validCoordinates(lat, lng)) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "출발지 좌표 오류");
@@ -90,7 +91,6 @@ public class MapService {
 					.retrieve()
 					.body(new ParameterizedTypeReference<Map<String, Object>>() {});
 		} catch (RestClientException e) {
-			// 외부 API 인증 정보나 응답 본문을 사용자에게 노출하지 않음
 			throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "길찾기 API 조회 실패");
 		}
 		if (response == null || !(response.get("code") instanceof Number code)) {
@@ -99,10 +99,10 @@ public class MapService {
 		if (code.intValue() != 0) {
 			throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "자동차 경로 없음");
 		}
-		// 화면에 필요한 경로 좌표, 거리(m), 시간(ms)만 반환
+		// 경로 좌표 및 거리·소요 시간 확인
 		if (!(response.get("route") instanceof Map<?, ?> routes)
 				|| !(routes.get("traoptimal") instanceof List<?> options) || options.isEmpty()
-				|| !(options.get(0) instanceof Map<?, ?> route)
+				|| !(options.getFirst() instanceof Map<?, ?> route)
 				|| !(route.get("path") instanceof List<?> path) || path.size() < 2
 				|| !(route.get("summary") instanceof Map<?, ?> summary)
 				|| !(summary.get("distance") instanceof Number distance) || distance.longValue() < 0
@@ -111,16 +111,17 @@ public class MapService {
 		}
 		return Map.of("path", path, "distance", distance.longValue(), "duration", duration.longValue());
 	}
+	// 위도 및 경도 유효성 확인
 	private boolean validCoordinates(double lat, double lng) {
 		return Double.isFinite(lat) && Math.abs(lat) <= 90
 				&& Double.isFinite(lng) && Math.abs(lng) <= 180;
 	}
-	// 선택한 충전소의 상세 정보만 API 조회
-	public Maps getStationDetail(String statId) {
+	// 충전소 등록 여부 및 상세 정보 조회
+	public Maps getStationDetail(String statId, String connectorType) {
 		Station station = mapper.selectStationById(statId);
-		return station == null ? null : loadChargerDetail(station.getStatId());
+		return station == null ? null : loadChargerDetail(station.getStatId(), connectorType);
 	}
-	// 충전소 ID를 이용한 충전기 API 호출
+	// 한국환경공단 충전기 정보 조회
 	private String requestChargerInfo(String statId, int pageNo) {
 		return restClient.get()
 				.uri(uri -> uri
@@ -136,93 +137,82 @@ public class MapService {
 				.retrieve()
 				.body(String.class);
 	}
-	// 선택한 충전소의 운영 정보와 충전기 목록 조회
-	private Maps loadChargerDetail(String statId) {
+	// 충전기 목록 및 대표 운영 정보
+	private Maps loadChargerDetail(String statId, String connectorType) {
 		Maps data = new Maps();
 		try {
 			DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
 			factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
 			factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, "");
 			factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "");
-			int pageNo = 1;
-			int totalCount;
-			int received = 0;
+			DocumentBuilder builder = factory.newDocumentBuilder();
 			Set<String> chargerIds = new HashSet<>();
+			int pageNo = 1, received = 0, totalCount;
 			do {
-				String response = requestChargerInfo(statId, pageNo);
-				Document doc = factory.newDocumentBuilder()
-						.parse(new InputSource(new StringReader(response)));
-				Element root = doc.getDocumentElement();
+				String response = requestChargerInfo(statId, pageNo++);
+				Element root = builder.parse(new InputSource(new StringReader(response))).getDocumentElement();
 				if (!"00".equals(getText(root, "resultCode"))) {
 					throw new IllegalStateException("충전기 API 응답 오류");
 				}
 				totalCount = Integer.parseInt(getText(root, "totalCount"));
-				NodeList items = doc.getElementsByTagName("item");
+				NodeList items = root.getElementsByTagName("item");
 				if (items.getLength() == 0 && received < totalCount) {
 					throw new IllegalStateException("충전기 조회 결과 누락");
 				}
 				for (int i = 0; i < items.getLength(); i++) {
 					Element item = (Element) items.item(i);
-					// 요청한 충전소의 정보인지 확인
 					if (!statId.equals(getText(item, "statId"))) {
 						throw new IllegalStateException("충전소 ID 불일치");
 					}
-					// 버스 전용 및 삭제된 충전기 제외
+					// 버스 전용·삭제·중복 충전기 제외
 					String chgerType = getText(item, "chgerType");
-					if ("11".equals(chgerType)
-							|| "Y".equals(getText(item, "delYn"))) {
-						continue;
-					}
+					if ("11".equals(chgerType) || "Y".equals(getText(item, "delYn"))) continue;
 					String chgerId = getText(item, "chgerId");
-					if (chgerId == null) {
-						throw new IllegalStateException("충전기 ID 누락");
-					}
-					// 중복 충전기 제외
-					if (!chargerIds.add(chgerId)) {
-						continue;
-					}
-					Maps.Charger charger = new Maps.Charger();
-					charger.setChgerId(chgerId);
-					charger.setChgerType(chgerType);
-					charger.setOutput(getText(item, "output"));
-					charger.setMethod(getText(item, "method"));
-					charger.setStat(getText(item, "stat"));
-					charger.setStatUpdDt(getText(item, "statUpdDt"));
-					charger.setLastTsdt(getText(item, "lastTsdt"));
-					charger.setLastTedt(getText(item, "lastTedt"));
-					charger.setNowTsdt(getText(item, "nowTsdt"));
-					charger.setYear(getText(item, "year"));
-					charger.setTrafficYn(getText(item, "trafficYn"));
-					charger.setAddrDetail(getText(item, "addrDetail"));
-					charger.setLocation(getText(item, "location"));
-					charger.setFloorNum(getText(item, "floorNum"));
-					charger.setFloorType(getText(item, "floorType"));
-					charger.setUseTime(getText(item, "useTime"));
-					charger.setParkingFree(getText(item, "parkingFree"));
-					charger.setLimitYn(getText(item, "limitYn"));
-					charger.setLimitDetail(getText(item, "limitDetail"));
-					charger.setNote(getText(item, "note"));
-					charger.setBusiNm(getText(item, "busiNm"));
-					charger.setBnm(getText(item, "bnm"));
-					charger.setBusiCall(getText(item, "busiCall"));
-					charger.setAddr(getText(item, "addr"));
-					if (data.getChargers().isEmpty()) copyStationInfo(data, charger);
-					data.getChargers().add(charger);
+					if (chgerId == null) throw new IllegalStateException("충전기 ID 누락");
+					if (chargerIds.add(chgerId)) data.getChargers().add(readCharger(item, chgerId, chgerType));
 				}
 				received += items.getLength();
-				pageNo++;
 			} while (received < totalCount);
-			// 제외 후 남은 충전기를 기준으로 집계
-			checkAvailability(data);
 		} catch (Exception e) {
-			// 실패한 상세 조회의 부분 결과를 버리고 미확인으로 반환
+			// 조회 실패 시 부분 결과 폐기
 			System.err.println("충전기 정보 조회 실패: " + statId + " (" + e.getClass().getSimpleName() + ")");
 			if (e instanceof IllegalStateException) System.err.println("오류 내용: " + e.getMessage());
 			return new Maps();
 		}
+		if (!data.getChargers().isEmpty()) copyStationInfo(data, data.getChargers().getFirst());
+		summarizeChargers(data, connectorType);
 		return data;
 	}
-	// 필터를 통과한 첫 충전기의 운영 정보를 충전소 대표값으로 사용
+	// 개별 충전기 정보 변환
+	private Maps.Charger readCharger(Element item, String chgerId, String chgerType) {
+		Maps.Charger charger = new Maps.Charger();
+		charger.setChgerId(chgerId);
+		charger.setChgerType(chgerType);
+		charger.setOutput(getText(item, "output"));
+		charger.setMethod(getText(item, "method"));
+		charger.setStat(getText(item, "stat"));
+		charger.setStatUpdDt(getText(item, "statUpdDt"));
+		charger.setLastTsdt(getText(item, "lastTsdt"));
+		charger.setLastTedt(getText(item, "lastTedt"));
+		charger.setNowTsdt(getText(item, "nowTsdt"));
+		charger.setYear(getText(item, "year"));
+		charger.setTrafficYn(getText(item, "trafficYn"));
+		charger.setAddrDetail(getText(item, "addrDetail"));
+		charger.setLocation(getText(item, "location"));
+		charger.setFloorNum(getText(item, "floorNum"));
+		charger.setFloorType(getText(item, "floorType"));
+		charger.setUseTime(getText(item, "useTime"));
+		charger.setParkingFree(getText(item, "parkingFree"));
+		charger.setLimitYn(getText(item, "limitYn"));
+		charger.setLimitDetail(getText(item, "limitDetail"));
+		charger.setNote(getText(item, "note"));
+		charger.setBusiNm(getText(item, "busiNm"));
+		charger.setBnm(getText(item, "bnm"));
+		charger.setBusiCall(getText(item, "busiCall"));
+		charger.setAddr(getText(item, "addr"));
+		return charger;
+	}
+	// 첫 유효 충전기의 대표 운영 정보
 	private void copyStationInfo(Maps station, Maps.Charger charger) {
 		station.setAddr(charger.getAddr());
 		station.setAddrDetail(charger.getAddrDetail());
@@ -238,36 +228,48 @@ public class MapService {
 		station.setFloorNum(charger.getFloorNum());
 		station.setFloorType(charger.getFloorType());
 	}
-	// 충전기 상태 및 대수 집계
-	private void checkAvailability(Maps data) {
-		int available = 0;
-		int blocked = 0;
-		int total = data.getChargers().size();
+	// 충전 가능 여부 및 차량 호환 대수 집계
+	private void summarizeChargers(Maps data, String connectorType) {
+		Set<String> types = ConnectorUtil.getCompatibleTypes(connectorType);
+		int available = 0, blocked = 0;
+		int compatible = 0, compatibleAvailable = 0, compatibilityUnknown = 0;
 		for (Maps.Charger charger : data.getChargers()) {
 			String stat = charger.getStat();
-			if ("2".equals(stat)) {
+			boolean ready = "2".equals(stat);
+			if (ready) {
 				available++;
 				charger.setAvailability("AVAILABLE");
-			} else if ("3".equals(stat)
-					|| "4".equals(stat)
-					|| "5".equals(stat)
-					|| "6".equals(stat)) {
+			} else if ("3".equals(stat) || "4".equals(stat) || "5".equals(stat) || "6".equals(stat)) {
 				blocked++;
 				charger.setAvailability("BLOCKED");
 			}
+			if (types.isEmpty()) continue;
+			String type = charger.getChgerType();
+			if (!ConnectorUtil.isValidCharger(type)) {
+				compatibilityUnknown++;
+				continue;
+			}
+			boolean matches = types.contains(type);
+			charger.setCompatible(matches);
+			if (matches) {
+				compatible++;
+				if (ready) compatibleAvailable++;
+			}
 		}
-		boolean known = total > 0 && available + blocked == total;
+		int total = data.getChargers().size();
 		data.setTotal(total);
 		data.setAvailableCount(available);
 		data.setBlockedCount(blocked);
 		data.setUnknownCount(total - available - blocked);
-		if (available > 0) {
-			data.setAvailability("AVAILABLE");
-		} else if (known) {
-			data.setAvailability("BLOCKED");
+		if (available > 0) data.setAvailability("AVAILABLE");
+		else if (total > 0 && blocked == total) data.setAvailability("BLOCKED");
+		if (!types.isEmpty()) {
+			data.setCompatibleCount(compatible);
+			data.setCompatibleAvailableCount(compatibleAvailable);
+			data.setCompatibilityUnknownCount(compatibilityUnknown);
 		}
 	}
-	// XML 항목의 값 추출
+	// XML 항목 추출
 	private String getText(Element element, String name) {
 		NodeList nodes = element.getElementsByTagName(name);
 		if (nodes.getLength() == 0) {
