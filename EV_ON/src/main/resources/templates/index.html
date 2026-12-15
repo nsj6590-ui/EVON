@@ -4,13 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>EVI-ON | 충전은 가깝게, 선택은 똑똑하게</title>
-</head>
-<body>
-	<!-- 상단바 관련 css파일 가져오기 -->
-	<header th:replace="~{views/common/navbar :: navbar}"></header>
-	<th:block th:replace="~{views/common/navbar :: navbarStyles}"></th:block>
-	<th:block th:replace="~{views/common/adminSymbol}"></th:block>
-	
 <style>
 :root{
 	--forest:#0a4329;
@@ -342,6 +335,13 @@ align-items:end;margin-bottom:17px;gap:20px}
     }
 }
 </style>
+</head>
+<body>
+	<!-- 상단바 관련 css파일 가져오기 -->
+	<header th:replace="~{views/common/navbar :: navbar}"></header>
+	<th:block th:replace="~{views/common/navbar :: navbarStyles}"></th:block>
+	<th:block th:replace="~{views/common/adminSymbol}"></th:block>
+
 <div id="transition-line" aria-hidden="true"></div>
 <main id="app" class="main" th:data-map-url="@{/map/mapview}"></main>
 
@@ -374,11 +374,10 @@ align-items:end;margin-bottom:17px;gap:20px}
 	                 M13 23L24 12L35 23
 	                 M12 7H36"/>
 	    </svg>
-
 	</button>
-
-
-<script th:inline="none">(()=>{'use strict';
+<script th:src="@{/js/common/location.js}"></script>
+<script th:inline="none">(()=>{
+	'use strict';
 const $=s=>document.querySelector(s);
 const mapUrl = $('#app').dataset.mapUrl || '/map/mapview';
 const icon=(n,cls='')=>`
@@ -415,7 +414,7 @@ const home=()=>`
 		<div class="backgroundcar-copy">
 			<div class="backgroundcar-intro">
 				<div class="eyebrow">SMART EV CHARGING PLATFORM</div>
-					<h1>전기차 충전,</br><span>더 쉽고 스마트하게.</span></h1>
+					<h1>전기차 충전,<br><span>더 쉽고 스마트하게.</span></h1>
 					<p class="backgroundcar-desc">전국 충전소 정보부터 전기차 생활 팁까지, EVI-ON에서 한눈에 확인하세요.</p>
 				</div>
 				
