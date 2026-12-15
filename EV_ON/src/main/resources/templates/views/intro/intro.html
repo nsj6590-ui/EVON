@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -6,14 +7,14 @@
 <title>이브이온 소개 | EVI-ON</title>
 <style>
     * {box-sizing: border-box;}
-	body {margin: 0; background: #fbfdfb; color: #17271c; font: 15px/1.55 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;}    button {font: inherit;}
-    .about-hero {background: linear-gradient(115deg, #edf6ef 0%, #f8fbf9 72%, #e9f3ee 100%); border-bottom: 1px solid #e0ebe3;}
-	.hero-inner {max-width: 1200px; min-height: 160px; margin: 0 auto; padding: 20px 30px; display: flex; align-items: center; justify-content: space-between; gap: 24px; overflow: hidden;}
+	body {margin: 0; background: #fbfdfb; color: #17271c; font: 15px/1.55 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;}    
+	.about-hero {background: linear-gradient(115deg, #edf6ef 0%, #f8fbf9 72%, #e9f3ee 100%); border-bottom: 1px solid #e0ebe3;}
+    .hero-inner {max-width: 1200px; min-height: 160px; margin: 0 auto; padding: 20px 30px; display: flex; align-items: center; justify-content: space-between; gap: 24px; overflow: hidden;}
     .eyebrow {margin: 0 0 7px; color: #158249; font-size: 12px; font-weight: 800; letter-spacing: 2px;}
     .hero-inner h1 {margin: 0; color: #204735; font-size: 36px; letter-spacing: -2px; line-height: 1.3;}
     .hero-inner p:last-child {margin: 14px 0 0; color: #61776a; font-size: 15px;}
-	.hero-art {width: 280px; height: 120px; flex-shrink: 0;}    
-	.about-wrap {display: flex; align-items: flex-start; max-width: 1200px; margin: 0 auto; padding: 40px 30px 70px; gap: 30px;}
+    .hero-art {width: 280px; height: 120px; flex-shrink: 0;}
+    .about-wrap {display: flex; align-items: flex-start; max-width: 1200px; margin: 0 auto; padding: 40px 30px 70px; gap: 30px;}
     .about-sidebar {width: 230px; flex-shrink: 0; background: #fff; border: 1px solid #e1eae4; border-radius: 14px; padding: 22px 13px 14px; position: sticky; top: 24px;}
     .sidebar-title {padding: 0 12px 15px; margin: 0 0 8px; border-bottom: 1px solid #edf1ee; font-size: 19px; letter-spacing: -0.7px;}
     .tab-btn {display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; margin: 3px 0; padding: 13px 12px; border: 0; border-radius: 8px; background: #fff; color: #53675c; text-align: left; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .18s, color .18s;}
@@ -34,7 +35,6 @@
     .section-head h2 {margin: 0 0 5px; font-size: 27px; letter-spacing: -1px; line-height: 1.45;}
     .section-head p {margin: 0; color: #75857b; font-size: 14px;}
     .intro-banner {position: relative; overflow: hidden; padding: 29px 28px; background: linear-gradient(125deg, #edf6ef, #f8fbf8); border: 1px solid #e0eee4; border-radius: 12px;}
-    .intro-banner::after {content: ""; position: absolute; width: 180px; height: 180px; border: 28px solid #e2efe5; border-radius: 50%; right: -62px; bottom: -102px; pointer-events: none;}
     .intro-banner h3 {position: relative; z-index: 1; margin: 0 0 11px; color: #245e40; font-size: 25px; letter-spacing: -1.1px; line-height: 1.4;}
     .intro-banner p {position: relative; z-index: 1; margin: 0; max-width: 610px; color: #52695b; line-height: 1.85;}
     .sub-heading {margin: 29px 0 13px; font-size: 19px; letter-spacing: -.5px;}
@@ -46,7 +46,7 @@
     .info-card h3 {margin: 0 0 5px; font-size: 16px; letter-spacing: -.4px;}
     .info-card p {margin: 0; font-size: 13px; color: #6c7e72; line-height: 1.75; overflow-wrap: anywhere;}
     #intro .info-card {transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;}
-	#intro .info-card:hover {transform: translateY(-4px); box-shadow: 0 8px 20px rgba(32,51,46,.08); border-color: var(--feature-border);}
+    #intro .info-card:hover {transform: translateY(-4px); box-shadow: 0 8px 20px rgba(32,51,46,.08); border-color: var(--feature-border);}
     .about-action {display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 20px; margin-top: 25px; background: #f7faf8; border: 1px solid #e6eee8; border-radius: 10px;}
     .about-action p {margin: 0; color: #53675c; font-size: 14px; font-weight: 600;}
     .about-link {display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 15px; color: #fff; background: #158249; border: 0; border-radius: 7px; font-size: 13px; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer;}
@@ -93,513 +93,466 @@
         .tab-content.active {animation: none;}
         .tab-btn {transition: none;}
     }
-	.about-stage {position: relative; isolation: isolate; overflow: hidden;}
-	.about-wrap {position: relative; z-index: 1;}
-	.side-decoration {position: absolute; color: #198754; opacity: .25; pointer-events: none; z-index: 0;}
-	.side-decoration svg {display: block; width: 100%; height: auto;}
-	.side-left {width: min(260px, calc((100% - 1200px) / 2 - 40px)); left: 2%; top: 160px; transform: rotate(-12deg);}
-	.side-car {width: min(280px, calc((100% - 1200px) / 2 - 40px)); right: 2%; top: 160px; transform: rotate(-7deg);}
-	@media (max-width: 1450px) {
-	    .side-decoration {display: none;}
-	}
-	#features .info-card {background: #fff; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;}
-	#features .info-card:hover {transform: translateY(-4px); box-shadow: 0 8px 20px rgba(32,51,46,.08); border-color: var(--feature-border);}
-	#features .icon-box {background: var(--feature-bg); color: var(--feature-color); margin-bottom: 0; flex-shrink: 0;}
-	#intro .icon-box {background: var(--feature-bg); color: var(--feature-color);}
-	.feature-top {display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 58px; margin-bottom: 4px;}
-	.feature-art {width: 125px; height: 70px; max-width: 55%; flex-shrink: 0; margin-top: -9px; pointer-events: none; transition: transform .2s ease;}
-	.feature-art svg {display: block; width: 100%; height: 100%;}
-	#features .info-card:hover .feature-art {transform: scale(1.06);}
-	.feature-map {--feature-color: #397dbb; --feature-bg: #eaf3fd; --feature-border: #b9d3eb;}
-	.feature-charge {--feature-color: #b87520; --feature-bg: #fff4df; --feature-border: #e9cda0;}
-	.feature-car {--feature-color: #398b65; --feature-bg: #e9f5ed; --feature-border: #b8d9c5;}
-	.feature-star {--feature-color: #a77a13; --feature-bg: #fff8df; --feature-border: #e7d39b;}
-	.feature-chat {--feature-color: #8270be; --feature-bg: #f1edfa; --feature-border: #d2c6e9;}
-	.feature-book {--feature-color: #278587; --feature-bg: #e6f5f5; --feature-border: #b4dddd;}
-	@media (max-width: 640px) {
-	    .feature-art {width: 105px; height: 60px; margin-top: -4px;}
-	}
-	@media (prefers-reduced-motion: reduce) {
-	    #features .info-card, .feature-art {transition: none;}
-	    #features .info-card:hover, #features .info-card:hover .feature-art {transform: none;}
-	}
-	#guide .step {display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 0; border-bottom: 1px solid #e9efea;}
-	#guide .step-left {display: flex; align-items: flex-start; gap: 17px; flex: 1; min-width: 0;}
-	#guide .step-body {flex: 1; min-width: 0;}
-	#guide .step-number {display: flex; justify-content: center; align-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 50%; background: var(--feature-bg); color: var(--feature-color); font-weight: 800; font-size: 14px;}
-	#guide .step h3 {margin: 0 0 3px; font-size: 17px; color: #20332e;}
-	#guide .step p {margin: 0; color: #677b6e; font-size: 14px;}
-	#guide .step-art {display: flex; align-items: center; justify-content: center; width: 150px; min-width: 150px; height: 86px; flex-shrink: 0;}
-	#guide .step-art svg {display: block; width: 100%; height: 100%;}
-	#guide .step:hover .step-art {transform: scale(1.04);}
-	#guide .step-art {transition: transform .2s ease;}
-	#guide .step.feature-map h3 {color: #397dbb;}
-	#guide .step.feature-charge h3 {color: #b87520;}
-	#guide .step.feature-car h3 {color: #398b65;}
-	#guide .step.feature-star h3 {color: #a77a13;}
-	#guide .step.feature-book h3 {color: #278587;}
-	@media (max-width: 760px) {
-	    #guide .step {align-items: flex-start; gap: 14px;}
-	    #guide .step-art {display: none;}
-	}
-	#intro .feature-heading {display: flex; align-items: center; gap: 10px; margin-bottom: 10px;}
-	#intro .feature-heading .icon-box {margin-bottom: 0; flex-shrink: 0;}
-	#intro .feature-heading h3 {margin: 0;}
+    .about-stage {position: relative; isolation: isolate; overflow: hidden;}
+    .about-wrap {position: relative; z-index: 1;}
+    .side-decoration {position: absolute; color: #198754; opacity: .23; pointer-events: none; z-index: 0;}
+    .side-decoration svg {display: block; width: 100%; height: auto;}
+    .side-left {width: min(260px, calc((100% - 1200px) / 2 - 40px)); left: 2%; top: 160px;}
+    .side-car {width: min(280px, calc((100% - 1200px) / 2 - 40px)); right: 2%; top: 160px;}
+    @media (max-width: 1450px) {
+        .side-decoration {display: none;}
+    }
+    #features .info-card {background: #fff; transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;}
+    #features .info-card:hover {transform: translateY(-4px); box-shadow: 0 8px 20px rgba(32,51,46,.08); border-color: var(--feature-border);}
+    #features .icon-box {background: var(--feature-bg); color: var(--feature-color); margin-bottom: 0; flex-shrink: 0;}
+    #intro .icon-box {background: var(--feature-bg); color: var(--feature-color);}
+    .feature-top {display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; min-height: 58px; margin-bottom: 4px;}
+    .feature-art {width: 125px; height: 70px; color: var(--feature-color); max-width: 55%; flex-shrink: 0; margin-top: -9px; pointer-events: none; transition: transform .2s ease;}
+    .feature-art svg {display: block; width: 100%; height: 100%;}
+    #features .info-card:hover .feature-art {transform: translateY(-2px);}
+    .feature-map {--feature-color: #397dbb; --feature-bg: #eaf3fd; --feature-border: #b9d3eb;}
+    .feature-charge {--feature-color: #b87520; --feature-bg: #fff4df; --feature-border: #e9cda0;}
+    .feature-car {--feature-color: #398b65; --feature-bg: #e9f5ed; --feature-border: #b8d9c5;}
+    .feature-star {--feature-color: #a77a13; --feature-bg: #fff8df; --feature-border: #e7d39b;}
+    .feature-chat {--feature-color: #8270be; --feature-bg: #f1edfa; --feature-border: #d2c6e9;}
+    .feature-book {--feature-color: #278587; --feature-bg: #e6f5f5; --feature-border: #b4dddd;}
+    @media (max-width: 640px) {
+        .feature-art {width: 105px; height: 60px; margin-top: -4px;}
+    }
+    @media (prefers-reduced-motion: reduce) {
+        #features .info-card, .feature-art {transition: none;}
+        #features .info-card:hover, #features .info-card:hover .feature-art {transform: none;}
+    }
+    #guide .step {display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 18px 0; border-bottom: 1px solid #e9efea;}
+    #guide .step-left {display: flex; align-items: flex-start; gap: 17px; flex: 1; min-width: 0;}
+    #guide .step-body {flex: 1; min-width: 0;}
+    #guide .step-number {display: flex; justify-content: center; align-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 9px; background: var(--feature-bg); color: var(--feature-color); font-weight: 800; font-size: 14px;}
+    #guide .step h3 {margin: 0 0 3px; font-size: 17px; color: #20332e;}
+    #guide .step p {margin: 0; color: #677b6e; font-size: 14px;}
+    #guide .step-art {display: flex; align-items: center; justify-content: center; width: 150px; min-width: 150px; height: 86px; color: var(--feature-color); flex-shrink: 0;}
+    #guide .step-art svg {display: block; width: 100%; height: 100%;}
+    #guide .step:hover .step-art {transform: translateY(-2px);}
+    #guide .step-art {transition: transform .2s ease;}
+    #guide .step.feature-map h3 {color: #397dbb;}
+    #guide .step.feature-charge h3 {color: #b87520;}
+    #guide .step.feature-car h3 {color: #398b65;}
+    #guide .step.feature-star h3 {color: #a77a13;}
+    #guide .step.feature-book h3 {color: #278587;}
+    @media (max-width: 760px) {
+        #guide .step {align-items: flex-start; gap: 14px;}
+        #guide .step-art {display: none;}
+    }
+    #intro .feature-heading {display: flex; align-items: center; gap: 10px; margin-bottom: 10px;}
+    #intro .feature-heading .icon-box {margin-bottom: 0; flex-shrink: 0;}
+    #intro .feature-heading h3 {margin: 0;}
 </style>
 <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
 </head>
 <body>
-	<header th:replace="~{views/common/navbar :: navbar}"></header>
-	<!-- 공통 SVG 아이콘 -->
-	<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute; overflow: hidden;" aria-hidden="true">
-	    <symbol id="icon-map" viewBox="0 0 24 24">
-	        <path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/>
-	        <circle cx="12" cy="10" r="2.5"/>
-	    </symbol>
-	    <symbol id="icon-charge" viewBox="0 0 24 24">
-	        <path d="M13 2 4 14h7l-1 8 10-12h-7l1-8Z"/>
-	    </symbol>
-	    <symbol id="icon-car" viewBox="0 0 24 24">
-	        <path d="m5 11 2-5h10l2 5M3 16v-3l2-2h14l2 2v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm2 1v2m14-2v2M6 14h2m8 0h2"/>
-	    </symbol>
-	    <symbol id="icon-star" viewBox="0 0 24 24">
-	        <path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9L12 3Z"/>
-	    </symbol>
-	    <symbol id="icon-chat" viewBox="0 0 24 24">
-	        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z"/>
-	        <path d="M8 10h8m-8 4h5"/>
-	    </symbol>
-	    <symbol id="icon-user" viewBox="0 0 24 24">
-	        <circle cx="12" cy="8" r="3.5"/>
-	        <path d="M5 20v-2a7 7 0 0 1 14 0v2Z"/>
-	    </symbol>
-	    <symbol id="icon-book" viewBox="0 0 24 24">
-	        <path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/>
-	    </symbol>
-	</svg>
-	
-	<!-- 상단 소개 배너 -->
-	<header class="about-hero">
-	    <div class="hero-inner">
-	        <div>
-	            <p class="eyebrow">ABOUT EVI-ON</p>
-	            <h1>EVI-ON 소개</h1>
-	            <p>전기차 충전의 시작부터 일상까지, EVI-ON과 함께하세요.</p>
-	        </div>
-	
-	        <!-- 전기차 일러스트 -->
-	        <svg class="hero-art" viewBox="0 0 340 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-	            <circle cx="258" cy="51" r="40" fill="#e0eee3"/>
-	            <path d="M13 128h315" stroke="#d0e3d5" stroke-width="2" stroke-linecap="round"/>
-	            <path d="M20 117C48 91 78 103 110 119M260 118c24-22 45-27 65-10" stroke="#cfe3d5" stroke-width="2" fill="none"/>
-	            <rect x="244" y="33" width="49" height="94" rx="8" fill="#438c68"/>
-	            <rect x="252" y="42" width="33" height="30" rx="4" fill="#edf7ee"/>
-	            <path d="m270 45-9 13h7l-2 9 11-15h-8Z" fill="#438c68"/>
-	            <rect x="256" y="81" width="25" height="4" rx="2" fill="#b9d9c4"/>
-	            <path d="M293 61c31 0 26 62 7 62-12 0-23-11-23-24H224" stroke="#52745f" stroke-width="4" fill="none" stroke-linecap="round"/>
-	            <path d="M46 95h18l21-34q4-6 13-6h57q9 0 15 7l29 33h16q11 0 11 13v13H35v-13q0-13 11-13Z" fill="#82bb9a"/>
-	            <path d="m74 94 19-28h32v28Zm58-28h22q5 0 10 6l19 22h-51Z" fill="#eaf6ef"/>
-	            <rect x="37" y="102" width="22" height="8" rx="4" fill="#fff6d2"/>
-	            <rect x="208" y="102" width="16" height="8" rx="3" fill="#d8eee1"/>
-	            <path d="M72 109h110" stroke="#6ba989" stroke-width="2"/>
-	            <circle cx="76" cy="120" r="17" fill="#3d5749"/>
-	            <circle cx="76" cy="120" r="8" fill="#c8ded0"/>
-	            <circle cx="189" cy="120" r="17" fill="#3d5749"/>
-	            <circle cx="189" cy="120" r="8" fill="#c8ded0"/>
-	            <path d="m34 60 6-13 6 13-6 13Z" fill="#d1e6d6"/>
-	            <circle cx="220" cy="28" r="4" fill="#b7d8c0"/>
-	        </svg>
-	    </div>
-	</header>
-	
-	<div class="about-stage">
-	    <!-- 왼쪽 충전기 배경 장식 -->
-	    <div class="side-decoration side-left">
-	        <svg viewBox="0 0 200 220" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-	            <circle cx="100" cy="110" r="94" stroke-dasharray="5 8" opacity=".6"/>
-	            <circle cx="100" cy="110" r="79" opacity=".35"/>
-	            <rect x="40" y="40" width="72" height="140" rx="13" fill="currentColor" fill-opacity=".05"/>
-	            <rect x="53" y="56" width="46" height="36" rx="5"/>
-	            <path d="M79 103 L61 128 H77 L69 153 L95 120 H79 Z" fill="currentColor" fill-opacity=".15"/>
-	            <path d="M112 61 C149 61 158 85 158 110 V153 C158 181 130 181 130 153 V120"/>
-	            <rect x="121" y="99" width="18" height="25" rx="4"/>
-	            <path d="M125 99 V86 M135 99 V86"/>
-	            <path d="M20 25 V45 M10 35 H30"/>
-	            <path d="M169 26 V42 M161 34 H177"/>
-	            <circle cx="26" cy="164" r="4"/>
-	            <circle cx="177" cy="119" r="5"/>
-	        </svg>
-	    </div>
-	    <!-- 오른쪽 하단 전기차 배경 장식 -->
-	    <div class="side-decoration side-car">
-	        <svg viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-	            <ellipse cx="120" cy="90" rx="110" ry="78" stroke-dasharray="5 8" opacity=".6"/>
-	            <path d="M25 110 V85 L48 70 L75 38 H145 L175 70 L205 82 Q215 86 215 100 V110 Z" fill="currentColor" fill-opacity=".06"/>
-	            <path d="M60 70 L81 46 H110 V70 Z"/>
-	            <path d="M118 46 H140 L163 70 H118 Z"/>
-	            <circle cx="65" cy="110" r="18" fill="#fafcfb"/>
-	            <circle cx="175" cy="110" r="18" fill="#fafcfb"/>
-	            <circle cx="65" cy="110" r="8"/>
-	            <circle cx="175" cy="110" r="8"/>
-	            <path d="M123 79 L108 96 H120 L113 109 L136 88 H122 Z" fill="currentColor" fill-opacity=".15"/>
-	            <path d="M29 30 V48 M20 39 H38"/>
-	            <path d="M205 25 V43 M196 34 H214"/>
-	            <circle cx="25" cy="145" r="4"/>
-	            <circle cx="210" cy="145" r="5"/>
-	        </svg>
-	    </div>
-		
-		<div class="about-wrap">
-		    <!-- 왼쪽 사이드 메뉴 -->
-		    <aside class="about-sidebar">
-		        <h2 class="sidebar-title">서비스 안내</h2>
-		        <button type="button" class="tab-btn active" data-tab="intro" aria-pressed="true">서비스 소개 <span class="chevron">›</span></button>
-		        <button type="button" class="tab-btn" data-tab="features" aria-pressed="false">주요 기능 <span class="chevron">›</span></button>
-		        <button type="button" class="tab-btn" data-tab="guide" aria-pressed="false">서비스 이용 방법 <span class="chevron">›</span></button>
-		        <p class="sidebar-note">EVI-ON SERVICE</p>
-		    </aside>
-		
-		    <!-- 오른쪽 콘텐츠 영역 -->
-		    <main class="about-content">
-		        <!-- 1. 서비스 소개 -->
-		        <section id="intro" class="tab-content active">
-		            <div class="section-head">
-		                <h2>서비스 소개</h2>
-		                <p>더 쉽고 편리한 전기차 충전 생활을 위한 서비스입니다.</p>
-		            </div>
-		            <div class="intro-banner">
-		                <p class="eyebrow">FIND YOUR CHARGE</p>
-		                <h3>충전소를 찾는 시간은 줄이고,<br>전기차와 함께하는 일상은 더 편리하게.</h3>
-		                <p>EVI-ON은 전국의 전기차 충전소 정보를 한곳에서 확인할 수 있는 웹 서비스입니다. 충전소 위치와 충전기 상태, 차량과의 호환 여부 등 충전에 필요한 정보를 제공하여 이용자가 자신에게 적합한 충전소를 선택할 수 있도록 돕습니다.</p>
-		            </div>
-		            <h3 class="sub-heading">EVI-ON만의 특징</h3>
-		            <div class="card-grid">
-					    <!-- 편리한 검색 -->
-					    <article class="info-card feature-map">
-					        <div class="feature-heading">
-					            <span class="icon-box"><svg><use href="#icon-map"/></svg></span>
-					            <h3>편리한 검색</h3>
-					        </div>
-					        <p>필요한 충전소 정보를 쉽고 빠르게 확인할 수 있습니다.</p>
-					    </article>
-					    <!-- 차량 맞춤 정보 -->
-					    <article class="info-card feature-car">
-					        <div class="feature-heading">
-					            <span class="icon-box"><svg><use href="#icon-car"/></svg></span>
-					            <h3>차량 맞춤 정보</h3>
-					        </div>
-					        <p>내 차량에 맞는 충전 규격을 확인하고 충전소를 선택할 수 있습니다.</p>
-					    </article>
-					    <!-- 함께하는 충전 생활 -->
-					    <article class="info-card feature-chat">
-					        <div class="feature-heading">
-					            <span class="icon-box"><svg><use href="#icon-chat"/></svg></span>
-					            <h3>함께하는 충전 생활</h3>
-					        </div>
-					        <p>충전 경험과 유용한 정보를 공유하며 전기차 생활을 이어갑니다.</p>
-					    </article>
-					</div>
-		            <div class="about-action">
-		                <p>EVI-ON에서 어떤 기능을 이용할 수 있을까요?</p>
-		                <button type="button" class="about-link" data-go="features">주요 기능 살펴보기 <span>›</span></button>
-		            </div>
-		        </section>
-		        
-		        <!-- 2. 주요 기능 -->
-				<section id="features" class="tab-content">
-				    <div class="section-head">
-				        <h2>주요 기능</h2>
-				        <p>전기차 충전에 필요한 다양한 기능을 한곳에서 이용해 보세요.</p>
-				    </div>
-				    <div class="card-grid two">
-				        <!-- 충전소 검색 -->
-				        <article class="info-card feature-map">
-				            <div class="feature-top">
-				                <span class="icon-box"><svg><use href="#icon-map"/></svg></span>
-				                <div class="feature-art">
-				                    <svg viewBox="0 0 150 85">
-				                        <ellipse cx="80" cy="73" rx="62" ry="7" fill="var(--feature-bg)"/>
-				                        <circle cx="108" cy="29" r="26" fill="var(--feature-bg)"/>
-				                        <path d="M14 24 L51 12 L91 24 L131 12 V63 L91 75 L51 63 L14 75 Z" fill="#dbeaf8" stroke="#9dbfe1" stroke-width="1.5" stroke-linejoin="round"/>
-				                        <path d="M51 12 V63 M91 24 V75 M14 47 L51 34 L91 48 L131 35" fill="none" stroke="#abcbe7" stroke-width="2"/>
-				                        <path d="M26 60 L53 47 L78 52 L113 32" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="5 4"/>
-				                        <path d="M96 22 C96 39 77 55 77 55 S58 39 58 22 A19 19 0 1 1 96 22 Z" fill="#659bd0"/>
-				                        <circle cx="77" cy="22" r="7" fill="#f4f9ff"/>
-				                    </svg>
-				                </div>
-				            </div>
-				            <h3>충전소 검색</h3>
-				            <p>지역과 충전소 정보를 바탕으로 원하는 전기차 충전소를 지도에서 찾을 수 있습니다.</p>
-				        </article>
-				        <!-- 충전기 상태 확인 -->
-				        <article class="info-card feature-charge">
-				            <div class="feature-top">
-				                <span class="icon-box"><svg><use href="#icon-charge"/></svg></span>
-				                <div class="feature-art">
-				                    <svg viewBox="0 0 150 85">
-				                        <ellipse cx="80" cy="73" rx="62" ry="7" fill="var(--feature-bg)"/>
-				                        <circle cx="108" cy="29" r="26" fill="var(--feature-bg)"/>
-				                        <rect x="40" y="12" width="43" height="60" rx="7" fill="#e4af5f"/>
-				                        <rect x="47" y="19" width="29" height="23" rx="3" fill="#fff8e9"/>
-				                        <path d="M64 22 L54 33 H62 L59 40 L70 28 H63 Z" fill="#d99737"/>
-				                        <path d="M83 26 C108 26 103 43 103 57 S126 75 126 52 V41" fill="none" stroke="#9c917d" stroke-width="4" stroke-linecap="round"/>
-				                        <rect x="120" y="29" width="12" height="15" rx="3" fill="#ccab76"/>
-				                        <rect x="28" y="71" width="66" height="5" rx="2.5" fill="#ead3ac"/>
-				                    </svg>
-				                </div>
-				            </div>
-				            <h3>충전기 상태 확인</h3>
-				            <p>충전소 상세정보에서 충전기 종류 및 이용 가능 상태를 확인할 수 있습니다.</p>
-				        </article>
-				        <!-- 내 차량 맞춤 검색 -->
-				        <article class="info-card feature-car">
-				            <div class="feature-top">
-				                <span class="icon-box"><svg><use href="#icon-car"/></svg></span>
-				                <div class="feature-art">
-				                    <svg viewBox="0 0 150 85">
-				                        <ellipse cx="80" cy="73" rx="62" ry="7" fill="var(--feature-bg)"/>
-				                        <circle cx="108" cy="29" r="26" fill="var(--feature-bg)"/>
-				                        <path d="M15 48 H26 L43 26 Q46 23 55 23 H89 L112 48 H128 Q136 48 136 59 V66 H15 Z" fill="#76b79a"/>
-				                        <path d="M38 46 L51 30 H70 V46 Z M77 30 H88 L103 46 H77 Z" fill="#e2f2ec"/>
-				                        <circle cx="42" cy="65" r="11" fill="#476b60"/>
-				                        <circle cx="42" cy="65" r="5" fill="#c7dfce"/>
-				                        <circle cx="111" cy="65" r="11" fill="#476b60"/>
-				                        <circle cx="111" cy="65" r="5" fill="#c7dfce"/>
-				                        <circle cx="119" cy="20" r="16" fill="#499b70"/>
-				                        <path d="M111 20 L117 26 L127 14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-				                    </svg>
-				                </div>
-				            </div>
-				            <h3>내 차량 맞춤 검색</h3>
-				            <p>등록한 차량의 커넥터 규격을 기준으로 호환되는 충전소를 확인할 수 있습니다.</p>
-				        </article>
-				        <!-- 즐겨찾기 -->
-				        <article class="info-card feature-star">
-				            <div class="feature-top">
-				                <span class="icon-box"><svg><use href="#icon-star"/></svg></span>
-				                <div class="feature-art">
-				                    <svg viewBox="0 0 150 85">
-				                        <ellipse cx="80" cy="73" rx="62" ry="7" fill="var(--feature-bg)"/>
-				                        <circle cx="108" cy="29" r="26" fill="var(--feature-bg)"/>
-				                        <rect x="35" y="9" width="65" height="66" rx="7" fill="#f7ebc7" stroke="#e3cf99"/>
-				                        <rect x="45" y="19" width="39" height="5" rx="2" fill="#d6bf7b"/>
-				                        <circle cx="49" cy="33" r="4" fill="#d2ba77"/>
-				                        <circle cx="49" cy="47" r="4" fill="#d2ba77"/>
-				                        <circle cx="49" cy="61" r="4" fill="#d2ba77"/>
-				                        <path d="M59 33 H86 M59 47 H86 M59 61 H86" stroke="#dfcc94" stroke-width="4" stroke-linecap="round"/>
-				                        <path d="M111 27 L120 43 L139 46 L125 59 L128 78 L111 69 L94 78 L97 59 L83 46 L102 43 Z" fill="#efc254" stroke="#d6a63e" stroke-width="1.5" stroke-linejoin="round"/>
-				                    </svg>
-				                </div>
-				            </div>
-				            <h3>즐겨찾기</h3>
-				            <p>자주 이용하는 충전소를 등록하고 마이페이지에서 간편하게 관리할 수 있습니다.</p>
-				        </article>
-				
-				        <!-- 커뮤니티 -->
-				        <article class="info-card feature-chat">
-				            <div class="feature-top">
-				                <span class="icon-box"><svg><use href="#icon-chat"/></svg></span>
-				                <div class="feature-art">
-				                    <svg viewBox="0 0 150 85">
-				                        <ellipse cx="80" cy="73" rx="62" ry="7" fill="var(--feature-bg)"/>
-				                        <circle cx="108" cy="29" r="26" fill="var(--feature-bg)"/>
-				                        <path d="M17 17 H88 Q98 17 98 27 V48 Q98 58 88 58 H46 L26 71 V58 H17 Q7 58 7 48 V27 Q7 17 17 17 Z" fill="#a698d2"/>
-				                        <path d="M76 31 H130 Q140 31 140 41 V59 Q140 69 130 69 H124 V79 L106 69 H76 Q66 69 66 59 V41 Q66 31 76 31 Z" fill="#ddd5ef" stroke="#c8bce5"/>
-				                        <circle cx="30" cy="37" r="4" fill="#faf8ff"/>
-				                        <circle cx="49" cy="37" r="4" fill="#faf8ff"/>
-				                        <circle cx="68" cy="37" r="4" fill="#faf8ff"/>
-				                        <circle cx="85" cy="50" r="3.5" fill="#9380c5"/>
-				                        <circle cx="103" cy="50" r="3.5" fill="#9380c5"/>
-				                        <circle cx="121" cy="50" r="3.5" fill="#9380c5"/>
-				                    </svg>
-				                </div>
-				            </div>
-				            <h3>커뮤니티</h3>
-				            <p>전기차 이용 경험과 충전 관련 정보를 다른 이용자와 공유할 수 있습니다.</p>
-				        </article>
-				        <!-- 전기차 정보 및 충전 활용팁 -->
-				        <article class="info-card feature-book">
-				            <div class="feature-top">
-				                <span class="icon-box"><svg><use href="#icon-book"/></svg></span>
-				                <div class="feature-art">
-				                    <svg viewBox="0 0 150 85">
-				                        <ellipse cx="80" cy="73" rx="62" ry="7" fill="var(--feature-bg)"/>
-				                        <circle cx="108" cy="29" r="26" fill="var(--feature-bg)"/>
-				                        <path d="M17 20 Q47 10 76 27 Q104 10 134 20 V68 Q104 60 76 76 Q47 60 17 68 Z" fill="#bce0e1" stroke="#86bbbd" stroke-width="1.5" stroke-linejoin="round"/>
-				                        <path d="M76 27 V76" stroke="#73b0b4" stroke-width="2"/>
-				                        <path d="M29 30 Q47 27 64 35 M29 40 Q47 37 64 45 M29 50 Q47 47 64 55 M88 35 Q105 27 122 30 M88 45 Q105 37 122 40" fill="none" stroke="#78b5b8" stroke-width="2.5" stroke-linecap="round"/>
-				                        <circle cx="118" cy="19" r="16" fill="#66afb0"/>
-				                        <path d="M120 8 L110 21 H118 L115 30 L127 16 H119 Z" fill="#f6ffff"/>
-				                    </svg>
-				                </div>
-				            </div>
-				            <h3>전기차 정보 및 충전 활용팁</h3>
-				            <p>전기차 이용과 충전 생활에 도움이 되는 정보를 살펴볼 수 있습니다.</p>
-				        </article>
-				    </div>
-				    <div class="about-action">
-				        <p>처음 이용하시나요? 이용 순서를 확인해 보세요.</p>
-				        <button type="button" class="about-link" data-go="guide">이용 방법 보기 <span>›</span></button>
-				    </div>
-				</section>
-		        <!-- 3. 서비스 이용 방법 -->
-		        <section id="guide" class="tab-content">
-				    <div class="section-head">
-				        <h2>서비스 이용 방법</h2>
-				        <p>충전소를 찾고 필요한 정보를 확인하는 방법을 안내합니다.</p>
-				    </div>
-				
-				    <ol class="step-list">
-				        <!-- 01 충전소 검색 -->
-				        <li class="step feature-map">
-				            <div class="step-left">
-				                <span class="step-number">01</span>
-				                <div class="step-body">
-				                    <h3>충전소 검색하기</h3>
-				                    <p>메인 화면의 검색 기능을 통해 원하는 지역이나 충전소를 찾아보세요. 내 주변 충전소도 확인할 수 있습니다.</p>
-				                </div>
-				            </div>
-				            <div class="step-art">
-				                <svg viewBox="0 0 150 85">
-				                    <ellipse cx="80" cy="73" rx="62" ry="7" fill="#eaf3fd"/>
-				                    <circle cx="108" cy="29" r="26" fill="#eaf3fd"/>
-				                    <path d="M14 24 L51 12 L91 24 L131 12 V63 L91 75 L51 63 L14 75 Z" fill="#dbeaf8" stroke="#9dbfe1" stroke-width="1.5" stroke-linejoin="round"/>
-				                    <path d="M51 12 V63 M91 24 V75 M14 47 L51 34 L91 48 L131 35" fill="none" stroke="#abcbe7" stroke-width="2"/>
-				                    <path d="M26 60 L53 47 L78 52 L113 32" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="5 4"/>
-				                    <path d="M96 22 C96 39 77 55 77 55 S58 39 58 22 A19 19 0 1 1 96 22 Z" fill="#659bd0"/>
-				                    <circle cx="77" cy="22" r="7" fill="#f4f9ff"/>
-				                </svg>
-				            </div>
-				        </li>
-				        <!-- 02 충전소 상세정보 -->
-				        <li class="step feature-charge">
-				            <div class="step-left">
-				                <span class="step-number">02</span>
-				                <div class="step-body">
-				                    <h3>충전소 상세정보 확인하기</h3>
-				                    <p>검색 결과에서 충전소를 선택하여 위치, 주소, 충전기 종류 및 이용 가능 상태를 확인하세요.</p>
-				                </div>
-				            </div>
-				            <div class="step-art">
-				                <svg viewBox="0 0 150 85">
-				                    <ellipse cx="80" cy="73" rx="62" ry="7" fill="#fff4df"/>
-				                    <circle cx="108" cy="29" r="26" fill="#fff4df"/>
-				                    <rect x="40" y="12" width="43" height="60" rx="7" fill="#e4af5f"/>
-				                    <rect x="47" y="19" width="29" height="23" rx="3" fill="#fff8e9"/>
-				                    <path d="M64 22 L54 33 H62 L59 40 L70 28 H63 Z" fill="#d99737"/>
-				                    <path d="M83 26 C108 26 103 43 103 57 S126 75 126 52 V41" fill="none" stroke="#9c917d" stroke-width="4" stroke-linecap="round"/>
-				                    <rect x="120" y="29" width="12" height="15" rx="3" fill="#ccab76"/>
-				                    <rect x="28" y="71" width="66" height="5" rx="2.5" fill="#ead3ac"/>
-				                </svg>
-				            </div>
-				        </li>
-				        <!-- 03 차량 호환 여부 -->
-				        <li class="step feature-car">
-				            <div class="step-left">
-				                <span class="step-number">03</span>
-				                <div class="step-body">
-				                    <h3>내 차량과의 호환 여부 확인하기</h3>
-				                    <p>로그인 후 차량 정보를 등록하면 차량의 커넥터 규격에 맞는 충전소를 찾는 데 도움을 받을 수 있습니다.</p>
-				                </div>
-				            </div>
-				            <div class="step-art">
-				                <svg viewBox="0 0 150 85">
-				                    <ellipse cx="80" cy="73" rx="62" ry="7" fill="#e9f5ed"/>
-				                    <circle cx="108" cy="29" r="26" fill="#e9f5ed"/>
-				                    <path d="M15 48 H26 L43 26 Q46 23 55 23 H89 L112 48 H128 Q136 48 136 59 V66 H15 Z" fill="#76b79a"/>
-				                    <path d="M38 46 L51 30 H70 V46 Z M77 30 H88 L103 46 H77 Z" fill="#e2f2ec"/>
-				                    <circle cx="42" cy="65" r="11" fill="#476b60"/>
-				                    <circle cx="42" cy="65" r="5" fill="#c7dfce"/>
-				                    <circle cx="111" cy="65" r="11" fill="#476b60"/>
-				                    <circle cx="111" cy="65" r="5" fill="#c7dfce"/>
-				                    <circle cx="119" cy="20" r="16" fill="#499b70"/>
-				                    <path d="M111 20 L117 26 L127 14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-				                </svg>
-				            </div>
-				        </li>
-				        <!-- 04 즐겨찾기 -->
-				        <li class="step feature-star">
-				            <div class="step-left">
-				                <span class="step-number">04</span>
-				                <div class="step-body">
-				                    <h3>즐겨찾기 등록하기</h3>
-				                    <p>로그인한 상태에서 자주 이용하는 충전소를 즐겨찾기에 등록하고 마이페이지에서 관리하세요.</p>
-				                </div>
-				            </div>
-				            <div class="step-art">
-				                <svg viewBox="0 0 150 85">
-				                    <ellipse cx="80" cy="73" rx="62" ry="7" fill="#fff8df"/>
-				                    <circle cx="108" cy="29" r="26" fill="#fff8df"/>
-				                    <rect x="35" y="9" width="65" height="66" rx="7" fill="#f7ebc7" stroke="#e3cf99"/>
-				                    <rect x="45" y="19" width="39" height="5" rx="2" fill="#d6bf7b"/>
-				                    <circle cx="49" cy="33" r="4" fill="#d2ba77"/>
-				                    <circle cx="49" cy="47" r="4" fill="#d2ba77"/>
-				                    <circle cx="49" cy="61" r="4" fill="#d2ba77"/>
-				                    <path d="M59 33 H86 M59 47 H86 M59 61 H86" stroke="#dfcc94" stroke-width="4" stroke-linecap="round"/>
-				                    <path d="M111 27 L120 43 L139 46 L125 59 L128 78 L111 69 L94 78 L97 59 L83 46 L102 43 Z" fill="#efc254" stroke="#d6a63e" stroke-width="1.5" stroke-linejoin="round"/>
-				                </svg>
-				            </div>
-				        </li>
-				        <!-- 05 전기차 정보/커뮤니티 -->
-				        <li class="step feature-book">
-				            <div class="step-left">
-				                <span class="step-number">05</span>
-				                <div class="step-body">
-				                    <h3>전기차 정보와 커뮤니티 활용하기</h3>
-				                    <p>충전 관련 정보를 확인하고 다른 이용자의 경험도 살펴보세요.</p>
-				                </div>
-				            </div>
-				            <div class="step-art">
-				                <svg viewBox="0 0 150 85">
-				                    <ellipse cx="80" cy="73" rx="62" ry="7" fill="#e6f5f5"/>
-				                    <circle cx="108" cy="29" r="26" fill="#e6f5f5"/>
-				                    <path d="M17 20 Q47 10 76 27 Q104 10 134 20 V68 Q104 60 76 76 Q47 60 17 68 Z" fill="#bce0e1" stroke="#86bbbd" stroke-width="1.5" stroke-linejoin="round"/>
-				                    <path d="M76 27 V76" stroke="#73b0b4" stroke-width="2"/>
-				                    <path d="M29 30 Q47 27 64 35 M29 40 Q47 37 64 45 M29 50 Q47 47 64 55 M88 35 Q105 27 122 30 M88 45 Q105 37 122 40" fill="none" stroke="#78b5b8" stroke-width="2.5" stroke-linecap="round"/>
-				                    <circle cx="118" cy="19" r="16" fill="#66afb0"/>
-				                    <path d="M120 8 L110 21 H118 L115 30 L127 16 H119 Z" fill="#f6ffff"/>
-				                </svg>
-				            </div>
-				        </li>
-				    </ol>
-				    <p class="notice">충전기 상태는 데이터 갱신 시점이나 현장 상황에 따라 실제 상태와 다를 수 있습니다. 차량 및 즐겨찾기 관리 등 개인화 기능은 로그인 후 이용할 수 있습니다.</p>
-				    <div class="about-action">
-				        <p>이제 EVI-ON에서 충전소를 찾아보세요.</p>
-				        <a class="about-link" th:href="@{/}">메인 화면으로 <span>›</span></a>
-				    </div>
-				</section>
-		    </main>
-		</div>
-	</div>
-	<footer class="about-footer">EVI-ON · 전기차 충전소 정보 서비스</footer>
-	<script>
-	    const tabBtns = document.querySelectorAll('.tab-btn');
-	    const tabContents = document.querySelectorAll('.tab-content');
-	    const goBtns = document.querySelectorAll('[data-go]');
-	
-	    function showTab(tabId) {
-	        tabBtns.forEach(btn => {
-	            const selected = btn.dataset.tab === tabId;
-	            btn.classList.toggle('active', selected);
-	            btn.setAttribute('aria-pressed', selected);
-	        });
-	        tabContents.forEach(content => {
-	            content.classList.toggle('active', content.id === tabId);
-	        });
-	    }
-	
-	    tabBtns.forEach(btn => {
-	        btn.addEventListener('click', function() {
-	            showTab(this.dataset.tab);
-	        });
-	    });
-	
-	    goBtns.forEach(btn => {
-	        btn.addEventListener('click', function() {
-	            showTab(this.dataset.go);
-	            document.querySelector('.about-content').scrollIntoView({block: 'start'});
-	        });
-	    });
-	</script>
+    <header th:replace="~{views/common/navbar :: navbar}"></header>
+
+    <!-- 공통 SVG 아이콘 및 일러스트 -->
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute; overflow: hidden;" aria-hidden="true">
+        <!-- 충전소 검색 아이콘 -->
+        <symbol id="icon-map" viewBox="0 0 24 24">
+            <path d="M20 10c0 5-8 10-8 10S4 15 4 10a8 8 0 1 1 16 0Z"/>
+            <circle cx="12" cy="10" r="2.5"/>
+        </symbol>
+        <!-- 충전기 아이콘 -->
+        <symbol id="icon-charge" viewBox="0 0 24 24">
+            <path d="M13 2 4 14h7l-1 8 10-12h-7l1-8Z"/>
+        </symbol>
+        <!-- 자동차 아이콘 -->
+        <symbol id="icon-car" viewBox="0 0 24 24">
+            <path d="m5 11 2-5h10l2 5M3 16v-3l2-2h14l2 2v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1Zm2 1v2m14-2v2M6 14h2m8 0h2"/>
+        </symbol>
+        <!-- 즐겨찾기 아이콘 -->
+        <symbol id="icon-star" viewBox="0 0 24 24">
+            <path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.3-5.7-3-5.7 3 1.1-6.3-4.6-4.5 6.4-.9L12 3Z"/>
+        </symbol>
+        <!-- 커뮤니티 아이콘 -->
+        <symbol id="icon-chat" viewBox="0 0 24 24">
+            <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z"/>
+            <path d="M8 10h8m-8 4h5"/>
+        </symbol>
+        <!-- 사용자 아이콘 -->
+        <symbol id="icon-user" viewBox="0 0 24 24">
+            <circle cx="12" cy="8" r="3.5"/>
+            <path d="M5 20v-2a7 7 0 0 1 14 0v2Z"/>
+        </symbol>
+        <!-- 전기차 정보 아이콘 -->
+        <symbol id="icon-book" viewBox="0 0 24 24">
+            <path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/>
+        </symbol>
+        <!-- 충전소 검색 일러스트 -->
+        <symbol id="art-map" viewBox="0 0 150 85">
+            <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="21" y="12" width="108" height="61" rx="5" fill="currentColor" fill-opacity=".045"/>
+                <path d="M21 31L47 25L72 35L95 23L129 32M21 55L45 49L63 62L92 53L129 63M49 12L45 49L52 73M100 12L95 23L101 47L92 73" opacity=".38"/>
+                <path d="M35 58L59 44L75 50L110 30" stroke-dasharray="4 4" opacity=".75"/>
+                <path d="M89 29C89 40 75 53 75 53S61 40 61 29A14 14 0 1 1 89 29Z" fill="white"/>
+                <circle cx="75" cy="29" r="4.5"/>
+                <path d="M29 79H121" opacity=".45"/>
+            </g>
+        </symbol>
+        <!-- 충전기 상태 확인 일러스트 -->
+        <symbol id="art-charge" viewBox="0 0 150 85">
+            <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="43" y="8" width="43" height="65" rx="4" fill="currentColor" fill-opacity=".045"/>
+                <rect x="49" y="15" width="31" height="20" rx="2"/>
+                <path d="M54 26H59L63 21L68 29L72 24H76" opacity=".75"/>
+                <path d="M53 42H76M53 47H66" opacity=".55"/>
+                <path d="M65 52L58 62H65L63 68L72 58H65Z" fill="currentColor" fill-opacity=".12"/>
+                <path d="M86 25H96Q105 25 105 36V60Q105 72 115 72T125 60V40"/>
+                <rect x="121" y="27" width="8" height="15" rx="1.5" fill="currentColor" fill-opacity=".08"/>
+                <path d="M123 27V23M127 27V23M35 74H94"/>
+            </g>
+        </symbol>
+        <!-- 차량 맞춤 검색 일러스트 -->
+        <symbol id="art-car" viewBox="0 0 150 85">
+            <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 60V50Q18 44 26 43L38 40L53 23Q57 19 64 19H90Q100 19 106 27L118 40L130 44Q136 46 136 53V60H18Z" fill="currentColor" fill-opacity=".045"/>
+                <path d="M45 39L57 26H75V39ZM81 26H91Q98 26 103 32L108 39H81Z" opacity=".75"/>
+                <path d="M75 42V59M89 46H97M20 49H29M125 49H134" opacity=".65"/>
+                <circle cx="43" cy="60" r="10" fill="white"/>
+                <circle cx="43" cy="60" r="4"/>
+                <circle cx="113" cy="60" r="10" fill="white"/>
+                <circle cx="113" cy="60" r="4"/>
+                <path d="M117 17L123 23L136 10" stroke-width="2.6"/>
+                <path d="M13 74H140" opacity=".35"/>
+            </g>
+        </symbol>
+        <!-- 즐겨찾기 일러스트 -->
+        <symbol id="art-star" viewBox="0 0 150 85">
+            <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="26" y="9" width="75" height="66" rx="4" fill="currentColor" fill-opacity=".045"/>
+                <path d="M26 23H101M34 16H38M42 16H46" opacity=".55"/>
+                <path d="M42 35H81M42 48H75M42 61H69" opacity=".7"/>
+                <path d="M34 35H35M34 48H35M34 61H35" stroke-width="3"/>
+                <path d="M110 29L117 44L134 46L122 58L125 75L110 67L95 75L98 58L86 46L103 44Z" fill="white"/>
+            </g>
+        </symbol>
+        <!-- 커뮤니티 일러스트 -->
+        <symbol id="art-chat" viewBox="0 0 150 85">
+            <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 13H95Q100 13 100 18V47Q100 52 95 52H45L30 64V52H20Q15 52 15 47V18Q15 13 20 13Z" fill="currentColor" fill-opacity=".045"/>
+                <path d="M28 25H86M28 33H78M28 41H59" opacity=".65"/>
+                <path d="M76 39H130Q135 39 135 44V64Q135 69 130 69H123V78L110 69H76Q71 69 71 64V44Q71 39 76 39Z" fill="white"/>
+                <path d="M82 50H123M82 58H112" opacity=".75"/>
+            </g>
+        </symbol>
+        <!-- 전기차 정보 및 충전 활용팁 일러스트 -->
+        <symbol id="art-book" viewBox="0 0 150 85">
+            <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 17Q47 11 75 26Q103 11 133 17V66Q103 60 75 75Q47 60 17 66Z" fill="currentColor" fill-opacity=".045"/>
+                <path d="M75 26V75M25 28Q46 25 65 34M25 39Q46 36 65 45M25 50Q46 47 65 56M85 34Q104 25 125 28M85 45Q104 36 125 39M85 56Q104 47 125 50" opacity=".65"/>
+                <path d="M17 71Q47 65 75 80Q103 65 133 71" opacity=".4"/>
+            </g>
+        </symbol>
+    </svg>
+
+    <!-- 상단 소개 배너 -->
+    <header class="about-hero">
+        <div class="hero-inner">
+            <div>
+                <p class="eyebrow">ABOUT EVI-ON</p>
+                <h1>EVI-ON 소개</h1>
+                <p>전기차 충전의 시작부터 일상까지, EVI-ON과 함께하세요.</p>
+            </div>
+            <!-- 전기차 일러스트 -->
+            <svg class="hero-art" viewBox="0 0 340 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none" stroke="#438267" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 137H326" stroke="#aecfbc"/>
+                <rect x="252" y="22" width="54" height="108" rx="5" fill="#edf6ef"/>
+                <rect x="260" y="31" width="38" height="29" rx="2"/>
+                <path d="M265 46H272L277 38L283 51L289 44H294M261 69H297M261 75H286" opacity=".8"/>
+                <path d="M279 85L269 102H279L276 115L290 96H280Z" fill="#c8e2d1"/>
+                <path d="M306 47H316Q326 47 326 59V104Q326 119 315 119T304 104V91"/>
+                <rect x="300" y="77" width="8" height="14" rx="1.5" fill="#edf6ef"/>
+                <path d="M242 131H315" stroke="#91bca4"/>
+                <path d="M23 118V99Q23 91 37 87L59 81L86 49Q93 42 105 42H151Q168 42 179 54L202 81L224 88Q235 93 235 105V118Z" fill="#e1efe6"/>
+                <path d="M71 80L94 52H123V80ZM134 52H151Q162 52 169 61L185 80H134Z" fill="#f8fbf9"/>
+                <path d="M123 85V117M149 91H163M25 99H40M217 98H233"/>
+                <circle cx="65" cy="118" r="18" fill="#f8fbf9"/>
+                <circle cx="65" cy="118" r="8" fill="#d7e9dd"/>
+                <circle cx="194" cy="118" r="18" fill="#f8fbf9"/>
+                <circle cx="194" cy="118" r="8" fill="#d7e9dd"/>
+            </svg>
+        </div>
+    </header>
+
+    <div class="about-stage">
+        <!-- 왼쪽 충전기 배경 장식 -->
+        <div class="side-decoration side-left">
+            <svg viewBox="0 0 200 220" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="45" y="24" width="77" height="164" rx="6" fill="currentColor" fill-opacity=".035"/>
+                <rect x="55" y="36" width="57" height="43" rx="3"/>
+                <path d="M63 59H72L80 47L90 65L98 53H104M59 91H108M59 99H92"/>
+                <path d="M84 115L68 140H84L78 162L102 131H86Z" fill="currentColor" fill-opacity=".07"/>
+                <path d="M122 50H140Q156 50 156 69V157Q156 176 143 176T130 157V113"/>
+                <rect x="124" y="92" width="12" height="22" rx="2"/>
+                <path d="M127 92V85M133 92V85M35 189H132M30 197H170" opacity=".65"/>
+            </svg>
+        </div>
+        <!-- 오른쪽 전기차 배경 장식 -->
+        <div class="side-decoration side-car">
+            <svg viewBox="0 0 240 180" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 116V94Q20 86 33 82L53 77L78 45Q83 39 95 39H141Q156 39 164 50L188 77L210 84Q220 88 220 101V116Z" fill="currentColor" fill-opacity=".035"/>
+                <path d="M64 76L86 49H112V76ZM123 49H142Q150 49 157 58L172 76H123Z"/>
+                <path d="M112 83V115M137 91H151M22 96H37M202 95H218"/>
+                <circle cx="60" cy="116" r="19" fill="#f8fbf9"/>
+                <circle cx="60" cy="116" r="8"/>
+                <circle cx="180" cy="116" r="19" fill="#f8fbf9"/>
+                <circle cx="180" cy="116" r="8"/>
+                <path d="M14 145H226" opacity=".65"/>
+            </svg>
+        </div>
+        <div class="about-wrap">
+            <!-- 왼쪽 사이드 메뉴 -->
+            <aside class="about-sidebar">
+                <h2 class="sidebar-title">서비스 안내</h2>
+                <button type="button" class="tab-btn active" data-tab="intro" aria-pressed="true">서비스 소개 <span class="chevron">›</span></button>
+                <button type="button" class="tab-btn" data-tab="features" aria-pressed="false">주요 기능 <span class="chevron">›</span></button>
+                <button type="button" class="tab-btn" data-tab="guide" aria-pressed="false">서비스 이용 방법 <span class="chevron">›</span></button>
+                <p class="sidebar-note">EVI-ON SERVICE</p>
+            </aside>
+            <!-- 오른쪽 콘텐츠 영역 -->
+            <main class="about-content">
+                <!-- 1. 서비스 소개 -->
+                <section id="intro" class="tab-content active">
+                    <div class="section-head">
+                        <h2>서비스 소개</h2>
+                        <p>더 쉽고 편리한 전기차 충전 생활을 위한 서비스입니다.</p>
+                    </div>
+                    <div class="intro-banner">
+                        <p class="eyebrow">FIND YOUR CHARGE</p>
+                        <h3>충전소를 찾는 시간은 줄이고,<br>전기차와 함께하는 일상은 더 편리하게.</h3>
+                        <p>EVI-ON은 전국의 전기차 충전소 정보를 한곳에서 확인할 수 있는 웹 서비스입니다. 충전소 위치와 충전기 상태, 차량과의 호환 여부 등 충전에 필요한 정보를 제공하여 이용자가 자신에게 적합한 충전소를 선택할 수 있도록 돕습니다.</p>
+                    </div>
+                    <h3 class="sub-heading">EVI-ON 주요 서비스</h3>
+                    <div class="card-grid">
+                        <!-- 편리한 검색 -->
+                        <article class="info-card feature-map">
+                            <div class="feature-heading">
+                                <span class="icon-box"><svg><use href="#icon-map"/></svg></span>
+                                <h3>편리한 검색</h3>
+                            </div>
+                            <p>필요한 충전소 정보를 쉽고 빠르게 확인할 수 있습니다.</p>
+                        </article>
+                        <!-- 차량 맞춤 정보 -->
+                        <article class="info-card feature-car">
+                            <div class="feature-heading">
+                                <span class="icon-box"><svg><use href="#icon-car"/></svg></span>
+                                <h3>차량 맞춤 정보</h3>
+                            </div>
+                            <p>내 차량에 맞는 충전 규격을 확인하고 충전소를 선택할 수 있습니다.</p>
+                        </article>
+                        <!-- 함께하는 충전 생활 -->
+                        <article class="info-card feature-chat">
+                            <div class="feature-heading">
+                                <span class="icon-box"><svg><use href="#icon-chat"/></svg></span>
+                                <h3>함께하는 충전 생활</h3>
+                            </div>
+                            <p>충전 경험과 유용한 정보를 공유하며 전기차 생활을 이어갑니다.</p>
+                        </article>
+                    </div>
+                    <div class="about-action">
+                        <p>EVI-ON에서 어떤 기능을 이용할 수 있을까요?</p>
+                        <button type="button" class="about-link" data-go="features">주요 기능 살펴보기 <span>›</span></button>
+                    </div>
+                </section>
+                
+                <!-- 2. 주요 기능 -->
+                <section id="features" class="tab-content">
+                    <div class="section-head">
+                        <h2>주요 기능</h2>
+                        <p>전기차 충전에 필요한 다양한 기능을 한곳에서 이용해 보세요.</p>
+                    </div>
+                    <div class="card-grid two">
+                        <!-- 충전소 검색 -->
+                        <article class="info-card feature-map">
+                            <div class="feature-top">
+                                <span class="icon-box"><svg><use href="#icon-map"/></svg></span>
+                                <div class="feature-art">
+                                    <svg viewBox="0 0 150 85" aria-hidden="true"><use href="#art-map"/></svg>
+                                </div>
+                            </div>
+                            <h3>충전소 검색</h3>
+                            <p>지역과 충전소 정보를 바탕으로 원하는 전기차 충전소를 지도에서 찾을 수 있습니다.</p>
+                        </article>
+                        <!-- 충전기 상태 확인 -->
+                        <article class="info-card feature-charge">
+                            <div class="feature-top">
+                                <span class="icon-box"><svg><use href="#icon-charge"/></svg></span>
+                                <div class="feature-art">
+                                    <svg viewBox="0 0 150 85" aria-hidden="true"><use href="#art-charge"/></svg>
+                                </div>
+                            </div>
+                            <h3>충전기 상태 확인</h3>
+                            <p>충전소 상세정보에서 충전기 종류 및 이용 가능 상태를 확인할 수 있습니다.</p>
+                        </article>
+                        <!-- 내 차량 맞춤 검색 -->
+                        <article class="info-card feature-car">
+                            <div class="feature-top">
+                                <span class="icon-box"><svg><use href="#icon-car"/></svg></span>
+                                <div class="feature-art">
+                                    <svg viewBox="0 0 150 85" aria-hidden="true"><use href="#art-car"/></svg>
+                                </div>
+                            </div>
+                            <h3>내 차량 맞춤 검색</h3>
+                            <p>등록한 차량의 커넥터 규격을 기준으로 호환되는 충전소를 확인할 수 있습니다.</p>
+                        </article>
+                        <!-- 즐겨찾기 -->
+                        <article class="info-card feature-star">
+                            <div class="feature-top">
+                                <span class="icon-box"><svg><use href="#icon-star"/></svg></span>
+                                <div class="feature-art">
+                                    <svg viewBox="0 0 150 85" aria-hidden="true"><use href="#art-star"/></svg>
+                                </div>
+                            </div>
+                            <h3>즐겨찾기</h3>
+                            <p>자주 이용하는 충전소를 등록하고 마이페이지에서 간편하게 관리할 수 있습니다.</p>
+                        </article>
+                        <!-- 커뮤니티 -->
+                        <article class="info-card feature-chat">
+                            <div class="feature-top">
+                                <span class="icon-box"><svg><use href="#icon-chat"/></svg></span>
+                                <div class="feature-art">
+                                    <svg viewBox="0 0 150 85" aria-hidden="true"><use href="#art-chat"/></svg>
+                                </div>
+                            </div>
+                            <h3>커뮤니티</h3>
+                            <p>전기차 이용 경험과 충전 관련 정보를 다른 이용자와 공유할 수 있습니다.</p>
+                        </article>
+                        <!-- 전기차 정보 및 충전 활용팁 -->
+                        <article class="info-card feature-book">
+                            <div class="feature-top">
+                                <span class="icon-box"><svg><use href="#icon-book"/></svg></span>
+                                <div class="feature-art">
+                                    <svg viewBox="0 0 150 85" aria-hidden="true"><use href="#art-book"/></svg>
+                                </div>
+                            </div>
+                            <h3>전기차 정보 및 충전 활용팁</h3>
+                            <p>전기차 이용과 충전 생활에 도움이 되는 정보를 살펴볼 수 있습니다.</p>
+                        </article>
+                    </div>
+                    <div class="about-action">
+                        <p>처음 이용하시나요? 이용 순서를 확인해 보세요.</p>
+                        <button type="button" class="about-link" data-go="guide">이용 방법 보기 <span>›</span></button>
+                    </div>
+                </section>
+
+                <!-- 3. 서비스 이용 방법 -->
+                <section id="guide" class="tab-content">
+                    <div class="section-head">
+                        <h2>서비스 이용 방법</h2>
+                        <p>충전소를 찾고 필요한 정보를 확인하는 방법을 안내합니다.</p>
+                    </div>
+                    <ol class="step-list">
+                        <!-- 01 충전소 검색 -->
+                        <li class="step feature-map">
+                            <div class="step-left">
+                                <span class="step-number">01</span>
+                                <div class="step-body">
+                                    <h3>충전소 검색하기</h3>
+                                    <p>메인 화면의 검색 기능을 통해 원하는 지역이나 충전소를 찾아보세요. 내 주변 충전소도 확인할 수 있습니다.</p>
+                                </div>
+                            </div>
+                            <div class="step-art">
+                                <svg viewBox="0 0 150 85" aria-hidden="true"><use href="#art-map"/></svg>
+                            </div>
+                        </li>
+                        <!-- 02 충전소 상세정보 -->
+                        <li class="step feature-charge">
+                            <div class="step-left">
+                                <span class="step-number">02</span>
+                                <div class="step-body">
+                                    <h3>충전소 상세정보 확인하기</h3>
+                                    <p>검색 결과에서 충전소를 선택하여 위치, 주소, 충전기 종류 및 이용 가능 상태를 확인하세요.</p>
+                                </div>
+                            </div>
+                            <div class="step-art">
+                                <svg viewBox="0 0 150 85" aria-hidden="true"><use href="#art-charge"/></svg>
+                            </div>
+                        </li>
+                        <!-- 03 차량 호환 여부 -->
+                        <li class="step feature-car">
+                            <div class="step-left">
+                                <span class="step-number">03</span>
+                                <div class="step-body">
+                                    <h3>내 차량과의 호환 여부 확인하기</h3>
+                                    <p>로그인 후 차량 정보를 등록하면 차량의 커넥터 규격에 맞는 충전소를 찾는 데 도움을 받을 수 있습니다.</p>
+                                </div>
+                            </div>
+                            <div class="step-art">
+                                <svg viewBox="0 0 150 85" aria-hidden="true"><use href="#art-car"/></svg>
+                            </div>
+                        </li>
+                        <!-- 04 즐겨찾기 -->
+                        <li class="step feature-star">
+                            <div class="step-left">
+                                <span class="step-number">04</span>
+                                <div class="step-body">
+                                    <h3>즐겨찾기 등록하기</h3>
+                                    <p>로그인한 상태에서 자주 이용하는 충전소를 즐겨찾기에 등록하고 마이페이지에서 관리하세요.</p>
+                                </div>
+                            </div>
+                            <div class="step-art">
+                                <svg viewBox="0 0 150 85" aria-hidden="true"><use href="#art-star"/></svg>
+                            </div>
+                        </li>
+                        <!-- 05 전기차 정보/커뮤니티 -->
+                        <li class="step feature-book">
+                            <div class="step-left">
+                                <span class="step-number">05</span>
+                                <div class="step-body">
+                                    <h3>전기차 정보와 커뮤니티 활용하기</h3>
+                                    <p>충전 관련 정보를 확인하고 다른 이용자의 경험도 살펴보세요.</p>
+                                </div>
+                            </div>
+                            <div class="step-art">
+                                <svg viewBox="0 0 150 85" aria-hidden="true"><use href="#art-book"/></svg>
+                            </div>
+                        </li>
+                    </ol>
+                    <p class="notice">충전기 상태는 데이터 갱신 시점이나 현장 상황에 따라 실제 상태와 다를 수 있습니다. 차량 및 즐겨찾기 관리 등 개인화 기능은 로그인 후 이용할 수 있습니다.</p>
+                    <div class="about-action">
+                        <p>이제 EVI-ON에서 충전소를 찾아보세요.</p>
+                        <a class="about-link" th:href="@{/}">메인 화면으로 <span>›</span></a>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <footer class="about-footer">EVI-ON · 전기차 충전소 정보 서비스</footer>
+    <script>
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const goBtns = document.querySelectorAll('[data-go]');
+
+        function showTab(tabId) {
+            tabBtns.forEach(btn => {
+                const selected = btn.dataset.tab === tabId;
+                btn.classList.toggle('active', selected);
+                btn.setAttribute('aria-pressed', selected);
+            });
+
+            tabContents.forEach(content => {
+                content.classList.toggle('active', content.id === tabId);
+            });
+        }
+
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                showTab(this.dataset.tab);
+            });
+        });
+
+        goBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                showTab(this.dataset.go);
+                document.querySelector('.about-content').scrollIntoView({block: 'start'});
+            });
+        });
+    </script>
 </body>
 </html>
