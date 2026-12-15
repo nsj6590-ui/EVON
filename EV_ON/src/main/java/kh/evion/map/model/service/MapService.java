@@ -25,7 +25,6 @@ import org.xml.sax.InputSource;
 import kh.evion.charge.model.vo.Station;
 import kh.evion.map.model.mapper.MapMapper;
 import kh.evion.map.model.vo.Maps;
-import kh.evion.map.model.vo.Maps.Charger;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -50,16 +49,16 @@ public class MapService {
 				.build();
 	}
 	// 지도 범위 내 충전소 조회
-	public List<Station> selectStationsInArea(double south, double north, double west, double east, int zoom) {
-		return mapper.selectStationsInArea(south, north, west, east, zoom);
+	public List<Map<String, Object>> selectStationsInArea(double south, double north, double west, double east, int zoom, Set<String> compatibleTypes) {
+		return mapper.selectStationsInArea(south, north, west, east, zoom, compatibleTypes);
 	}
 	// 시·도별 충전소 수 조회
-	public List<Map<String, Object>> selectRegionCounts() {
-		return mapper.selectRegionCounts();
+	public List<Map<String, Object>> selectRegionCounts(Set<String> compatibleTypes) {
+		return mapper.selectRegionCounts(compatibleTypes);
 	}
 	// 충전소명 검색
-	public List<Station> searchStation(String keyword, String after, int rowLimit) {
-		return mapper.searchStation(keyword, after, rowLimit);
+	public List<Station> searchStation(String keyword, String after, int rowLimit, Set<String> compatibleTypes) {
+		return mapper.searchStation(keyword, after, rowLimit, compatibleTypes);
 	}
 	// 출발지 좌표와 DB의 충전소 좌표로 Directions 5 경로 조회
 	public Map<String, Object> getRoute(String statId, double lat, double lng) {
@@ -182,7 +181,7 @@ public class MapService {
 					if (!chargerIds.add(chgerId)) {
 						continue;
 					}
-					Charger charger = new Charger();
+					Maps.Charger charger = new Maps.Charger();
 					charger.setChgerId(chgerId);
 					charger.setChgerType(chgerType);
 					charger.setOutput(getText(item, "output"));
@@ -217,18 +216,14 @@ public class MapService {
 			checkAvailability(data);
 		} catch (Exception e) {
 			// 실패한 상세 조회의 부분 결과를 버리고 미확인으로 반환
-			System.err.println("충전기 정보 조회 실패: " + statId);
-			System.err.println("오류 유형: " + e.getClass().getSimpleName());
-
-			if (e instanceof IllegalStateException) {
-				System.err.println("오류 내용: " + e.getMessage());
-			}
-			data = new Maps();
+			System.err.println("충전기 정보 조회 실패: " + statId + " (" + e.getClass().getSimpleName() + ")");
+			if (e instanceof IllegalStateException) System.err.println("오류 내용: " + e.getMessage());
+			return new Maps();
 		}
 		return data;
 	}
 	// 필터를 통과한 첫 충전기의 운영 정보를 충전소 대표값으로 사용
-	private void copyStationInfo(Maps station, Charger charger) {
+	private void copyStationInfo(Maps station, Maps.Charger charger) {
 		station.setAddr(charger.getAddr());
 		station.setAddrDetail(charger.getAddrDetail());
 		station.setLocation(charger.getLocation());
@@ -248,7 +243,7 @@ public class MapService {
 		int available = 0;
 		int blocked = 0;
 		int total = data.getChargers().size();
-		for (Charger charger : data.getChargers()) {
+		for (Maps.Charger charger : data.getChargers()) {
 			String stat = charger.getStat();
 			if ("2".equals(stat)) {
 				available++;
@@ -270,8 +265,6 @@ public class MapService {
 			data.setAvailability("AVAILABLE");
 		} else if (known) {
 			data.setAvailability("BLOCKED");
-		} else {
-			data.setAvailability("UNKNOWN");
 		}
 	}
 	// XML 항목의 값 추출
@@ -282,20 +275,5 @@ public class MapService {
 		}
 		String value = nodes.item(0).getTextContent().trim();
 		return value.isEmpty() ? null : value;
-	}
-	
-	// 지도 범위 내 충전소 조회
-	public List<Station> selectStationsInArea(double south, double north, double west, double east, int zoom, Set<String> compatibleTypes) {
-	    return mapper.selectStationsInArea(south, north, west, east, zoom, compatibleTypes);
-	}
-
-	// 시·도별 충전소 수 조회
-	public List<Map<String, Object>> selectRegionCounts(Set<String> compatibleTypes) {
-	    return mapper.selectRegionCounts(compatibleTypes);
-	}
-
-	// 충전소명 검색
-	public List<Station> searchStation(String keyword, String after, int rowLimit, Set<String> compatibleTypes) {
-	    return mapper.searchStation(keyword, after, rowLimit, compatibleTypes);
 	}
 }

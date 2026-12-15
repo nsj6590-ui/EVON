@@ -2,43 +2,52 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="kh.evion.map.model.mapper.MapMapper">
 	<sql id="compatibleCondition">
-	    <if test="compatibleTypes != null and !compatibleTypes.isEmpty()">
-	        and exists (
-	            select 1
-	            from charger c
-	            where c.stat_id = stat.stat_id
-	            and c.chger_type in
-	            <foreach collection="compatibleTypes" item="type" open="(" separator="," close=")">
-	                #{type}
-	            </foreach>
-	        )
-	    </if>
+		<if test="compatibleTypes != null and !compatibleTypes.isEmpty()">
+			and exists (
+				select 1
+				from charger c
+				where c.stat_id = stat.stat_id
+				and c.chger_type in
+				<foreach collection="compatibleTypes" item="type" open="(" separator="," close=")">
+					#{type}
+				</foreach>
+			)
+		</if>
 	</sql>
 	<!-- 지도 범위 내 충전소 조회 -->
-	<select id="selectStationsInArea" resultType="kh.evion.charge.model.vo.Station">
-		select stat_id, stat_nm, lat, lng, zcode
-		from stat
-		where lat between #{south} and #{north}
-		and lng between #{west} and #{east}
-		<include refid="compatibleCondition"/>
-		<choose>
-			<when test="zoom &lt;= 12"> and rownum &lt;= 100 </when>
-			<when test="zoom &lt; 15"> and rownum &lt;= 1000 </when>
-		</choose>
+	<select id="selectStationsInArea" resultType="map">
+		select s.stat_id as "statId", s.stat_nm as "statNm",
+				s.lat as "lat", s.lng as "lng", s.zcode as "zcode",
+				s.addr as "addr", s.zscode as "zscode",
+				(select count(distinct c.chger_id)
+				from charger c
+				where c.stat_id = s.stat_id
+					and (c.chger_type is null or c.chger_type &lt;&gt; '11')) as "chargerCount"
+		from (
+			select stat_id, stat_nm, lat, lng, zcode, addr, zscode
+			from stat
+			where lat between #{south} and #{north}
+			and lng between #{west} and #{east}
+			<include refid="compatibleCondition"/>
+			<choose>
+				<when test="zoom &lt;= 12"> and rownum &lt;= 100 </when>
+				<when test="zoom &lt; 15"> and rownum &lt;= 1000 </when>
+			</choose>
+		) s
 	</select>
 	<!-- 시·도별 충전소 수 및 대표 좌표 조회 -->
 	<select id="selectRegionCounts" resultType="map">
 		select region_code as "zcode",
-			   count(distinct stat_id) as "stationCount",
-			   avg(lat) as "lat",
-			   avg(lng) as "lng"
+				count(distinct stat_id) as "stationCount",
+				avg(lat) as "lat",
+				avg(lng) as "lng"
 		from (
 			select stat_id, lat, lng,
-				   case trim(zcode)
-					   when '42' then '51'
-					   when '45' then '52'
-					   else trim(zcode)
-				   end as region_code
+					case trim(zcode)
+						when '42' then '51'
+						when '45' then '52'
+						else trim(zcode)
+					end as region_code
 			from stat
 			where lat between -90 and 90
 			and lng between -180 and 180
@@ -55,20 +64,20 @@
 		from stat
 		where stat_id = #{statId}
 	</select>
-	
+
 	<select id="searchStation" resultType="kh.evion.charge.model.vo.Station">
-	    select stat_id, stat_nm, lat, lng, zcode
-	    from (
-	        select stat_id, stat_nm, lat, lng, zcode
-	        from stat
-	        where stat_nm like '%' || #{keyword} || '%'
-	        <include refid="compatibleCondition"/>
-	        <if test="after != null and after != ''">
-	            and stat_id &gt; #{after}
-	        </if>
-	        order by stat_id
-	    )
-	    where rownum &lt;= #{rowLimit}
-	    order by stat_id
+		select stat_id, stat_nm, lat, lng, zcode, addr, zscode
+		from (
+			select stat_id, stat_nm, lat, lng, zcode, addr, zscode
+			from stat
+			where stat_nm like '%' || #{keyword} || '%'
+			<include refid="compatibleCondition"/>
+			<if test="after != null and after != ''">
+				and stat_id &gt; #{after}
+			</if>
+			order by stat_id
+		)
+		where rownum &lt;= #{rowLimit}
+		order by stat_id
 	</select>
 </mapper>

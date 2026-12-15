@@ -11,38 +11,20 @@ import kh.evion.charge.model.vo.Station;
 
 @Mapper
 public interface MapMapper {
-	List<Station> selectStationsInArea(
+	List<Map<String, Object>> selectStationsInArea(
 		@Param("south") double south,
 		@Param("north") double north,
 		@Param("west") double west,
 		@Param("east") double east,
-		@Param("zoom") int zoom
+		@Param("zoom") int zoom,
+		@Param("compatibleTypes") Set<String> compatibleTypes
 	);
-	List<Map<String, Object>> selectRegionCounts();
+	List<Map<String, Object>> selectRegionCounts(@Param("compatibleTypes") Set<String> compatibleTypes);
 	Station selectStationById(@Param("statId") String statId);
 	List<Station> searchStation(
 		@Param("keyword") String keyword,
 		@Param("after") String after,
-		@Param("rowLimit") int rowLimit
+		@Param("rowLimit") int rowLimit,
+		@Param("compatibleTypes") Set<String> compatibleTypes
 	);
-	
-	List<Station> selectStationsInArea(
-		    @Param("south") double south,
-		    @Param("north") double north,
-		    @Param("west") double west,
-		    @Param("east") double east,
-		    @Param("zoom") int zoom,
-		    @Param("compatibleTypes") Set<String> compatibleTypes
-		);
-
-		List<Map<String, Object>> selectRegionCounts(
-		    @Param("compatibleTypes") Set<String> compatibleTypes
-		);
-
-		List<Station> searchStation(
-		    @Param("keyword") String keyword,
-		    @Param("after") String after,
-		    @Param("rowLimit") int rowLimit,
-		    @Param("compatibleTypes") Set<String> compatibleTypes
-		);
 }
