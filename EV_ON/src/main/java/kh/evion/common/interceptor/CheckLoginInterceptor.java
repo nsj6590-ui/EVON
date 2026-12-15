@@ -12,6 +12,7 @@ public class CheckLoginInterceptor implements HandlerInterceptor {
 
 	@Override
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+		response.setHeader("Cache-Control", "no-store");
 	    HttpSession session = request.getSession();
 	    Member loginUser = (Member)session.getAttribute("loginUser");
 	    if(loginUser == null){

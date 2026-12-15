@@ -240,6 +240,11 @@
 			</div>
 		</div>
 	</div>
+	<script>
+		window.addEventListener('pageshow', e => {
+		    if(e.persisted) location.reload();
+		});
+	</script>
 </header>
 
 </body>
