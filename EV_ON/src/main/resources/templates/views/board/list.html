@@ -594,6 +594,7 @@
     </footer>
 
 
+    <script th:src="@{/js/board/posts.js}"></script>
     <script th:inline="none">
         /* 1. 게시판 카테고리 */
         const categories = [
@@ -611,43 +612,7 @@
         /* 2. 공지사항 데이터 */
         const notice = { id: 0, category: "공지", title: "EVI-ON을 소개합니다.", author: "EVI-ON 운영팀", date: "2026.11.17", content: "EVI-ON은 전국의 전기차 충전소 정보를 " + "쉽고 빠르게 확인하고, 이용자 간 경험과 " + "정보를 공유할 수 있는 전기차 통합 정보 서비스입니다.\n\n" + "서로의 경험을 존중하며 유익한 이야기를 나누어 주세요.", views: 3842, likes: 0, comments: 0 };
 
-       /* 가상게시글 */
-        const sampleData = [
-            ["후기", "서울 성수동 급속 충전 후기! (50kW)", "하리", "대기 없이 바로 충전했고, 주변 시설도 괜찮았어요.", 352, 18, 24],
-            ["질문", "초급속 충전, 배터리에 부담이 있을까요?", "초보EV", "초급속 충전이 배터리 수명에 미치는 영향이 궁금합니다.", 529, 12, 47],
-            ["꿀팁", "겨울철 전기차 주행거리 관리 방법", "그린드라이브", "겨울철 주행거리 관리 경험을 공유합니다.", 1203, 96, 63],
-            ["자유", "다음 주에 전기차 타고 여행 갑니다!", "여행하는EV", "충전소가 많은 여행지를 추천해 주세요.", 418, 21, 30],
-            ["후기", "EV9 실사용 3개월 후기", "EV라이프", "출퇴근과 주말 여행에서 사용한 경험입니다.", 687, 52, 38],
-            ["사진", "주말 동해안 드라이브", "로드트립", "바다를 보며 드라이브하고 왔습니다.", 291, 24, 11],
-            ["질문", "장거리 여행 충전 루트 추천", "첫전기차", "처음 장거리 운행을 준비하고 있습니다.", 612, 19, 26],
-            ["질문", "아파트 완속 충전기 사용 시간", "충전초보", "공용 충전기를 처음 사용합니다.", 45, 8, 8],
-            ["자유", "전기차로 첫 출근을 해봤어요", "초록도로", "조용한 주행이 좋았습니다.", 82, 9, 0],
-            ["후기", "고속도로 휴게소 충전 후기", "EV여행자", "주말에 이용한 충전소 경험입니다.", 119, 10, 1],
-            ["꿀팁", "장거리 출발 전 충전 계획", "달리는나무", "출발 전에 충전소를 확인하고 있어요.", 156, 11, 2],
-            ["질문", "충전기 오류가 발생하면 어떻게 하나요?", "전기차새내기", "충전기 오류 대처 방법이 궁금합니다.", 193, 12, 3],
-            ["자유", "전기차를 선택하게 된 이유", "초록도로", "전기차를 구매하게 된 이야기를 공유합니다.", 230, 13, 4],
-            ["후기", "마트 주차장 완속 충전 후기", "온더로드", "장 보는 동안 충전했습니다.", 267, 1, 5],
-            ["질문", "충전 요금 비교는 어떻게 하시나요?", "EV온", "사업자별 요금 확인 방법이 궁금합니다.", 304, 2, 6],
-            ["사진", "충전하며 만난 가을 풍경", "로드트립", "잠깐 쉬어가는 풍경을 기록했어요.", 56, 3, 7],
-            ["꿀팁", "충전소 방문 전 확인하는 항목", "그린드라이브", "운영 시간과 충전기 상태를 확인합니다.", 93, 4, 8],
-            ["자유", "전기차 오너분들 반갑습니다!", "새싹EV", "가입 인사 남깁니다.", 130, 5, 0],
-            ["질문", "충전 케이블 관리 방법", "충전초보", "편리한 정리 방법이 궁금합니다.", 167, 6, 1],
-            ["후기", "처음 이용한 공용 충전소", "하리", "편의성과 아쉬운 점을 공유해요.", 204, 7, 2],
-            ["꿀팁", "여행 전 차량 체크리스트", "달리는나무", "출발 전 확인할 항목들을 정리했습니다.", 241, 8, 3],
-            ["자유", "전기차 커뮤니티에 바라는 점", "EV라이프", "더 많은 이용 경험을 나누고 싶어요.", 278, 9, 4],
-            ["질문", "비 오는 날 충전 시 주의할 점", "첫전기차", "안전한 이용 방법이 궁금합니다.", 315, 10, 5],
-            ["후기", "평일 저녁 충전소 이용 경험", "온더로드", "퇴근길 충전소 후기를 남깁니다.", 67, 11, 6]
-        ];
-
-
-        const posts = [];
-        for (let i = 0; i < sampleData.length; i++) {
-            const data = sampleData[i];
-            const day = 20 - Math.floor(i / 3);
-            posts.push({ id: i + 1, category: data[0], title: data[1], author: data[2], content: data[3], date: "2026.11." + day, views: data[4], likes: data[5], comments: data[6], image: "" });
-        }
-
-
+        const posts = EvionBoard.getPosts();
 
         /* 4. 게시판 상태 */
         let selectedCategory = "전체";
@@ -741,11 +706,7 @@
             } else if (selectedSort === "likes") {
                 result.sort(function(a, b) { return b.likes - a.likes; });
             } else {
-                result.sort(function(a, b) {
-
-                    if (a.date !== b.date) return b.date.localeCompare(a.date);
-                    return a.id - b.id;
-                });
+                result.sort(EvionBoard.latestFirst);
             }
 
             return result;
@@ -1003,6 +964,11 @@
 
         function closePost(restore) {
             if (document.getElementById("detailView").style.display === "none") return;
+            const url = new URL(location.href);
+            if (url.searchParams.has("postId")) {
+                url.searchParams.delete("postId");
+                history.replaceState(history.state, "", url);
+            }
             document.getElementById("detailView").style.display = "none";
             document.getElementById("listView").style.display = "block";
             document.getElementById("breadcrumbCategory").textContent = getCategoryName();
@@ -1837,21 +1803,14 @@
 
         });
         renderPosts();
+
+        // 메인에서 들어온 경우에만 기존 상세 화면을 엽니다.
+        const requestedId = new URLSearchParams(location.search).get("postId");
+        if (/^[1-9]\d*$/.test(requestedId)) {
+            openPost(Number(requestedId), document.getElementById("boardTitle"));
+        }
     </script>
 
 </body>
 
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
