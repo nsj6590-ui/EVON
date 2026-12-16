@@ -75,6 +75,12 @@ public class MapController {
 		if (page.nextId() != null) response.header("X-Next-Station-Id", page.nextId());
 		return response.body(page.rows());
 	}
+	// 현재 위치 기준 가까운 충전소 조회
+	@ResponseBody
+	@GetMapping("/nearby")
+	public List<Map<String, Object>> selectNearbyStations(@RequestParam("lat") double lat, @RequestParam("lng") double lng) {
+		return mService.selectNearbyStations(lat, lng);
+	}
 	// 충전소 상세 정보 및 회원별 호환 여부 조회
 	@GetMapping("/stationDetail")
 	public ResponseEntity<Maps> getStationDetail(

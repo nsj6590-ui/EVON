@@ -26,6 +26,8 @@ public interface MapMapper {
 			@Param("after") String after,
 			@Param("rowLimit") int rowLimit,
 			@Param("compatibleTypes") Set<String> compatibleTypes);
+	// 현재 위치 기준 가까운 충전소 조회
+	List<Map<String, Object>> selectNearbyStations(@Param("lat") double lat, @Param("lng") double lng, @Param("south") double south, @Param("north") double north, @Param("west") double west, @Param("east") double east);
 	// 충전소 ID 및 좌표 조회
 	Station selectStationById(@Param("statId") String statId);
 }

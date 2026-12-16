@@ -61,6 +61,23 @@ public class MapService {
 		List<Station> page = rows.subList(0, SEARCH_PAGE_SIZE);
 		return new Maps.SearchPage(page, page.getLast().getStatId());
 	}
+	// 현재 위치 기준 가까운 충전소 조회
+	public List<Map<String, Object>> selectNearbyStations(double lat, double lng) {
+		if (!validCoordinates(lat, lng)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "현재 위치 좌표 오류");
+		// 1km부터 8km까지 조회 범위 확대
+		for (int radius = 1000; radius <= 8000; radius *= 2) {
+			double angle = (radius + 1.0) / 6371000;
+			double latDelta = Math.toDegrees(angle);
+			double south = Math.max(-90, lat - latDelta), north = Math.min(90, lat + latDelta);
+			double lngDelta = south == -90 || north == 90 ? 180 : Math.toDegrees(Math.asin(Math.min(1, Math.sin(angle) / Math.cos(Math.toRadians(lat)))));
+			double west = lng - lngDelta, east = lng + lngDelta;
+			if (west < -180 || east > 180) { west = -180; east = 180; }
+			List<Map<String, Object>> rows = mapper.selectNearbyStations(lat, lng, south, north, west, east);
+			if (rows.size() == 5 && rows.get(4).get("distance") instanceof Number distance && distance.doubleValue() <= radius) return rows;
+		}
+		// 주변 조회 결과 부족 시 전체 범위 조회
+		return mapper.selectNearbyStations(lat, lng, -90, 90, -180, 180);
+	}
 	// 네이버 Directions 5 자동차 경로 조회
 	public Map<String, Object> getRoute(String statId, double lat, double lng) {
 		if (!validCoordinates(lat, lng)) {

@@ -131,6 +131,16 @@ align-items:end;margin-bottom:17px;gap:20px}
     display: flex;align-items: center;gap: 9px;white-space: nowrap;}
 .panel-header.icon{color:var(--green)}
 .list-mini{padding:0 21px 14px;display:grid;gap:0}
+/* 가까운 충전소 찾기 */
+#nearby-stations { min-width: 0; }
+#nearby-status { font-size: 13px; color: var(--sub); text-align: center; margin: 35px 0 15px; }
+#nearby-consent { padding: 9px; border: 0; border-radius: 8px; background: var(--green); color: white; font-size: 13px; font-weight: 700; }
+#nearby-consent:hover { background: var(--deep); }
+#nearby-list a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+#nearby-list a:hover { color: var(--green); }
+#nearby-list a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#nearby-list a small { color: var(--sub); white-space: nowrap; flex-shrink: 0; }
+#nearby-guide { margin-top: 8px; font-size: 11px; color: var(--sub); text-align: right; }
 .nearby-placeholder{margin:0 20px 13px;background:linear-gradient(110deg,#ecf8ee,#f8fcf8);
 	padding:11px 13px;border-radius:12px;display:flex;
 	align-items:center;gap:12px;font-size:12px;color:#55715d}
@@ -460,9 +470,16 @@ const home=()=>`
 			
 		</div>
 		
-		<div class="panel home-card">
-			<div class="panel-header"><h3>${icon('pin')} 가까운 충전소 찾기</h3>
-				<a class="text-link" href="/map/mapview">검색하기 ${icon('arrow','sm')}</a>
+		<div class="panel home-card" id="nearby-stations">
+			<div class="panel-header">
+				<h3>${icon('pin')} 가까운 충전소 찾기</h3>
+				<a class="text-link" href="${mapUrl}?locate=1">검색하기 ${icon('arrow','sm')}</a>
+			</div>
+			<div class="list-mini">
+				<p id="nearby-status" role="status"></p>
+				<button type="button" id="nearby-consent" hidden>위치 정보 이용 동의</button>
+				<div id="nearby-list"></div>
+				<small id="nearby-guide" hidden>현재 위치 기준 직선거리입니다.</small>
 			</div>
 		</div>
 		
@@ -532,10 +549,81 @@ return `<h1>충전소 검색</h1>
 </div>`}
 
 const about=()=>{};
+//가까운 충전소 찾기
+async function initNearbyStations() {
+	const card = $('#nearby-stations');
+	const status = $('#nearby-status');
+	const button = $('#nearby-consent');
+	const list = $('#nearby-list');
+	const guide = $('#nearby-guide');
+	if (!card) return;
+	async function load() {
+		if (button.disabled) return;
+		button.disabled = button.hidden = true;
+		status.hidden = false;
+		status.textContent = '조회 중입니다.';
+		try {
+			const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, {timeout: 10000}));
+			if (!card.isConnected) return;
+			const url = new URL('nearby', new URL(mapUrl, location.href));
+			url.search = new URLSearchParams({ lat: position.coords.latitude, lng: position.coords.longitude });
+			const response = await fetch(url, {cache: 'no-store'});
+			if (!response.ok) throw new Error();
+			const rows = await response.json();
+			if (!Array.isArray(rows)) throw new Error();
+			list.replaceChildren();
+			for (const station of rows.slice(0, 5)) {
+				const link = document.createElement('a');
+				const target = new URL(mapUrl, location.href);
+				target.search = new URLSearchParams({ lat: station.lat, lng: station.lng, statId: station.statId });
+				link.href = target.href;
+				const name = document.createElement('span');
+				name.textContent = station.statNm;
+				const distance = document.createElement('small');
+				const meters = Number(station.distance);
+				distance.textContent = meters < 1000
+					? `약 ${Math.round(meters)}m`
+					: `약 ${(meters / 1000).toFixed(1)}km`;
+				link.append(name, distance);
+				list.append(link);
+			}
+			status.hidden = rows.length > 0;
+			status.textContent = rows.length ? '' : '검색 결과가 없습니다.';
+			guide.hidden = !rows.length;
+		} catch (error) {
+			status.textContent = error.code === 1
+				? '브라우저의 위치 권한을 허용해 주세요.'
+				: error.code === 2 || error.code === 3
+					? '현재 위치를 확인할 수 없습니다.'
+					: '충전소 조회 실패';
+			button.textContent = '다시 확인';
+			button.hidden = false;
+		} finally {
+			button.disabled = false;
+		}
+	}
+	if (!navigator.geolocation) {
+		status.textContent = '현재 위치를 확인할 수 없습니다.';
+		return;
+	}
+	button.onclick = load;
+	const permission = await navigator.permissions
+		?.query({name: 'geolocation'}).catch(() => null);
+	if (!card.isConnected) return;
+	if (permission?.state === 'granted') {
+		load();
+	} else {
+		status.textContent = permission?.state === 'denied'
+			? '브라우저의 위치 권한을 허용해 주세요.'
+			: '위치 정보 이용에 동의해 주세요.';
+		button.hidden = false;
+	}
+}
 function render() {
-    const app = $('#app');
-    if (!app) return;
-    app.innerHTML = home();
+	const app = $('#app');
+	if (!app) return;
+	app.innerHTML = home();
+	initNearbyStations();
 }
 function go(page){
 	state.page=page;
