@@ -148,14 +148,15 @@
         		pwd.focus();
         		return;
         	}
+        	loginBtn.disabled = true;
         	fetch('/member/login', {
         		method: 'post',
         		headers: {'content-type': 'application/x-www-form-urlencoded'},
-        		body: 'id=' + id.value + '&pwd=' + pwd.value
+        		body: 'id=' + encodeURIComponent(id.value) + '&pwd=' + encodeURIComponent(pwd.value)
         	})
         	.then(res => res.json())
         	.then(data => {
-        		if(data > 0){
+        		if(data === 1){
         			location.href = '/';
         		} else {
         			loginCheckResult.innerText = '아이디 또는 비밀번호가 올바르지 않습니다.';

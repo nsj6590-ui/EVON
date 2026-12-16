@@ -259,7 +259,6 @@ public class FetchController {
 	@PostMapping("login")
 	public int login(@RequestParam HashMap<String, String> map, HttpSession session, HttpServletRequest request) {
 		Member loginUser = mService.login(map);
-
 	    if(loginUser != null && bcrypt.matches(map.get("pwd"), loginUser.getPwd())) {
 	        session.removeAttribute("id");
 	        session.removeAttribute("findIdEmail");
