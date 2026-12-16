@@ -339,11 +339,9 @@ align-items:end;margin-bottom:17px;gap:20px}
     margin-right: 0;
 }
 @media (max-width: 850px) {
-    .header .header-right .nav,
-    .header .header-right .nav.open {
-        display: none;
-    }
+    .header .header-right .nav,.header .header-right .nav.open {display: none;}
 }
+
 </style>
 </head>
 <body>
@@ -467,7 +465,9 @@ const home=()=>`
 			<div class="panel-header"><h3>${icon('bubble')} 자유 게시판</h3>
 				<a class="text-link" href="/community">검색하기 ${icon('arrow','sm')}</a>
 			</div>
-			
+			 <div class="list-mini" id="latestFreeBoards">
+		        게시글을 불러오는 중입니다.
+		    </div>
 		</div>
 		
 		<div class="panel home-card" id="nearby-stations">
@@ -624,6 +624,8 @@ function render() {
 	if (!app) return;
 	app.innerHTML = home();
 	initNearbyStations();
+	loadLatestFreeBoards();
+	getFreeBoardList();
 }
 function go(page){
 	state.page=page;
