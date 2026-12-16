@@ -100,7 +100,7 @@
 	</select>
 	<!-- 현재 위치 기준 가까운 충전소 조회 -->
 	<select id="selectNearbyStations" resultType="map">
-		select q.stat_id as "statId", q.stat_nm as "statNm", q.lat as "lat", q.lng as "lng", q.distance as "distance"
+		select stat_id as "statId", stat_nm as "statNm", lat as "lat", lng as "lng", distance as "distance"
 		from (
 			select s.stat_id, s.stat_nm, s.lat, s.lng,
 					12742000 * asin(sqrt(least(1,
@@ -112,9 +112,9 @@
 			where s.lat between #{south} and #{north}
 			and s.lng between #{west} and #{east}
 			order by distance, s.stat_id
-		) q
+		)
 		where rownum &lt;= 5
-		order by q.distance, q.stat_id
+		order by distance, stat_id
 	</select>
 	<!-- 충전소 ID 및 좌표 조회 -->
 	<select id="selectStationById" resultType="kh.evion.charge.model.vo.Station">
