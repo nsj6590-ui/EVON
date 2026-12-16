@@ -1,0 +1,441 @@
+
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EVI-ON | 전기차 정보</title>
+    <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
+
+
+    <style>
+        body {margin:0;background:#f5f8f5;color:#17271c;font:15px/1.8 'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;}
+        .info-wrap, .info-wrap * {box-sizing:border-box;}
+        .info-wrap {max-width:1160px;width:calc(100% - 40px);margin:32px auto 60px;}
+        .info-wrap [hidden] {display:none;}
+        .info-wrap h1 {font-size:32px;line-height:1.35;margin:8px 0;letter-spacing:-1px;}
+        .info-wrap h2 {font-size:23px;line-height:1.45;color:#0a4329;margin:0 0 12px;}
+        .info-wrap p {margin:0 0 14px;}
+        .info-banner {background:linear-gradient(120deg,#0a4329,#167849);color:white;padding:32px;border-radius:18px;margin-bottom:24px;}
+        .info-banner p {margin:0;color:#d6eee0;}
+        .info-kicker {font-size:12px;letter-spacing:2px;font-weight:bold;}
+        .info-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
+        .info-card {display:block;overflow:hidden;background:white;border:1px solid #e0e9e2;border-radius:15px;text-decoration:none;color:inherit;}
+        .info-card:hover {border-color:#158249;box-shadow:0 6px 20px #0a432910;}
+        .info-card img {display:block;width:100%;height:190px;object-fit:cover;}
+        .info-card-body {padding:20px;}
+        .info-card h2 {font-size:20px;margin:8px 0;}
+        .info-card p {color:#607166;font-size:14px;margin:0 0 12px;}
+        .info-tag {display:inline-block;background:#eaf6ed;color:#158249;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:bold;}
+        .info-link {color:#158249;font-weight:bold;}
+        .info-article {max-width:920px;margin:auto;background:white;border:1px solid #e0e9e2;border-radius:18px;padding:36px;}
+        .info-back {display:inline-block;margin-bottom:22px;color:#158249;font-weight:bold;text-decoration:none;}
+        .info-sub {color:#607166;}
+        .info-photo {width:100%;max-height:340px;object-fit:cover;border-radius:12px;display:block;}
+        .info-wrap figure {margin:22px 0;}
+        .info-wrap figcaption {font-size:12px;color:#66776b;margin-top:8px;text-align:center;}
+        .info-section {margin:32px 0;}
+        .info-parts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+        .info-part {border:1px solid #e0e9e2;border-radius:10px;padding:16px;background:#f7faf7;}
+        .info-part strong {color:#0a4329;display:block;margin-bottom:4px;}
+        .info-part p {font-size:14px;margin:0;}
+        .info-diagram {display:block;width:100%;height:auto;background:#f5faf6;border:1px solid #e0e9e2;border-radius:12px;}
+        .info-flow {background:#eaf6ed;border-radius:10px;padding:16px;text-align:center;color:#0a4329;font-weight:bold;overflow-wrap:anywhere;}
+        .info-chart {padding:20px;background:#f5faf6;border-radius:12px;}
+        .info-chart-row {margin:14px 0;}
+        .info-chart-label {display:flex;justify-content:space-between;gap:8px;}
+        .info-track {height:20px;border-radius:5px;background:#e1e8e3;overflow:hidden;}
+        .info-fill {height:100%;background:#158249;}
+        .info-gas {background:#89988e;}
+        .info-table {width:100%;border-collapse:collapse;font-size:14px;}
+        .info-table th,.info-table td {padding:10px;border:1px solid #dce7df;text-align:left;overflow-wrap:anywhere;}
+        .info-table th {background:#eaf6ed;color:#0a4329;}
+        .info-summary {padding:18px;border-left:4px solid #158249;background:#eaf6ed;}
+        .info-sources {border-top:1px solid #e0e9e2;padding-top:20px;font-size:13px;overflow-wrap:anywhere;}
+        .info-sources a {color:#075b35;}
+
+        @media(max-width:800px) {
+            .info-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
+            .info-article {padding:24px;}
+        }
+
+        @media(max-width:520px) {
+            .info-grid,.info-parts {grid-template-columns:1fr;}
+            .info-wrap h1 {font-size:26px;}
+            .info-banner,.info-article {padding:20px;}
+            .info-wrap {width:calc(100% - 24px);}
+        }
+        
+    </style>
+</head>
+<body>
+
+
+
+
+
+<header th:replace="~{views/common/navbar :: navbar}"></header>
+
+
+<main class="info-wrap">
+
+
+
+    <!-- 게시글 목록 -->
+    <section id="infoList">
+
+        <div class="info-banner">
+            <span class="info-kicker">EVI-ON / EV KNOWLEDGE</span>
+            <h1>전기차 정보</h1>
+            <p>전기차의 원리부터 배터리, 충전 기술까지 쉽게 알아보세요.</p>
+        </div>
+        
+        
+
+        <h2>전기차 기초 지식</h2>
+
+        <div class="info-grid">
+
+            <a class="info-card" href="#article-01">
+                <img th:src="@{/assets/hero.webp}" src="/assets/hero.webp" alt="충전기에 연결된 전기차">
+
+                <div class="info-card-body">
+                    <span class="info-tag">기초 상식</span>
+                    <h2>전기차는 어떤 원리로 움직일까?</h2>
+                    <p>배터리, 인버터, 모터가 어떻게 자동차를 움직이는지 알아봅니다.</p>
+                    <span class="info-link">자세히 보기 →</span>
+                </div>
+            </a>
+        </div>
+        
+    </section>
+    
+    
+
+
+    <!-- 전기차는 어떤 원리로 움직일까? -->
+    <article id="article-01" class="info-article" hidden>
+
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+
+        <div>
+            <span class="info-tag">기초 상식</span>
+        </div>
+
+        <h1>전기차는 어떤 원리로 움직일까?</h1>
+        <p class="info-sub">배터리부터 바퀴까지, 전기에너지가 움직임으로 바뀌는 과정</p>
+
+        <figure>
+            <img class="info-photo" th:src="@{/assets/hero.webp}" src="/assets/hero.webp" alt="외부 충전기에 연결된 전기차">
+            <figcaption>전기차 충전 모습 · EVI-ON 기존 이미지</figcaption>
+        </figure>
+
+        <section class="info-section">
+
+            <h2>01. 전기차의 기본 원리</h2>
+
+            <p>
+                배터리 전기차(BEV)는 연료를 태우는 엔진 대신 전기모터로 주행합니다.
+                외부에서 충전한 전기는 고전압 배터리에 저장되고,
+                인버터와 모터를 거쳐 바퀴를 움직이는 힘으로 바뀝니다.
+            </p>
+
+            <figure>
+
+                <svg class="info-diagram" viewBox="0 0 640 260" role="img" aria-label="전기차 구조 개념도. 하부 배터리에서 인버터와 모터를 거쳐 바퀴에 힘을 전달합니다.">
+                    <path d="M42 170 L55 118 137 104 216 43 410 43 487 104 575 125 600 170 600 193 42 193Z" fill="#dcebe2" stroke="#527761" stroke-width="3"/>
+                    <path d="M161 105 L228 57 394 57 461 105Z" fill="#fff" stroke="#527761" stroke-width="2"/>
+                   
+                    <circle cx="139" cy="190" r="36" fill="#34453e"/>
+                    <circle cx="139" cy="190" r="16" fill="#b6c8bc"/>
+                    <circle cx="513" cy="190" r="36" fill="#34453e"/>
+                    <circle cx="513" cy="190" r="16" fill="#b6c8bc"/>
+
+                    <rect x="188" y="153" width="232" height="39" rx="5" fill="#158249"/>
+                    <rect x="428" y="111" width="68" height="33" rx="5" fill="#0a4329"/>
+                    <rect x="503" y="131" width="62" height="30" rx="5" fill="#417a60"/>
+
+                    <path d="M420 172 H449 V145 M496 127 H534 V131 M534 161 V170" fill="none" stroke="#f39b39" stroke-width="5"/>
+
+                    <g font-size="15" font-weight="bold" text-anchor="middle" fill="white">
+                        <text x="304" y="177">고전압 배터리</text>
+                        <text x="462" y="132">인버터</text>
+                        <text x="534" y="151">모터</text>
+                    </g>
+
+                </svg>
+
+
+                <figcaption>
+                    주요 구동 부품의 위치를 단순화한 개념도 · 실제 배치는 차종별로 다릅니다.
+                </figcaption>
+
+            </figure>
+
+
+            <div class="info-flow">
+                배터리 → 인버터 → 전기모터 → 감속기 → 바퀴
+            </div>
+
+        </section>
+
+
+
+        <section class="info-section">
+            <h2>02. 주요 부품의 역할</h2>
+            <div class="info-parts">
+                <div class="info-part">
+                    <strong>고전압 배터리</strong>
+                    <p>주행에 필요한 전기에너지를 저장합니다.</p>
+                </div>
+
+
+                <div class="info-part">
+                    <strong>인버터</strong>
+                    <p>배터리의 직류 전력을 교류 모터용 전력으로 변환하고 제어합니다.</p>
+                </div>
+
+                <div class="info-part">
+                    <strong>전기모터</strong>
+                    <p>전기에너지를 회전력으로 바꿉니다.</p>
+                </div>
+
+                <div class="info-part">
+                    <strong>감속기</strong>
+                    <p>모터의 회전속도와 토크를 바퀴에 맞게 전달합니다.</p>
+                </div>
+
+                <div class="info-part">
+                    <strong>온보드 충전기(OBC)</strong>
+                    <p>교류 충전 시 외부 전력을 배터리 충전에 필요한 직류로 변환합니다.</p>
+                </div>
+
+                <div class="info-part">
+                    <strong>열관리 시스템</strong>
+                    <p>배터리와 구동 장치의 온도를 적절하게 유지합니다.</p>
+                </div>
+                
+                
+                
+                
+                
+            </div>
+        </section>
+
+
+
+
+        <section class="info-section">
+
+            <h2>03. 감속할 때 전기를 회수하는 회생제동</h2>
+
+            <p>
+                전기차는 감속할 때 모터를 발전기처럼 사용해
+                운동에너지 일부를 전기로 바꿀 수 있습니다.
+                회수된 전력은 배터리에 다시 저장되지만,
+                변환 손실과 배터리 상태 때문에
+                모든 에너지를 회수할 수 있는 것은 아닙니다.
+            </p>
+
+            <div class="info-flow">
+                바퀴의 운동에너지 → 모터의 발전 기능 → 배터리
+            </div>
+
+        </section>
+        
+        
+        
+
+        <section class="info-section">
+
+            <h2>04. 에너지 효율 비교</h2>
+            <p>
+                미국 에너지부가 2024년 발표한 대표적인 차량의 주행 효율 비교에서는
+                회생제동을 반영한 전기차가 87~91%,
+                가솔린 차량은 약 30%로 제시되었습니다.
+            </p>
+
+
+            <div class="info-chart">
+                <div class="info-chart-row">
+                    <div class="info-chart-label">
+                        <strong>전기차</strong>
+                        <strong>87~91%</strong>
+                    </div>
+
+
+                    <div class="info-track">
+                        <div class="info-fill" style="width:91%;background:linear-gradient(to right,#158249 95.6%,#8ac9a0 95.6%)"></div>
+                    </div>
+                </div>
+
+
+                <div class="info-chart-row">
+
+                    <div class="info-chart-label">
+                        <strong>가솔린 차량</strong>
+                        <strong>약 30%</strong>
+                    </div>
+
+
+
+                    <div class="info-track">
+                        <div class="info-fill info-gas" style="width:30%"></div>
+                    </div>
+
+                </div>
+                
+
+                <p class="info-sub">
+                    출처: 미국 에너지부 FOTW #1360 (2024.09.16).
+                    차량 내 에너지 이용 효율이며 발전 및 충전 과정 전체의 효율은 아닙니다.
+                    주행 조건에 따라 달라집니다.
+                </p>
+
+
+
+            </div>
+        </section>
+
+
+
+
+
+        <section class="info-section">
+
+            <h2>05. 내연기관차와 무엇이 다를까?</h2>
+
+            <table class="info-table">
+                <thead>
+                    <tr>
+                        <th>구분</th>
+                        <th>배터리 전기차</th>
+                        <th>가솔린 자동차</th>
+                    </tr>
+                </thead>
+
+
+
+                <tbody>
+                    <tr>
+                        <td>에너지 공급</td>
+                        <td>외부 충전</td>
+                        <td>연료 주유</td>
+                    </tr>
+
+                    <tr>
+                        <td>동력 장치</td>
+                        <td>전기모터</td>
+                        <td>내연기관</td>
+                    </tr>
+
+                    <tr>
+                        <td>감속 에너지</td>
+                        <td>일부 전력으로 회수</td>
+                        <td>일반적으로 열로 소모</td>
+                    </tr>
+
+                    <tr>
+                        <td>주행 중 배기관 배출</td>
+                        <td>없음</td>
+                        <td>있음</td>
+                    </tr>
+                </tbody>
+
+
+
+            </table>
+        </section>
+        
+        
+        
+        
+
+        <p class="info-summary">
+            <strong>핵심 정리:</strong>
+            전기차는 배터리에 저장된 에너지를 전기모터의 회전력으로 바꾸어 움직이며,
+            감속 시 에너지 일부를 회수할 수 있습니다.
+        </p>
+
+
+        <section class="info-sources">
+
+
+            <h2>참고 자료</h2>
+            <p>
+                <a href="https://afdc.energy.gov/vehicles/how-do-all-electric-cars-work" target="_blank" rel="noopener noreferrer">
+                    미국 에너지부 AFDC — 전기차 작동 원리
+                </a>
+            </p>
+
+            <p>
+                <a href="https://ownersmanual.hyundai.com/full_webhelp/NE1/2024/en_US/id159fb8afb4f.html" target="_blank" rel="noopener noreferrer">
+                    현대자동차 사용설명서 — 주요 구성 요소
+                </a>
+            </p>
+
+            <p>
+                <a href="https://www.energy.gov/cmei/vehicles/articles/fotw-1360-sept-16-2024-typical-ev-87-91-efficient-compared-30-conventional" target="_blank" rel="noopener noreferrer">
+                    미국 에너지부 — 전기차 에너지 효율 비교
+                </a>
+                
+                
+                
+                
+            </p>
+        </section>
+        
+        
+
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+
+    </article>
+</main>
+
+
+
+
+
+<script>
+
+function showPage() {
+        var list = document.getElementById('infoList');
+        var articles = document.querySelectorAll('.info-article');
+        var page = location.hash.substring(1);
+
+        list.hidden = false;
+
+        for (var i = 0; i < articles.length; i++) {
+
+            if (articles[i].id === page) {
+                articles[i].hidden = false;
+                list.hidden = true;
+            } else {
+                articles[i].hidden = true;
+            }
+
+        }
+
+        window.scrollTo(0, 0);
+    }
+
+    window.addEventListener('hashchange', showPage);
+
+    showPage();
+
+    
+    
+    
+</script>
+
+
+
+
+
+
+
+
+
+
+</body>
+</html>

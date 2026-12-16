@@ -1,13 +1,220 @@
+
 package kh.evion.board.controller;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.nio.charset.StandardCharsets;
+
+import jakarta.servlet.http.HttpSession;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+
+import kh.evion.board.model.mapper.BoardMapper;
+import kh.evion.member.model.vo.Member;
 
 @Controller
 public class BoardController {
 
-	@GetMapping({"/community", "/board/list"})
-	public String community() {
-	    return "views/board/list";
-	}
+    private final BoardMapper boardMapper;
+
+    public BoardController(BoardMapper boardMapper) {
+        this.boardMapper = boardMapper;
+    }
+
+    
+    
+    // 자유게시판 페이지
+    @GetMapping({"/community", "/board/list"})
+    public String community() {
+        return "views/board/list";
+    }
+
+    
+    
+    // 게시글 목록
+    @GetMapping("/board/data")
+    @ResponseBody
+    public Map<String, Object> list(HttpSession session) {
+
+        Member user = (Member) session.getAttribute("loginUser");
+        List<Map<String, Object>> posts = boardMapper.list();
+
+        
+        boolean loggedIn = false;
+
+        if (user != null && user.getId() != null) {
+            loggedIn = true;
+        }
+        for (Map<String, Object> post : posts) {
+            boolean owned = false;
+            if (loggedIn) {
+                owned = user.getId().equals(post.get("writer"));
+            }
+
+            
+            post.put("owned", owned);
+            post.remove("writer");
+        }
+
+        Map<String, Object> result = new HashMap<>();
+
+        result.put("posts", posts);
+        result.put("loggedIn", loggedIn);
+
+        return result;
+    }
+    
+    
+    
+
+    // 최신 게시글
+    @GetMapping("/board/latest")
+    @ResponseBody
+    public List<Map<String, Object>> latest() {
+        return boardMapper.latest();
+    }
+
+    
+    
+    
+    // 게시글 등록
+    @PostMapping(value = "/board/data", consumes = "application/json")
+    @ResponseBody
+    public void insert(@RequestBody Map<String, String> data, HttpSession session) {
+
+        String writer = getWriter(session);
+        String title = getTitle(data);
+        String content = getContent(data);
+
+        boardMapper.insert(writer, title, content);
+    }
+    
+    
+    
+
+    // 게시글 수정
+    @PostMapping(value = "/board/data/{id}/edit", consumes = "application/json")
+    @ResponseBody
+    public void update(@PathVariable("id") long id, @RequestBody Map<String, String> data, HttpSession session) {
+
+        String writer = getWriter(session);
+        String title = getTitle(data);
+        String content = getContent(data);
+
+        int count = boardMapper.update(id, writer, title, content);
+
+        if (count == 0) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+    }
+
+    
+    
+    
+    // 게시글 삭제
+    @PostMapping(value = "/board/data/{id}/delete", consumes = "application/json")
+    @ResponseBody
+    public void delete(@PathVariable("id") long id, HttpSession session) {
+
+        String writer = getWriter(session);
+        int count = boardMapper.delete(id, writer);
+
+        if (count == 0) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+    }
+    
+    
+    
+    
+
+    // 작성자 확인
+    private String getWriter(HttpSession session) {
+
+        Member user = (Member) session.getAttribute("loginUser");
+
+        if (user == null || user.getId() == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+        }
+
+        String writer = user.getId();
+
+        if (writer.getBytes(StandardCharsets.UTF_8).length > 15) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "작성자 ID가 너무 깁니다.");
+        }
+        
+        return writer;
+    }
+    
+    
+    
+    
+    
+
+    // 제목 확인
+    private String getTitle(Map<String, String> data) {
+
+        String title = data.get("title");
+
+        if (title == null || title.trim().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "제목을 입력해 주세요.");
+        }
+
+        title = title.trim();
+
+        if (title.getBytes(StandardCharsets.UTF_8).length > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "제목이 너무 깁니다.");
+        }
+
+        return title;
+        
+        
+        
+    }
+    
+    
+    
+
+    // 본문 확인
+    private String getContent(Map<String, String> data) {
+
+        String content = data.get("content");
+        String category = data.get("category");
+
+        if (content == null || content.trim().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "내용을 입력해 주세요.");
+        }
+        if (category == null) {
+            category = "자유";
+        }
+        if (!"자유".equals(category) &&
+            !"질문".equals(category) &&
+            !"후기".equals(category) &&
+            !"사진".equals(category) &&
+            !"꿀팁".equals(category)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "카테고리를 확인해 주세요.");
+        }
+
+        content = "[" + category + "] " + content.trim();
+
+        if (content.getBytes(StandardCharsets.UTF_8).length > 4000) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "내용이 너무 깁니다.");
+        }
+
+        return content;
+    }
+    
+    
+    
+    
+    
+    
 }
