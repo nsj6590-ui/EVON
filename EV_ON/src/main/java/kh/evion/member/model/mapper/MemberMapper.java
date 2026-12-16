@@ -40,4 +40,6 @@ public interface MemberMapper {
 	int countFavorite(String string);
 
 	int insertFavorite(HashMap<String, String> map);
+	
+	String checkMemberStatus(String id);
 }

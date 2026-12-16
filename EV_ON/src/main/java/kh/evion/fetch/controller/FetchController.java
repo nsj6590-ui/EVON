@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import kh.evion.charge.model.vo.Station;
@@ -256,7 +257,7 @@ public class FetchController {
 	}
 	
 	@PostMapping("login")
-	public int login(@RequestParam HashMap<String, String> map, HttpSession session) {
+	public int login(@RequestParam HashMap<String, String> map, HttpSession session, HttpServletRequest request) {
 		Member loginUser = mService.login(map);
 
 	    if(loginUser != null && bcrypt.matches(map.get("pwd"), loginUser.getPwd())) {
@@ -267,6 +268,7 @@ public class FetchController {
 	        session.removeAttribute("recoveryPurpose");
 	        
 	        loginUser.setPwd(null);
+	        request.changeSessionId();
 	        session.setAttribute("loginUser", loginUser);
 	        return 1;
 	    }

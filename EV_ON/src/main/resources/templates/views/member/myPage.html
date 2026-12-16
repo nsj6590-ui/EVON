@@ -494,7 +494,14 @@
                     headers: {'content-type': 'application/x-www-form-urlencoded'},
                     body: 'statId=' + encodeURIComponent(statId)
                 })
-                .then(res => res.json())
+                .then(res => {
+                    if(res.status === 401){
+                        alert('다시 로그인해 주세요.');
+                        location.href = '/member/login';
+                        throw new Error('SESSION_EXPIRED');
+                    }
+                    return res.json();
+                })
                 .then(data => {
                     if(data > 0){
                         alert('즐겨찾기 충전소가 삭제되었습니다.');
@@ -506,9 +513,12 @@
                     }
                 })
                 .catch(error => {
-                    alert('즐겨찾기 삭제 중 오류가 발생했습니다.');
-                    console.error(error);
-                })
+				    if(error.message === 'SESSION_EXPIRED'){
+				        return;
+				    }
+				    alert('즐겨찾기 삭제 중 오류가 발생했습니다.');
+				    console.error(error);
+				})
                 .finally(() => {
                     this.disabled = false;
                 });

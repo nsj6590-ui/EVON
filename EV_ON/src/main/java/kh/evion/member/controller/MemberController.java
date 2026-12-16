@@ -281,9 +281,6 @@ public class MemberController {
 	@PostMapping("withdraw")
 	public String deleteMember(@RequestParam("pwd") String pwd, HttpSession session, RedirectAttributes ra) {
 	    Member loginUser = (Member)session.getAttribute("loginUser");
-	    if(loginUser == null){
-	        return "redirect:/member/login";
-	    }
 	    HashMap<String, String> map = new HashMap<>();
 	    map.put("id", loginUser.getId());
 	    Member m = mService.login(map);
@@ -294,8 +291,8 @@ public class MemberController {
 	        }
 	        int result = mService.deleteMember(loginUser.getId());
 	        if(result > 0){
+	        	session.invalidate();
 	            deleteCloudinaryImage(m.getProfile());
-	            session.invalidate();
 	            return "views/member/withdrawComplete";
 	        }
 	    }

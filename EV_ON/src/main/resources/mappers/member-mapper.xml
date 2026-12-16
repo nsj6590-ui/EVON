@@ -95,4 +95,10 @@
 	    delete from favorite
 	    where id = #{id} and stat_id = #{statId}
 	</delete>
+	
+	<select id="checkMemberStatus" resultType="string">
+	    select status
+	    from member
+	    where id = #{id}
+	</select>
 </mapper>

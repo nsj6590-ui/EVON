@@ -80,4 +80,7 @@ public class MemberService {
 		return mapper.deleteFavorite(map);
 	}
 	
+	public String checkMemberStatus(String id) {
+	    return mapper.checkMemberStatus(id);
+	}
 }
