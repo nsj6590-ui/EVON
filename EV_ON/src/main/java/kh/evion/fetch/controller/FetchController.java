@@ -1,11 +1,13 @@
 package kh.evion.fetch.controller;
 
 import java.io.UnsupportedEncodingException;
+import java.security.SecureRandom;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -34,6 +36,8 @@ public class FetchController {
 	private final MemberService mService;
 	private final JavaMailSender mailSender;
 	private final BCryptPasswordEncoder bcrypt;
+	private static final SecureRandom secureRandom = new SecureRandom();
+	private static final long EMAIL_SEND_INTERVAL = 60000L;
 	
 	@Value("${spring.mail.username}")
 	private String mailUsername;
@@ -48,13 +52,28 @@ public class FetchController {
 	}
 	
 	@PostMapping("email")
-	public boolean checkEmail(@RequestParam("email") String email, HttpSession session) {
+	public int checkEmail(@RequestParam("email") String email, @RequestParam("purpose") String purpose, HttpSession session) {
+		if(!"ENROLL".equals(purpose) && !"FIND_ID".equals(purpose) && !"FIND_PWD".equals(purpose) && !"EDIT_MEMBER".equals(purpose)) {
+		    return 0;
+		}
+		if("FIND_PWD".equals(purpose)){
+		    String sessionId = (String)session.getAttribute("id");
+		    String sessionEmail = (String)session.getAttribute("findIdEmail");
+		    String recoveryPurpose = (String)session.getAttribute("recoveryPurpose");
+		    if(sessionId == null || !email.equals(sessionEmail)
+		            || !"FIND_PWD".equals(recoveryPurpose)){
+		        return 0;
+		    }
+		}
+		String sendTimeKey = "emailSendTime_" + purpose;
+		Long emailSendTime = (Long)session.getAttribute(sendTimeKey);
+	    if(emailSendTime != null && System.currentTimeMillis() - emailSendTime < EMAIL_SEND_INTERVAL) {
+	        return -1;
+	    }
 		MimeMessage mimeMessage = mailSender.createMimeMessage();
-		
 		String random = "";
-
 		for(int i = 0; i < 6; i++) {
-		    random += (int)(Math.random() * 10);
+		    random += secureRandom.nextInt(10);
 		}
 
 		String body = "<div style='background-color:#f3f7f5; padding:40px 15px; "
@@ -128,46 +147,65 @@ public class FetchController {
 			mimeMessageHepler.setTo(email);
 			mimeMessageHepler.setSubject("[EVi-on] 이메일 인증번호 안내");
 			mimeMessageHepler.setText(body, true);
-		} catch (MessagingException e) {
+		} catch (MessagingException | UnsupportedEncodingException | MailException e) {
 			e.printStackTrace();
-		} catch (UnsupportedEncodingException e) {
-			e.printStackTrace();
-		}
+			return 0;
+		} 
 		
 		mailSender.send(mimeMessage);
-		
+		session.setAttribute(sendTimeKey, System.currentTimeMillis());
 		session.removeAttribute("verifiedEmail");
 		session.removeAttribute("verifiedEmailTime");
 
 		session.setAttribute("emailAuthCode", random);
 		session.setAttribute("emailAuthAddress", email);
 		session.setAttribute("emailAuthTime", System.currentTimeMillis() + 300000);
-		return true;
+		
+		session.setAttribute("emailAuthPurpose", purpose);
+		if("FIND_PWD".equals(purpose)){
+		    session.setAttribute("emailAuthId", session.getAttribute("id"));
+		} else {
+		    session.removeAttribute("emailAuthId");
+		}
+		return 1;
 	}
 	
 	@PostMapping("emailConfirm")
-	public boolean checkEmailVerifyNum(@RequestParam("verifyNum") String verifyNum, HttpSession session) {
+	public boolean checkEmailVerifyNum(@RequestParam("verifyNum") String verifyNum, @RequestParam("purpose") String purpose, HttpSession session) {
 		String emailAuthCode = (String)session.getAttribute("emailAuthCode");
 		Long emailAuthTime = (Long)session.getAttribute("emailAuthTime");
-		
+		String emailAuthPurpose = (String)session.getAttribute("emailAuthPurpose");
+		if(!purpose.equals(emailAuthPurpose)){
+		    return false;
+		}
+		if("FIND_PWD".equals(purpose)){
+		    String emailAuthId = (String)session.getAttribute("emailAuthId");
+		    String id = (String)session.getAttribute("id");
+
+		    if(emailAuthId == null || !emailAuthId.equals(id)){
+		        return false;
+		    }
+		}
 		if(emailAuthCode == null || emailAuthTime == null) {
 	        return false;
 	    }
-
 	    if(System.currentTimeMillis() >= emailAuthTime) {
 	        session.removeAttribute("emailAuthCode");
 	        session.removeAttribute("emailAuthTime");
 	        session.removeAttribute("emailAuthAddress");
 	        return false;
 	    }
-	    
 		if(emailAuthCode.equals(verifyNum)) {
 			session.setAttribute("verifiedEmail", session.getAttribute("emailAuthAddress"));
 			session.setAttribute("verifiedEmailTime", System.currentTimeMillis() + 300000);
+			session.setAttribute("verifiedEmailPurpose", emailAuthPurpose);
+		    session.setAttribute("verifiedEmailId", session.getAttribute("emailAuthId"));
 
 			session.removeAttribute("emailAuthCode");
 			session.removeAttribute("emailAuthTime");
 			session.removeAttribute("emailAuthAddress");
+			session.removeAttribute("emailAuthPurpose");
+		    session.removeAttribute("emailAuthId");
 			return true;
 		} 
 		return false;
@@ -194,21 +232,37 @@ public class FetchController {
 	
 	@PostMapping("findPwd")
 	public boolean findPwd(@RequestParam HashMap<String, String> map, HttpSession session) {
-		session.removeAttribute("id");
+	    String id = map.get("id");
+	    String email = map.get("email");
+	    String sessionId = (String)session.getAttribute("id");
+	    String sessionEmail = (String)session.getAttribute("findIdEmail");
+	    String recoveryPurpose = (String)session.getAttribute("recoveryPurpose");
+	    if(id == null || email == null || !id.equals(sessionId)
+	            || !email.equals(sessionEmail) || !"FIND_PWD".equals(recoveryPurpose)){
+	        clearEmailAuth(session);
+	    }
+	    int result = mService.findPwd(map);
+	    if(result > 0){
+	        session.setAttribute("id", id);
+	        session.setAttribute("findIdEmail", email);
+	        session.setAttribute("recoveryPurpose", "FIND_PWD");
+	        return true;
+	    }
+	    clearEmailAuth(session);
+	    return false;
+	}
+	
+	private void clearEmailAuth(HttpSession session){
+	    session.removeAttribute("id");
 	    session.removeAttribute("findIdEmail");
 	    session.removeAttribute("verifiedEmail");
 	    session.removeAttribute("verifiedEmailTime");
 	    session.removeAttribute("emailAuthCode");
 	    session.removeAttribute("emailAuthTime");
 	    session.removeAttribute("emailAuthAddress");
-		
-	    int result = mService.findPwd(map);
-	    if(result > 0) {
-	    	session.setAttribute("id", map.get("id"));
-	    	session.setAttribute("findIdEmail", map.get("email"));
-	    	return true;
-	    }
-	    return false;
+	    session.removeAttribute("recoveryPurpose");
+	    session.removeAttribute("emailAuthPurpose");
+	    session.removeAttribute("emailAuthId");
 	}
 	
 	@PatchMapping("resetPwd")
@@ -217,6 +271,16 @@ public class FetchController {
 	    String findIdEmail = (String)session.getAttribute("findIdEmail");
 	    String verifiedEmail = (String)session.getAttribute("verifiedEmail");
 	    Long verifiedEmailTime = (Long)session.getAttribute("verifiedEmailTime");
+	    String verifiedEmailPurpose = (String)session.getAttribute("verifiedEmailPurpose");
+	    String verifiedEmailId = (String)session.getAttribute("verifiedEmailId");
+
+	    if(!"FIND_PWD".equals(verifiedEmailPurpose)){
+	        return 0;
+	    }
+
+	    if(verifiedEmailId == null || !verifiedEmailId.equals(id)){
+	        return 0;
+	    }
 
 	    if(id == null || findIdEmail == null || verifiedEmail == null || verifiedEmailTime == null) {
 	        return 0;
@@ -251,6 +315,8 @@ public class FetchController {
 	        session.removeAttribute("findIdEmail");
 	        session.removeAttribute("verifiedEmail");
 	        session.removeAttribute("verifiedEmailTime");
+	        session.removeAttribute("verifiedEmailPurpose");
+	        session.removeAttribute("verifiedEmailId");
 	    }
 
 	    return result;

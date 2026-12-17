@@ -472,11 +472,11 @@
 		                    fetch('/member/email', {
 		                        method: 'post',
 		                        headers: {'content-type': 'application/x-www-form-urlencoded'},
-		                        body: 'email=' + encodeURIComponent(currentEmail)
+		                        body: 'email=' + encodeURIComponent(currentEmail) + '&purpose=ENROLL'
 		                    })
 		                    .then(res => res.json())
 		                    .then(data => {
-		                        if(data == true){
+		                        if(data === 1){
 		                            email = currentEmail;
 		                            verifiedEmail = '';
 		                            checkVerifyNum.innerText = '';
@@ -486,8 +486,10 @@
 		                            const emailConfirmDiv = document.getElementById('emailConfirmDiv');
 		                            $(emailConfirmDiv).slideDown();
 		                            startEmailTimer();
-		                        } else{
-		                            alert('인증번호 발송에 실패했습니다.');
+		                        } else if(data === -1){
+		                        	alert('인증번호는 60초에 한 번만 발송할 수 있습니다.');
+		                        }else{
+		                            alert('인증번호 발송에 실패했습니다. 다시 시도해주세요.');
 		                        }
 		                    })
 		                    .catch(err => console.log(err));
@@ -518,7 +520,7 @@
 		    	fetch('/member/emailConfirm', {
 		    		method: 'post',
 		    	    headers: {'content-type': 'application/x-www-form-urlencoded'},
-		    	    body: 'verifyNum=' + verifyNum
+		    	    body: 'verifyNum=' + verifyNum + '&purpose=ENROLL'
 		    	})
 		    	.then(res => res.json())
 		    	.then(data => {

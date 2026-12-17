@@ -194,11 +194,11 @@
 	           			fetch('/member/email', {
 			    			method: 'post',
 			    			headers: {'content-type':'application/x-www-form-urlencoded'},
-			    			body: 'email=' + email.value
+			    			body: 'email=' + email.value + '&purpose=FIND_ID'
 			    		})
 			    		.then(res => res.json())
 			    		.then(data => {
-			    			if(data == true){
+			    			if(data === 1){
 			    				alert('성공적으로 인증번호가 발송되었습니다.');
 			           			emailCheckResult.innerText = '';
 			           		 	email.classList.remove('input-error');
@@ -206,7 +206,11 @@
 				                     codeInputs[0].focus();
 				                 });
 				                 startEmailTimer();          			
-			    			}
+			    			} else if(data === -1){
+			    		        alert('인증번호는 60초에 한 번만 발송할 수 있습니다.');
+			    		    } else {
+			    		        alert('인증번호 발송에 실패했습니다. 다시 시도해주세요.');
+			    		    }
 			    		})
 			    		.catch(err => console.log(err));
 	           		} else{
@@ -218,106 +222,70 @@
 	        });
 	        
 	        codeInputs.forEach((input, index) => {
-	
 	            input.addEventListener('input', (e) => {
-	
 	                e.target.value = e.target.value.replace(/\D/g, '');
-	
 	                if(e.target.value != '' && index < codeInputs.length - 1){
 	                    codeInputs[index + 1].focus();
 	                }
-	
 	                setVerifyNum();
 	            });
-	
 	            input.addEventListener('keydown', (e) => {
-	
 	                if(e.key == 'Backspace' && e.target.value == '' && index > 0){
 	                    codeInputs[index - 1].focus();
 	                }
-	
 	            });
-	
 	        });
 	        
 	        function setVerifyNum(){
-	
 	            let code = '';
-	
 	            codeInputs.forEach(input => {
 	                code += input.value;
 	            });
-	
 	            verifyNum.value = code;
-	
 	            findIdBtn.disabled = code.length != codeInputs.length || Date.now() >= emailExpireTime;
 	        }
-	        
 	        codeInputs.forEach(input => {
-	
 	            input.addEventListener('paste', (e) => {
-	
 	                e.preventDefault();
-	
 	                const code = e.clipboardData.getData('text').replace(/\D/g, '');
-	
 	                codeInputs.forEach((obj, index) => {
 	                    obj.value = code[index] || '';
 	                });
-	
 	                setVerifyNum();
-	
 	                codeInputs[Math.min(code.length, codeInputs.length - 1)].focus();
 	            });
-	
 	        });
 	        
 	        function startEmailTimer(){
-	
 	            clearInterval(emailTimerInterval);
-	
 	            emailExpireTime = Date.now() + 1000 * 60 * 5;
-	
 	            emailTimer.innerText = '05:00';
 	            resendEmail.disabled = true;
-	
 	            codeInputs.forEach(input => {
 	                input.value = '';
 	            });
-	
 	            setVerifyNum();
-	
 	            emailTimerInterval = setInterval(() => {
-	
 	                const remainingTime = Math.max(0, Math.ceil((emailExpireTime - Date.now()) / 1000));
-	
 	                const min = Math.floor(remainingTime / 60);
 	                const sec = remainingTime % 60;
-	
 	                emailTimer.innerText = String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
-	
 	                if(remainingTime <= 0){
-	
 	                    clearInterval(emailTimerInterval);
-	
 	                    findIdBtn.disabled = true;
 	                    resendEmail.disabled = false;
-	
 	                    alert('인증시간이 만료되었습니다. 인증번호를 다시 발송해주세요.');
 	                }
-	
 	            }, 1000);
 	        }
-	        
 	        resendEmail.addEventListener('click', () => {
 	            sendEmail.click();
 	        });
-	        
 	        findIdBtn.addEventListener('click', () => {
 		    	fetch('/member/emailConfirm', {
 		    		method: 'post',
 		    	    headers: {'content-type': 'application/x-www-form-urlencoded'},
-		    	    body: 'verifyNum=' + verifyNum.value
+		    	    body: 'verifyNum=' + verifyNum.value + '&purpose=FIND_ID'
 		    	})
 		    	.then(res => res.json())
 		    	.then(data => {
