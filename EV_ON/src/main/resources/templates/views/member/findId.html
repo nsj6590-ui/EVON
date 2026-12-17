@@ -260,7 +260,7 @@
 	            clearInterval(emailTimerInterval);
 	            emailExpireTime = Date.now() + 1000 * 60 * 5;
 	            emailTimer.innerText = '05:00';
-	            resendEmail.disabled = true;
+	            resendEmail.disabled = false;
 	            codeInputs.forEach(input => {
 	                input.value = '';
 	            });
@@ -289,12 +289,27 @@
 		    	})
 		    	.then(res => res.json())
 		    	.then(data => {
-		    		if(data){
-		    			location.href = '/member/findIdResult';
-		    		} else{
-		    			verifyCheckResult.innerText = '인증번호가 일치하지 않습니다. 다시 입력해주세요.';
-		    		}
-		    	})
+				    if(data === 1){
+				        clearInterval(emailTimerInterval);
+				        location.href = '/member/findIdResult';
+				    } else if(data === -1){
+				        clearInterval(emailTimerInterval);
+				        emailExpireTime = 0;
+				        emailTimer.innerText = '00:00';
+				        findIdBtn.disabled = true;
+				        resendEmail.disabled = false;
+				        verifyCheckResult.innerText = '인증번호 입력 횟수를 초과했습니다. 인증번호를 다시 발송해주세요.';
+				    } else if(data === -2){
+				        clearInterval(emailTimerInterval);
+				        emailExpireTime = 0;
+				        emailTimer.innerText = '00:00';
+				        findIdBtn.disabled = true;
+				        resendEmail.disabled = false;
+				        verifyCheckResult.innerText = '인증번호가 만료되었거나 유효하지 않습니다. 다시 발송해주세요.';
+				    } else {
+				        verifyCheckResult.innerText = '인증번호가 일치하지 않습니다. 다시 입력해주세요.';
+				    }
+				})
 		    	.catch(err => console.log(err));
 		    });
 	    }

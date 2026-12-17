@@ -38,6 +38,7 @@ public class FetchController {
 	private final BCryptPasswordEncoder bcrypt;
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final long EMAIL_SEND_INTERVAL = 60000L;
+	private static final int EMAIL_AUTH_MAX_FAIL = 5;
 	
 	@Value("${spring.mail.username}")
 	private String mailUsername;
@@ -160,8 +161,9 @@ public class FetchController {
 		session.setAttribute("emailAuthCode", random);
 		session.setAttribute("emailAuthAddress", email);
 		session.setAttribute("emailAuthTime", System.currentTimeMillis() + 300000);
-		
 		session.setAttribute("emailAuthPurpose", purpose);
+		session.setAttribute("emailAuthFailCount", 0);
+		
 		if("FIND_PWD".equals(purpose)){
 		    session.setAttribute("emailAuthId", session.getAttribute("id"));
 		} else {
@@ -171,44 +173,55 @@ public class FetchController {
 	}
 	
 	@PostMapping("emailConfirm")
-	public boolean checkEmailVerifyNum(@RequestParam("verifyNum") String verifyNum, @RequestParam("purpose") String purpose, HttpSession session) {
-		String emailAuthCode = (String)session.getAttribute("emailAuthCode");
-		Long emailAuthTime = (Long)session.getAttribute("emailAuthTime");
-		String emailAuthPurpose = (String)session.getAttribute("emailAuthPurpose");
-		if(!purpose.equals(emailAuthPurpose)){
-		    return false;
-		}
-		if("FIND_PWD".equals(purpose)){
-		    String emailAuthId = (String)session.getAttribute("emailAuthId");
-		    String id = (String)session.getAttribute("id");
-
-		    if(emailAuthId == null || !emailAuthId.equals(id)){
-		        return false;
-		    }
-		}
-		if(emailAuthCode == null || emailAuthTime == null) {
-	        return false;
+	public int checkEmailVerifyNum(@RequestParam("verifyNum") String verifyNum, @RequestParam("purpose") String purpose, HttpSession session) {
+	    String emailAuthCode = (String)session.getAttribute("emailAuthCode");
+	    Long emailAuthTime = (Long)session.getAttribute("emailAuthTime");
+	    String emailAuthPurpose = (String)session.getAttribute("emailAuthPurpose");
+	    if(emailAuthCode == null || emailAuthTime == null){
+	        return -2;
 	    }
-	    if(System.currentTimeMillis() >= emailAuthTime) {
-	        session.removeAttribute("emailAuthCode");
-	        session.removeAttribute("emailAuthTime");
-	        session.removeAttribute("emailAuthAddress");
-	        return false;
+	    if(System.currentTimeMillis() >= emailAuthTime){
+	        clearEmailAuthCode(session);
+	        return -2;
 	    }
-		if(emailAuthCode.equals(verifyNum)) {
-			session.setAttribute("verifiedEmail", session.getAttribute("emailAuthAddress"));
-			session.setAttribute("verifiedEmailTime", System.currentTimeMillis() + 300000);
-			session.setAttribute("verifiedEmailPurpose", emailAuthPurpose);
-		    session.setAttribute("verifiedEmailId", session.getAttribute("emailAuthId"));
-
-			session.removeAttribute("emailAuthCode");
-			session.removeAttribute("emailAuthTime");
-			session.removeAttribute("emailAuthAddress");
-			session.removeAttribute("emailAuthPurpose");
-		    session.removeAttribute("emailAuthId");
-			return true;
-		} 
-		return false;
+	    if(!purpose.equals(emailAuthPurpose)){
+	        return 0;
+	    }
+	    if("FIND_PWD".equals(purpose)){
+	        String emailAuthId = (String)session.getAttribute("emailAuthId");
+	        String id = (String)session.getAttribute("id");
+	        if(emailAuthId == null || !emailAuthId.equals(id)){
+	            return 0;
+	        }
+	    }
+	    if(emailAuthCode.equals(verifyNum)){
+	        session.setAttribute("verifiedEmail", session.getAttribute("emailAuthAddress"));
+	        session.setAttribute("verifiedEmailTime", System.currentTimeMillis() + 300000);
+	        session.setAttribute("verifiedEmailPurpose", emailAuthPurpose);
+	        session.setAttribute("verifiedEmailId", session.getAttribute("emailAuthId"));
+	        clearEmailAuthCode(session);
+	        return 1;
+	    }
+	    Integer failCount = (Integer)session.getAttribute("emailAuthFailCount");
+	    if(failCount == null){
+	        failCount = 0;
+	    }
+	    failCount++;
+	    if(failCount >= EMAIL_AUTH_MAX_FAIL){
+	        clearEmailAuthCode(session);
+	        return -1;
+	    }
+	    session.setAttribute("emailAuthFailCount", failCount);
+	    return 0;
+	}
+	
+	private void clearEmailAuthCode(HttpSession session){
+	    session.removeAttribute("emailAuthCode");
+	    session.removeAttribute("emailAuthTime");
+	    session.removeAttribute("emailAuthAddress");
+	    session.removeAttribute("emailAuthPurpose");
+	    session.removeAttribute("emailAuthId");
+	    session.removeAttribute("emailAuthFailCount");
 	}
 	
 	@PostMapping("findId")

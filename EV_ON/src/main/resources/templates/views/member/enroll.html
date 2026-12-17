@@ -248,7 +248,7 @@
 	                    <div class="full" id="emailConfirmDiv" style="display:none;">
 	                        <div class="input-group">
 	                        	<div class="email-input-wrap">
-		                            <input type="text" class="form-control" id="verifyNum" placeholder="인증번호 입력">
+		                            <input type="text" maxlength="6" class="form-control" id="verifyNum" placeholder="인증번호 입력">
 		                            <span id="emailTimer">05:00</span>
 	                        	</div>
 	                            
@@ -505,72 +505,77 @@
 		    
 		    let verifiedEmail = '';
 		    const checkVerifyNum = document.getElementById('checkVerifyNum');
-		    document.getElementById('verifyBtn').addEventListener('click', () => {
-		    	const verifyNum = document.getElementById('verifyNum').value;
-		    	
-		    	if(verifyNum.trim() == ''){
-		    	    alert('인증번호를 입력해주세요.');
-		    	    document.getElementById('verifyNum').focus();
-		    	    return;
-		    	}
-		    	
-		    	verifiedEmail = '';
-		    	checkVerifyNum.innerText = '';
-		    	checkVerifyNum.style.color = '';
-		    	fetch('/member/emailConfirm', {
-		    		method: 'post',
-		    	    headers: {'content-type': 'application/x-www-form-urlencoded'},
-		    	    body: 'verifyNum=' + verifyNum + '&purpose=ENROLL'
-		    	})
-		    	.then(res => res.json())
-		    	.then(data => {
-		    		if(data){
-		    			clearInterval(emailTimerInterval);
-		    			verifiedEmail = email;
-		    			checkVerifyNum.innerText = '이메일 인증이 완료되었습니다.';
-		    			checkVerifyNum.style.color = 'green';
-		    		} else{
-		    			checkVerifyNum.innerText = '인증번호가 일치하지 않거나 만료되었습니다.';
-		    			checkVerifyNum.style.color = 'red';
-		    		}
-		    	})
-		    	.catch(err => console.log(err));
+		    const verifyBtn = document.getElementById('verifyBtn');
+		    verifyBtn.addEventListener('click', () => {
+		        const verifyNum = document.getElementById('verifyNum').value;
+		        if(verifyNum.trim() == ''){
+		            alert('인증번호를 입력해주세요.');
+		            document.getElementById('verifyNum').focus();
+		            return;
+		        }
+		        verifiedEmail = '';
+		        checkVerifyNum.innerText = '';
+		        checkVerifyNum.style.color = '';
+		        fetch('/member/emailConfirm', {
+		            method: 'post',
+		            headers: {'content-type': 'application/x-www-form-urlencoded'},
+		            body: 'verifyNum=' + encodeURIComponent(verifyNum) + '&purpose=ENROLL'
+		        })
+		        .then(res => res.json())
+		        .then(data => {
+		            if(data === 1){
+		                clearInterval(emailTimerInterval);
+		                verifiedEmail = email;
+		                verifyBtn.disabled = true;
+		                checkVerifyNum.innerText = '이메일 인증이 완료되었습니다.';
+		                checkVerifyNum.style.color = 'green';
+		            } else if(data === -1){
+		                clearInterval(emailTimerInterval);
+		                emailExpireTime = 0;
+		                document.getElementById('emailTimer').innerText = '00:00';
+		                verifyBtn.disabled = true;
+		                checkVerifyNum.innerText = '인증번호 입력 횟수를 초과했습니다. 인증번호를 다시 발송해주세요.';
+		                checkVerifyNum.style.color = 'red';
+		            } else if(data === -2){
+		                clearInterval(emailTimerInterval);
+		                emailExpireTime = 0;
+		                document.getElementById('emailTimer').innerText = '00:00';
+		                verifyBtn.disabled = true;
+		                checkVerifyNum.innerText = '인증번호가 만료되었거나 유효하지 않습니다. 다시 발송해주세요.';
+		                checkVerifyNum.style.color = 'red';
+
+		            } else {
+		                checkVerifyNum.innerText = '인증번호가 일치하지 않습니다. 다시 입력해주세요.';
+		                checkVerifyNum.style.color = 'red';
+		            }
+		        })
+		        .catch(err => console.log(err));
 		    });
 		    
 		    let emailTimerInterval;
 		    let emailExpireTime;
 
 		    function startEmailTimer() {
-
 		        clearInterval(emailTimerInterval);
-
+		        verifyBtn.disabled = false;
+		        document.getElementById('verifyNum').value = '';
+		        checkVerifyNum.innerText = '';
+		        checkVerifyNum.style.color = '';
 		        emailExpireTime = Date.now() + 1000 * 60 * 5;
-
 		        const emailTimer = document.getElementById('emailTimer');
-
 		        emailTimer.innerText = '05:00';
-
 		        emailTimerInterval = setInterval(() => {
-
-		            const remainingTime = Math.max(0,
-		                Math.ceil((emailExpireTime - Date.now()) / 1000));
-
+		            const remainingTime = Math.max(0, Math.ceil((emailExpireTime - Date.now()) / 1000));
 		            const min = Math.floor(remainingTime / 60);
 		            const sec = remainingTime % 60;
-
-		            emailTimer.innerText =
-		                String(min).padStart(2, '0') + ':' +
-		                String(sec).padStart(2, '0');
-
+		            emailTimer.innerText = String(min).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
 		            if(remainingTime <= 0) {
-
 		                clearInterval(emailTimerInterval);
-
+		                emailExpireTime = 0;
 		                emailTimer.innerText = '00:00';
-
+		                verifyBtn.disabled = true;
 		                alert('인증시간이 만료되었습니다. 인증번호를 다시 발송해주세요.');
 		            }
-
 		        }, 1000);
 		    }
 			
