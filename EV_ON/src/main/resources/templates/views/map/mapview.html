@@ -78,7 +78,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 #app #favorite-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; background: #fff9e8; border-color: #eddb9e; color: #735719; font-weight: 700; }
 #favorite-toggle .favorite-star { color: #e5aa18; }
 #favorite-panel { margin-top: 12px; padding-top: 0; border: 0; }
-#favorite-stations { max-height: 240px; overflow-y: auto; margin-top: 6px; }
+#favorite-stations { max-height: 240px; overflow-y: auto; scrollbar-width: none; margin-top: 6px; }
+#favorite-stations::-webkit-scrollbar { display: none; }
 #app #favorite-stations button { font-size: .88rem; }
 #favorite-message { font-size: .82rem; color: var(--muted); }
 /* 지역 집계 및 현재 위치 */
@@ -136,7 +137,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 .charger-extra { margin-top: 9px; border-top: 1px solid var(--line); padding-top: 7px; }
 .charger-extra summary { cursor: pointer; color: var(--green); font-size: .8rem; font-weight: 700; }
 .charger-extra dl { margin-top: 7px !important; }
-#message { margin: 0; min-height: 0; color: var(--green); }
+#message { margin: 0; min-width: 0; color: var(--green); overflow-wrap: anywhere; }
 .sr, #app > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [hidden], #map-note[hidden] { display: none; }
 @media (max-width: 760px) {
@@ -154,7 +155,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 @media (max-width: 660px) {
 	#route-result { left: 8px; right: auto; bottom: 24px; width: min(270px, calc(100% - 76px)); }
 	#app:has(#detail:not([hidden])) #route-result { visibility: hidden; }
-	#app:has(#route-result:not([hidden])) #message:not(:empty) { margin-bottom: 112px; }
+	#app:has(#message-box:not([hidden])) #route-result { bottom: calc(32px + var(--message-height, 0px)); }
 }
 /* PC 상세 패널 전환 */
 #detail:not([hidden]) { animation: detail-in .18s ease-out; }
@@ -162,18 +163,18 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 /* 지도 배치 */
 #app { position: fixed; inset: var(--header-height, 76px) 0 0; isolation: isolate; font: 16px/1.55 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif; }
 .layout { width: 100%; height: 100%; overflow: hidden; background: white; }
-.map-tools, #message:not(:empty) {
+.map-tools, #message-box:not([hidden]) {
 	position: absolute; z-index: 1001; background: rgba(255, 255, 255, .82);
 	border: 1px solid rgba(185, 203, 191, .85); border-radius: 8px;
 }
-#message:not(:empty) { right: 12px; bottom: 24px; max-width: calc(100% - 390px); padding: 6px 10px; font-size: .88rem; }
+#message-box:not([hidden]) { right: 12px; bottom: 24px; display: flex; align-items: center; gap: 6px; max-width: calc(100% - 390px); padding: 6px 10px; font-size: .88rem; }
 /* 지도 하단 조작 영역 및 목록 */
 #map-dock { display: contents; }
 #station-toggle { display: none; }
 #station-list.region-select #count, #station-list.region-select #stations, #station-list.region-select #station-toggle { display: none; }
 @media (max-width: 660px) {
 	/* 검색창 */
-	.search-pane { right: 8px; width: auto; max-height: 42%; padding: 9px; background: rgba(255, 255, 255, .96); }
+	.search-pane { right: 8px; width: auto; max-height: min(calc(100% - 16px), max(42%, var(--search-min-height, 0px))); overflow: hidden; padding: 9px; background: rgba(255, 255, 255, .96); }
 	#controls { display: flex; flex-direction: column; gap: 7px; }
 	#controls legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	.search-row { order: -1; min-height: 44px; }
@@ -186,13 +187,13 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	.modes label:has(input:disabled) { opacity: .6; }
 	.search-pane section { margin-top: 8px; padding-top: 8px; }
 	.search-results:has(> section:not([hidden])) { min-height: 0; margin-top: 0; }
-	.search-results:has(> #candidates:not([hidden]), > #station-list:not([hidden])) { min-height: 64px; margin-top: 8px; }
+	.search-results:has(> #candidates:not([hidden]), > #station-list:not([hidden])) { min-height: 0; margin-top: 8px; }
 	.search-results > section, .search-results > section:not([hidden]) ~ section:not([hidden]) { margin-top: 0; }
 	#candidates:not([hidden]) ~ #station-list:not([hidden]) { margin-top: 8px; }
 	#station-list h2 { display: block; font-size: .9rem; }
-	#station-list .station-summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+	#station-list .station-summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 4px; }
 	#station-list #count, #station-list #region-prompt { margin: 0; font-size: .78rem; }
-	#station-toggle { display: inline-block; padding: 4px 8px; min-height: 36px; font-size: .8rem; white-space: nowrap; }
+	#station-toggle { display: inline-block; padding: 3px 8px; min-height: 35px; font-size: .8rem; white-space: nowrap; }
 	#station-list:not(.expanded) #stations { display: none; }
 	/* 상세 정보 */
 	.search-pane:has(#detail:not([hidden])) { z-index: 1002; }
@@ -204,24 +205,21 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	/* 지도 조작 */
 	#map-dock { position: absolute; z-index: 1001; inset: 0; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 8px; padding: 0 8px 24px; pointer-events: none; }
 	#map-dock > * { position: static; max-width: 100%; pointer-events: auto; }
-	#map-dock #message:not(:empty) { position: static; max-width: 100%; width: 100%; overflow-wrap: anywhere; }
-	#map-dock #message:empty { display: none; }
+	#map-dock #message-box:not([hidden]) { position: absolute; left: 8px; right: auto; bottom: 24px; width: max-content; max-width: calc(100% - 76px); }
 	#map-dock .map-tools { padding: 0; border: 0; background: transparent; flex-direction: column-reverse; flex-wrap: nowrap; }
 	#locate, #refresh { width: 48px; height: 48px; border-radius: 50%; padding: 0; font-size: .78rem; font-weight: 700; white-space: nowrap; background: white; box-shadow: 0 2px 8px #182c2222; }
 }
-/* 낮은 화면에서 검색 및 결과 접근 유지 */
-@media (max-height: 520px), (max-width: 660px) and (max-height: 620px) {
+/* 낮은 PC 화면에서 검색 및 결과 접근 유지 */
+@media (min-width: 661px) and (max-height: 520px) {
 	.search-pane { display: block; }
 	.search-results { display: contents; }
 	.search-results > section:not([hidden]) { margin-top: 20px; }
-}
-@media (max-width: 660px) and (max-height: 620px) {
-	.search-results > section:not([hidden]), .search-results > section:not([hidden]) ~ section:not([hidden]) { margin-top: 8px; }
 }
 /* 가로형 모바일 화면 */
 @media (max-width: 660px) and (max-height: 480px) {
 	#map-dock .map-tools { flex-direction: row-reverse; }
 	#map-dock { gap: 4px; padding-bottom: 12px; }
+	#map-dock #message-box:not([hidden]) { bottom: 12px; max-width: calc(100% - 132px); }
 	#route-result { width: min(270px, calc(100% - 132px)); }
 }
 @keyframes sheet-in { from { transform: translateY(18px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
@@ -248,7 +246,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	#app .member-tools #favorite-toggle { min-width: 0; min-height: 44px; padding: 5px 6px; gap: 3px; justify-content: center; font-size: .78rem; white-space: nowrap; }
 	#favorite-toggle .favorite-prefix { display: none; }
 	#favorite-content { grid-column: 1 / -1; min-width: 0; }
-	#favorite-stations { max-height: min(180px, 24dvh); overscroll-behavior: contain; padding-right: 4px; }
+	#favorite-stations { max-height: min(180px, 24dvh, max(42px, calc(var(--stage-height, 80dvh) - 280px))); overscroll-behavior: contain; padding-right: 4px; }
 }
 @media (max-width: 300px) {
 	#app .member-tools #favorite-toggle, #app .member-tools .compatible-filter { font-size: .72rem; }
@@ -340,7 +338,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		</section>
 		<!-- 지도 조작 -->
 		<div id="map-dock">
-			<p id="message" role="status" aria-live="polite"></p>
+			<div id="message-box" hidden><p id="message" role="status" aria-live="polite"></p><button id="close-message" class="panel-close" type="button" aria-label="알림 닫기"><span>×</span></button></div>
 			<div class="map-tools"><button type="button" id="locate" disabled>내 위치</button><button type="button" id="refresh" aria-label="이 지역 재검색" title="이 지역 재검색" disabled>재검색</button></div>
 		</div>
 	</div>
@@ -394,16 +392,28 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	}
 	// 상단바 및 검색 패널 높이 측정
 	const header = document.querySelector(".common-slot"), searchPane = document.querySelector(".search-pane"), stage = document.querySelector(".map-stage");
+	const searchResults = byId("search-results"), memberTools = searchPane.querySelector(".member-tools"), messageBox = byId("message-box");
 	const measureLayout = () => {
 		document.documentElement.style.setProperty("--header-height", header.getBoundingClientRect().bottom + "px");
-		document.documentElement.style.setProperty("--search-height", searchPane.getBoundingClientRect().height + "px");
 		document.documentElement.style.setProperty("--stage-height", stage.getBoundingClientRect().height + "px");
+		if (window.matchMedia("(max-width: 660px)").matches) {
+			// 모바일에서 검색창부터 첫 번째 결과까지 필요한 높이 확보
+			const result = [byId("candidates"), byId("station-list")].find(panel => !panel.hidden);
+			const first = result && [...result.querySelectorAll("li:first-child")].find(row => row.getClientRects().length);
+			const bounds = searchResults.getBoundingClientRect(), style = getComputedStyle(searchPane);
+			const required = result ? (first || result).getBoundingClientRect().bottom - bounds.top + searchResults.scrollTop : 0;
+			const height = bounds.top - searchPane.getBoundingClientRect().top + Math.max(0, required) + parseFloat(style.paddingBottom) + parseFloat(style.borderBottomWidth);
+			searchPane.style.setProperty("--search-min-height", Math.ceil(height) + "px");
+		}
+		document.documentElement.style.setProperty("--search-height", searchPane.getBoundingClientRect().height + "px");
+		document.documentElement.style.setProperty("--message-height", messageBox.offsetHeight + "px");
 	};
 	if (window.ResizeObserver) {
 		const observer = new ResizeObserver(measureLayout);
 		observer.observe(header);
 		observer.observe(searchPane);
 		observer.observe(stage);
+		for (const el of [byId("search-form"), memberTools, byId("candidates"), byId("station-list"), messageBox]) observer.observe(el);
 	}
 	window.addEventListener("resize", measureLayout);
 	measureLayout();
@@ -429,11 +439,14 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("station-toggle").textContent = expanded ? "목록 닫기" : "목록 보기";
 		if (expanded) renderStationList();
 		else clearStationHover();
+		searchResults.scrollTop = 0;
+		measureLayout();
 	});
 	// 화면 요소 및 충전기 표시 문구
 	const controls = byId("controls");
 	const note = byId("map-note");
-	const message = (text) => { byId("message").textContent = text; };
+	const message = (text) => { messageBox.hidden = !text; byId("message").textContent = text; };
+	byId("close-message").addEventListener("click", () => message(""));
 	const states = {
 		AVAILABLE: { label: "충전 가능", icon: "O", css: "available" }, BLOCKED: { label: "충전 불가", icon: "−", css: "blocked" }, UNKNOWN: { label: "정보 미확인", icon: "?", css: "unknown" }
 	};
