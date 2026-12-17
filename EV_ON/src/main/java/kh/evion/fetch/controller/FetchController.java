@@ -57,12 +57,11 @@ public class FetchController {
 		if(!"ENROLL".equals(purpose) && !"FIND_ID".equals(purpose) && !"FIND_PWD".equals(purpose) && !"EDIT_MEMBER".equals(purpose)) {
 		    return 0;
 		}
-		if("FIND_PWD".equals(purpose)){
+		if("FIND_PWD".equals(purpose) || "FIND_ID".equals(purpose)){
 		    String sessionId = (String)session.getAttribute("id");
 		    String sessionEmail = (String)session.getAttribute("findIdEmail");
 		    String recoveryPurpose = (String)session.getAttribute("recoveryPurpose");
-		    if(sessionId == null || !email.equals(sessionEmail)
-		            || !"FIND_PWD".equals(recoveryPurpose)){
+		    if(sessionId == null || !email.equals(sessionEmail) || !purpose.equals(recoveryPurpose)){
 		        return 0;
 		    }
 		}
@@ -148,15 +147,17 @@ public class FetchController {
 			mimeMessageHepler.setTo(email);
 			mimeMessageHepler.setSubject("[EVi-on] 이메일 인증번호 안내");
 			mimeMessageHepler.setText(body, true);
+			mailSender.send(mimeMessage);
 		} catch (MessagingException | UnsupportedEncodingException | MailException e) {
 			e.printStackTrace();
 			return 0;
 		} 
 		
-		mailSender.send(mimeMessage);
 		session.setAttribute(sendTimeKey, System.currentTimeMillis());
 		session.removeAttribute("verifiedEmail");
 		session.removeAttribute("verifiedEmailTime");
+		session.removeAttribute("verifiedEmailPurpose");
+		session.removeAttribute("verifiedEmailId");
 
 		session.setAttribute("emailAuthCode", random);
 		session.setAttribute("emailAuthAddress", email);
@@ -164,7 +165,7 @@ public class FetchController {
 		session.setAttribute("emailAuthPurpose", purpose);
 		session.setAttribute("emailAuthFailCount", 0);
 		
-		if("FIND_PWD".equals(purpose)){
+		if("FIND_PWD".equals(purpose) || "FIND_ID".equals(purpose)){
 		    session.setAttribute("emailAuthId", session.getAttribute("id"));
 		} else {
 		    session.removeAttribute("emailAuthId");
@@ -187,7 +188,7 @@ public class FetchController {
 	    if(!purpose.equals(emailAuthPurpose)){
 	        return 0;
 	    }
-	    if("FIND_PWD".equals(purpose)){
+	    if("FIND_PWD".equals(purpose) || "FIND_ID".equals(purpose)){
 	        String emailAuthId = (String)session.getAttribute("emailAuthId");
 	        String id = (String)session.getAttribute("id");
 	        if(emailAuthId == null || !emailAuthId.equals(id)){
@@ -226,19 +227,20 @@ public class FetchController {
 	
 	@PostMapping("findId")
 	public boolean findId(@RequestParam HashMap<String, String> map, HttpSession session) {
-		session.removeAttribute("id");
-	    session.removeAttribute("findIdEmail");
-	    session.removeAttribute("verifiedEmail");
-	    session.removeAttribute("verifiedEmailTime");
-	    session.removeAttribute("emailAuthCode");
-	    session.removeAttribute("emailAuthTime");
-	    session.removeAttribute("emailAuthAddress");
-		
 	    String id = mService.findId(map);
-	    if(id != null) {
-	    	session.setAttribute("id", id);
-	    	session.setAttribute("findIdEmail", map.get("email"));
-	    	return true;
+	    String email = map.get("email");
+	    String sessionId = (String)session.getAttribute("id");
+	    String sessionEmail = (String)session.getAttribute("findIdEmail");
+	    String recoveryPurpose = (String)session.getAttribute("recoveryPurpose");
+	    if(id == null || email == null || !id.equals(sessionId)
+	            || !email.equals(sessionEmail) || !"FIND_ID".equals(recoveryPurpose)){
+	        clearEmailAuth(session);
+	    }
+	    if(id != null && email != null){
+	        session.setAttribute("id", id);
+	        session.setAttribute("findIdEmail", email);
+	        session.setAttribute("recoveryPurpose", "FIND_ID");
+	        return true;
 	    }
 	    return false;
 	}
@@ -268,14 +270,14 @@ public class FetchController {
 	private void clearEmailAuth(HttpSession session){
 	    session.removeAttribute("id");
 	    session.removeAttribute("findIdEmail");
+	    session.removeAttribute("recoveryPurpose");
+
 	    session.removeAttribute("verifiedEmail");
 	    session.removeAttribute("verifiedEmailTime");
-	    session.removeAttribute("emailAuthCode");
-	    session.removeAttribute("emailAuthTime");
-	    session.removeAttribute("emailAuthAddress");
-	    session.removeAttribute("recoveryPurpose");
-	    session.removeAttribute("emailAuthPurpose");
-	    session.removeAttribute("emailAuthId");
+	    session.removeAttribute("verifiedEmailPurpose");
+	    session.removeAttribute("verifiedEmailId");
+
+	    clearEmailAuthCode(session);
 	}
 	
 	@PatchMapping("resetPwd")
@@ -287,7 +289,7 @@ public class FetchController {
 	    String verifiedEmailPurpose = (String)session.getAttribute("verifiedEmailPurpose");
 	    String verifiedEmailId = (String)session.getAttribute("verifiedEmailId");
 
-	    if(!"FIND_PWD".equals(verifiedEmailPurpose)){
+	    if(!"FIND_PWD".equals(verifiedEmailPurpose) && !"FIND_ID".equals(verifiedEmailPurpose)){
 	        return 0;
 	    }
 
@@ -324,12 +326,7 @@ public class FetchController {
 	    int result = mService.resetPwd(map);
 
 	    if(result > 0) {
-	        session.removeAttribute("id");
-	        session.removeAttribute("findIdEmail");
-	        session.removeAttribute("verifiedEmail");
-	        session.removeAttribute("verifiedEmailTime");
-	        session.removeAttribute("verifiedEmailPurpose");
-	        session.removeAttribute("verifiedEmailId");
+	    	clearEmailAuth(session);
 	    }
 
 	    return result;
@@ -337,14 +334,9 @@ public class FetchController {
 	
 	@PostMapping("login")
 	public int login(@RequestParam HashMap<String, String> map, HttpSession session, HttpServletRequest request) {
-		Member loginUser = mService.login(map);
-	    if(loginUser != null && bcrypt.matches(map.get("pwd"), loginUser.getPwd())) {
-	        session.removeAttribute("id");
-	        session.removeAttribute("findIdEmail");
-	        session.removeAttribute("verifiedEmail");
-	        session.removeAttribute("verifiedEmailTime");
-	        session.removeAttribute("recoveryPurpose");
-	        
+	    Member loginUser = mService.login(map);
+	    if(loginUser != null && bcrypt.matches(map.get("pwd"), loginUser.getPwd())){
+	        clearEmailAuth(session);
 	        loginUser.setPwd(null);
 	        request.changeSessionId();
 	        session.setAttribute("loginUser", loginUser);

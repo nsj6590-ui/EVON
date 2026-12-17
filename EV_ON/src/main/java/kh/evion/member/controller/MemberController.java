@@ -51,8 +51,9 @@ public class MemberController {
 		
 		String verifiedEmail = (String)session.getAttribute("verifiedEmail");
 		Long verifiedEmailTime = (Long)session.getAttribute("verifiedEmailTime");
+		String verifiedEmailPurpose = (String)session.getAttribute("verifiedEmailPurpose");
 		
-		if(verifiedEmail == null || !verifiedEmail.equals(m.getEmail())|| verifiedEmailTime == null || System.currentTimeMillis() >= verifiedEmailTime) {
+		if(verifiedEmail == null || !verifiedEmail.equals(m.getEmail())|| verifiedEmailTime == null || System.currentTimeMillis() >= verifiedEmailTime || !"ENROLL".equals(verifiedEmailPurpose)) {
 			ra.addFlashAttribute("msg", "이메일 인증을 진행해주세요");
 			return "redirect:/member/enroll";
 		}
@@ -61,6 +62,8 @@ public class MemberController {
 		if(result > 0) {
 			session.removeAttribute("verifiedEmail");
 		    session.removeAttribute("verifiedEmailTime");
+		    session.removeAttribute("verifiedEmailPurpose");
+		    session.removeAttribute("verifiedEmailId");
 			ra.addFlashAttribute("msg", "회원가입이 완료되었습니다.");
 			return "redirect:/member/login";			
 		} else {
@@ -85,35 +88,33 @@ public class MemberController {
 	}
 	
 	@GetMapping("/findIdResult")
-	public String findIdResult(HttpSession session, Model model) {
-		String id = (String)session.getAttribute("id");
-		String findIdEmail = (String)session.getAttribute("findIdEmail");
-	    String verifiedEmail = (String)session.getAttribute("verifiedEmail");
-	    Long verifiedEmailTime = (Long)session.getAttribute("verifiedEmailTime");
-
-	    if(id == null || findIdEmail == null || !findIdEmail.equals(verifiedEmail)
-	            || verifiedEmailTime == null || System.currentTimeMillis() >= verifiedEmailTime) {
-	        return "redirect:/member/findId";
-	    }
-
-	    model.addAttribute("id", id);
-		return "views/member/findIdResult";
-	}
-	
-	@GetMapping("findPwdResult")
-	public String findPwdResult(HttpSession session) {
-
+	public String findIdResult(HttpSession session, Model model){
 	    String id = (String)session.getAttribute("id");
 	    String findIdEmail = (String)session.getAttribute("findIdEmail");
 	    String verifiedEmail = (String)session.getAttribute("verifiedEmail");
 	    Long verifiedEmailTime = (Long)session.getAttribute("verifiedEmailTime");
-
-	    if(id == null || findIdEmail == null || verifiedEmail == null || verifiedEmailTime == null
-	    		|| !findIdEmail.equals(verifiedEmail) || System.currentTimeMillis() >= verifiedEmailTime) {
-	    	session.removeAttribute("id");
-	        session.removeAttribute("findIdEmail");
-	        session.removeAttribute("verifiedEmail");
-	        session.removeAttribute("verifiedEmailTime");
+	    String verifiedEmailPurpose = (String)session.getAttribute("verifiedEmailPurpose");
+	    String verifiedEmailId = (String)session.getAttribute("verifiedEmailId");
+	    if(id == null || findIdEmail == null || !findIdEmail.equals(verifiedEmail)
+	            || verifiedEmailTime == null || System.currentTimeMillis() >= verifiedEmailTime
+	            || !"FIND_ID".equals(verifiedEmailPurpose)
+	            || !id.equals(verifiedEmailId)){
+	        return "redirect:/member/findId";
+	    }
+	    model.addAttribute("id", id);
+	    return "views/member/findIdResult";
+	}
+	
+	@GetMapping("findPwdResult")
+	public String findPwdResult(HttpSession session){
+	    String id = (String)session.getAttribute("id");
+	    String findIdEmail = (String)session.getAttribute("findIdEmail");
+	    String verifiedEmail = (String)session.getAttribute("verifiedEmail");
+	    Long verifiedEmailTime = (Long)session.getAttribute("verifiedEmailTime");
+	    String verifiedEmailPurpose = (String)session.getAttribute("verifiedEmailPurpose");
+	    String verifiedEmailId = (String)session.getAttribute("verifiedEmailId");
+	    if(id == null || findIdEmail == null || verifiedEmail == null || verifiedEmailTime == null || !findIdEmail.equals(verifiedEmail)
+	            || System.currentTimeMillis() >= verifiedEmailTime || (!"FIND_PWD".equals(verifiedEmailPurpose) && !"FIND_ID".equals(verifiedEmailPurpose)) || !id.equals(verifiedEmailId)){
 	        return "redirect:/member/findPwd";
 	    }
 	    return "views/member/findPwdResult";
@@ -252,12 +253,13 @@ public class MemberController {
 	public String updateMember(@ModelAttribute Member m, HttpSession session, RedirectAttributes ra) {
 		String verifiedEmail = (String)session.getAttribute("verifiedEmail");
 		Long verifiedEmailTime = (Long)session.getAttribute("verifiedEmailTime");
+		String verifiedEmailPurpose = (String)session.getAttribute("verifiedEmailPurpose");
 		Member loginUser = (Member)session.getAttribute("loginUser");
 		if(m.getEmail() == null || m.getEmail().isBlank()){
 		    return "redirect:/member/editMember";
 		}
 		if(!loginUser.getEmail().equals(m.getEmail())){
-		    if(!m.getEmail().equals(verifiedEmail) || verifiedEmailTime == null || System.currentTimeMillis() >= verifiedEmailTime){
+		    if(!m.getEmail().equals(verifiedEmail) || verifiedEmailTime == null || System.currentTimeMillis() >= verifiedEmailTime || !"EDIT_MEMBER".equals(verifiedEmailPurpose)){
 		        ra.addFlashAttribute("msg", "이메일 인증을 다시 진행해주세요.");
 		        return "redirect:/member/editMember";
 		    }
@@ -268,9 +270,12 @@ public class MemberController {
 			HashMap<String, String> map = new HashMap<>();
 			map.put("id", m.getId());
 			Member login = mService.login(map);
+			login.setPwd(null);
 			session.setAttribute("loginUser", login);
 			session.removeAttribute("verifiedEmail");
 			session.removeAttribute("verifiedEmailTime");
+			session.removeAttribute("verifiedEmailPurpose");
+			session.removeAttribute("verifiedEmailId");
 			ra.addFlashAttribute("msg", "회원정보가 정상적으로 수정되었습니다.");
 			return "redirect:/member/myPage";
 		}
