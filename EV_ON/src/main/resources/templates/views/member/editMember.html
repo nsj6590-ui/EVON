@@ -50,7 +50,6 @@
     .cancel-btn:hover {background:#edf8f1;}
     .save-btn {border:0; background:linear-gradient(100deg,#08ad5a,#0076b6); color:#fff;}
     .save-btn:hover {filter:brightness(.95);}
-    .edit-footer {margin-top:32px; padding:24px 16px 30px; border-top:1px solid #e3ede6; background:#fff; text-align:center; color:#8b9790; font-size:12px;}
 	.side-decoration {position:fixed; width:min(calc((100% - 820px) / 2 - 48px), 50vh); color:#198754; opacity:.25; pointer-events:none; z-index:0;}
 	.side-decoration svg {display:block; width:100%; height:auto;}
 	.side-battery {left:24px; top:45%; transform:translateY(-50%);}
@@ -70,6 +69,7 @@
     }
 </style>
 <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
+<style th:replace="~{views/common/footer :: footerStyles}"></style>
 </head>
 <body>
     <!-- 공통 상단바 -->
@@ -272,9 +272,8 @@
             </form>
         </div>
     </main>
-    <footer class="edit-footer">
-        EVI-ON · 전기차 충전 서비스 플랫폼
-    </footer>
+    <br/><br/>
+    <footer th:replace="~{views/common/footer :: footer}"></footer>
     <script th:inline="javascript">
         window.onload = () => {
         	const msg = /*[[${msg}]]*/null;

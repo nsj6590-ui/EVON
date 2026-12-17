@@ -57,7 +57,6 @@
     .mypage-withdraw {display:flex; justify-content:flex-end; margin:0 0 0 auto; flex-shrink:0;}
 	.mypage-withdraw button {display:flex; align-items:center; justify-content:center; gap:6px; padding:10px 18px; border:1px solid #d6ded9; border-radius:8px; background:#fff; color:#788780; font:inherit; font-size:13px; font-weight:700; cursor:pointer; transition:.2s;}
 	.mypage-withdraw button:hover {background:#fff5f5; border-color:#c74b45; color:#c74b45;}
-    .mypage-footer {margin-top:32px; padding:24px 16px 30px; border-top:1px solid #e3ede6; background:#fff; text-align:center; color:#8b9790; font-size:12px;}
 	.pwd-modal {width: 440px; max-width: calc(100% - 40px); padding: 32px; border: none; border-radius: 18px; background: #fff; color: #20332e; box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15); box-sizing: border-box;}
 	.pwd-modal::backdrop {background: rgba(0, 0, 0, 0.45);}
 	.pwd-brand {font-size: 14px; font-weight: 800; color: #268354; margin-bottom: 10px;}
@@ -134,8 +133,9 @@
     }
 </style>
 <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
+<style th:replace="~{views/common/footer :: footerStyles}"></style>
 </head>
-<body>
+<body>	
     <!-- 공통 상단바 -->
     <header th:replace="~{views/common/navbar :: navbar}"></header>
     
@@ -448,9 +448,8 @@
 		    </div>
 	    </form>
 	</dialog>
-    <footer class="mypage-footer">
-        EVI-ON · 전기차 충전 서비스 플랫폼
-    </footer>
+	<br/><br/>
+	<footer th:replace="~{views/common/footer :: footer}"></footer>
     <script th:inline="javascript">
         document.getElementById('withdrawBtn').addEventListener('click', () => {
         	withdrawModal.showModal();

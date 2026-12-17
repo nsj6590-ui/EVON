@@ -64,7 +64,6 @@
     .tech-card strong {display: block; margin-bottom: 6px; color: #158249; font-size: 12px; letter-spacing: .4px;}
     .tech-card p {margin: 0; font-size: 15px; font-weight: 700; overflow-wrap: anywhere;}
     .role-label {display: inline-block; margin: 0 0 8px; padding: 3px 8px; background: #edf6ef; border-radius: 5px; color: #2b7c51; font-size: 11px; font-weight: 700;}
-    .about-footer {border-top: 1px solid #e4ebe6; padding: 19px 20px; text-align: center; color: #8b9a90; font-size: 12px;}
     @media (max-width: 900px) {
         .about-wrap {gap: 18px; padding: 28px 20px 50px;}
         .about-sidebar {width: 190px;}
@@ -147,6 +146,7 @@
     #intro .feature-heading h3 {margin: 0;}
 </style>
 <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
+<style th:replace="~{views/common/footer :: footerStyles}"></style>
 </head>
 <body>
     <header th:replace="~{views/common/navbar :: navbar}"></header>
@@ -523,7 +523,7 @@
             </main>
         </div>
     </div>
-    <footer class="about-footer">EVI-ON · 전기차 충전소 정보 서비스</footer>
+    <footer th:replace="~{views/common/footer :: footer}"></footer>
     <script>
         const tabBtns = document.querySelectorAll('.tab-btn');
         const tabContents = document.querySelectorAll('.tab-content');

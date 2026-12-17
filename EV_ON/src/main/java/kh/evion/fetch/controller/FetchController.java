@@ -316,19 +316,14 @@ public class FetchController {
 	    if(!pwd.equals(pwdConfirm)) {
 	        return 0;
 	    }
-
 	    HashMap<String, String> map = new HashMap<>();
-
 	    map.put("id", id);
 	    map.put("email", verifiedEmail);
 	    map.put("pwd", bcrypt.encode(pwd));
-
 	    int result = mService.resetPwd(map);
-
 	    if(result > 0) {
 	    	clearEmailAuth(session);
 	    }
-
 	    return result;
 	}
 	
