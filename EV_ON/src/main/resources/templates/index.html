@@ -160,16 +160,8 @@ align-items:end;margin-bottom:17px;gap:20px}
 .value-item h4{margin:0;font-size:14px}
 .value-item p{margin:4px 0 0;font-size:12px;color:var(--sub)}
 
-
-/* 하단바 */
 .board-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px}
 .info-strip{padding:18px;background:#edf8ee;border-radius:13px;color:#275637;font-size:14px}
-.footer{border-top:1px solid var(--line);background:#fff}
-.footer-in{padding:29px 0;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.footer small{color:#96a39a;font-size:12px}
-.footer-actions{display:flex;gap:14px}
-.footer-actions button{background:none;border:0;color:#899a8c;font-size:12px}
-.footer-actions button:hover{color:var(--green)}
 .data-item span{display:block;font-size:11px;color:#8c9d8f;margin-bottom:5px}
 .data-item b{font-size:13px}
 .toast{
@@ -343,6 +335,8 @@ align-items:end;margin-bottom:17px;gap:20px}
 }
 
 </style>
+<th:block th:replace="~{views/common/footer :: footerStyles}">
+</th:block>
 </head>
 <body>
 	<!-- 상단바 관련 css파일 가져오기 -->
@@ -352,17 +346,8 @@ align-items:end;margin-bottom:17px;gap:20px}
 
 <div id="transition-line" aria-hidden="true"></div>
 <main id="app" class="main" th:data-map-url="@{/map/mapview}"></main>
-
-<footer class="footer">
-	<div class="footer-in wrap">
-		<div><b style="color:var(--forest);font-size:18px;letter-spacing:-.7px">EVI-ON</b>
-			<br><small>© EVi-on. 함께 만드는 편리한 전기차 충전 생활.</small>
-		</div>
-		<div class="footer-actions">
-			<button data-page="memo">메모</button>
-		</div>
-	</div>
-</footer>
+<!-- 하단바 css파일 가져오기 -->
+<footer th:replace="~{views/common/footer :: footer}"></footer>
 
 <div id="modal-root"></div>
 <div class="toast" id="toast" role="status"></div>

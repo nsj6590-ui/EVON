@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+<meta charset="UTF-8">
+
+<!-- 하단바 CSS -->
+<style th:fragment="footerStyles">
+
+/* 하단바 전체 영역 */
+.footer {
+    width: 100%;
+    background: #fff;
+    border-top: 1px solid #eeeeee;
+    padding: 30px 0;
+
+    font-family: 'Pretendard', 'Noto Sans KR',
+                 'Malgun Gothic', sans-serif;
+}
+
+/* 하단바 내부 정렬 */
+.footer-in {
+    max-width: 1400px;
+    width: calc(100% - 70px);
+    margin: 0 auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 40px;
+    flex-wrap: wrap;
+}
+
+/* SNS 아이콘 정렬 */
+.footer-sns {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-right: 16px;
+}
+
+/* SNS 링크 */
+.footer-sns a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    color: #a5a7aa;
+    text-decoration: none;
+
+    transition: color 0.2s;
+}
+
+/* SNS 아이콘 크기 */
+.footer-icon {
+    width: 22px;
+    height: 22px;
+    display: block;
+}
+
+/* 인스타그램 마우스 접근 */
+.footer-sns a:first-child:hover {
+    color: #e1306c;
+}
+
+/* 유튜브 마우스 접근 */
+.footer-sns a:last-child:hover {
+    color: #ff0000;
+}
+/* 하단 메뉴 영역 */
+.footer-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 22px;
+    flex-wrap: wrap;
+}
+
+/* 하단 메뉴 글자 */
+.footer-nav a {
+    font-size: 10px;
+    font-weight: 500;
+    color: #656457;
+
+    text-decoration: none;
+    white-space: nowrap;
+
+    transition: color 0.2s;
+}
+
+/* 하단 메뉴 마우스 접근 */
+.footer-nav a:hover {
+    color: #158249;
+}
+
+/* 개인정보 처리방침 강조 */
+.footer-nav .footer-privacy {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    font-weight: 700;
+    color: rgb(192, 192, 192);
+}
+
+/* 아래 방향 화살표 */
+.footer-privacy i {
+    font-size: 11px;
+}
+</style>
+
+</head>
+
+<body>
+
+<!-- 공통 하단바 -->
+<footer class="footer" th:fragment="footer">
+
+    <div class="footer-in wrap">
+        <div class="footer-in">
+        	<div><b class="footer-logo">EVI-ON</b><br>
+            	<small>© EVi-on. 함께 만드는 편리한 전기차 충전 생활.</small>
+        	</div>
+		    <!-- SNS 아이콘 영역 -->
+		     <div class="footer-sns">
+			    <a href="https://www.instagram.com/flavor.non/"target="_blank"
+					rel="noopener noreferrer"
+					aria-label="인스타그램">
+					<svg class="footer-icon">
+						<use href="#i-instagram"></use>
+			       </svg>
+				</a>
+			    <a href="https://www.youtube.com/watch?v=Wbpd7b-hAX0"target="_blank"
+					rel="noopener noreferrer"
+					aria-label="유튜브">
+					<svg class="footer-icon">
+			            <use href="#i-youtube"></use>
+			        </svg>
+			    </a>
+			</div>
+		     <!-- 하단 메뉴 영역 -->
+		     <nav class="footer-nav" aria-label="하단 메뉴">
+		         <a href="#">Contact</a>
+		         <a href="#">제휴 제안</a>
+		         <a href="#">고객센터</a>
+		         <a href="#">기업윤리 상담센터</a>
+		         <a href="#">개인정보 처리방침</a>
+		         <a href="#">이용약관</a>
+		         <a href="#">운영정책</a>
+		     </nav>
+	 	</div>
+    </div>
+</footer>
+
+</body>
+</html>
