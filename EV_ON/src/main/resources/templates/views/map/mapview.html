@@ -28,8 +28,13 @@ a { text-decoration: none; }
 :focus-visible { outline: 3px solid #2679aa; outline-offset: 2px; }
 .primary { background: var(--green); color: white; border-color: var(--green); }
 /* 지도 검색 패널 */
-.search-pane { position: absolute; z-index: 1000; top: 12px; left: 12px; width: min(305px, calc(100% - 24px)); max-height: calc(100% - 86px); padding: 14px; overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain; background: rgba(255, 255, 255, .82); border: 1px solid rgba(185, 203, 191, .85); border-radius: 12px; box-shadow: 0 2px 8px rgba(24, 44, 34, .12); }
+.search-pane { position: absolute; z-index: 1000; top: 12px; left: 12px; width: min(295px, calc(100% - 24px)); max-height: calc(100% - 86px); padding: 14px; display: flex; flex-direction: column; overflow-y: auto; overscroll-behavior: contain; background: rgba(255, 255, 255, .82); border: 1px solid rgba(185, 203, 191, .85); border-radius: 12px; box-shadow: 0 2px 8px rgba(24, 44, 34, .12); }
 .search-pane section { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 15px; }
+.search-pane > form, .search-pane > .member-tools { flex: none; }
+.search-results { min-height: 0; flex: 0 1 auto; overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain; margin-inline: -5px; padding-inline: 5px; }
+.search-results:has(> section:not([hidden])) { min-height: 64px; margin-top: 20px; }
+.search-results > section { margin-top: 0; }
+.search-results > section:not([hidden]) ~ section:not([hidden]) { margin-top: 20px; }
 :where(#app) fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 :where(#app) legend, .muted, .modes { font-size: .88rem; color: var(--muted); }
 :where(#app) legend { font-weight: 700; }
@@ -41,6 +46,14 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 :where(#app) ul { list-style: none; padding: 0; margin: 0; }
 :where(#app) li button { width: 100%; margin-top: 5px; text-align: left; }
 :where(#app) li small { display: block; color: var(--muted); }
+/* 검색 및 상세 정보 스크롤바 */
+.search-pane::-webkit-scrollbar, .search-results::-webkit-scrollbar, #detail::-webkit-scrollbar { width: 6px; }
+.search-pane::-webkit-scrollbar-track, .search-results::-webkit-scrollbar-track, #detail::-webkit-scrollbar-track { background: transparent; }
+.search-pane::-webkit-scrollbar-thumb, .search-results::-webkit-scrollbar-thumb, #detail::-webkit-scrollbar-thumb { background: #a8bdb0; border-radius: 3px; }
+.search-pane::-webkit-scrollbar-button, .search-results::-webkit-scrollbar-button, #detail::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+@supports not selector(::-webkit-scrollbar) {
+	.search-pane, .search-results, #detail { scrollbar-width: thin; scrollbar-color: #a8bdb0 transparent; }
+}
 /* 지도 조작 및 로딩 안내 */
 .map-tools { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px; top: 12px; right: 12px; padding: 6px; }
 .map-stage { position: relative; width: 100%; height: 100%; }
@@ -127,7 +140,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 .sr, #app > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 [hidden], #map-note[hidden] { display: none; }
 @media (max-width: 760px) {
-	.search-pane { top: 8px; left: 8px; width: min(305px, calc(100% - 16px)); padding: 10px; }
+	.search-pane { top: 8px; left: 8px; width: min(295px, calc(100% - 16px)); padding: 10px; }
 }
 /* 길찾기 및 경로 요약 */
 #app #route-start { width: 100%; margin-top: 8px; background: var(--green); color: white; border-color: var(--green); font-weight: 700; }
@@ -172,6 +185,10 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	.modes label:has(input:focus-visible) { outline: 3px solid #2679aa; outline-offset: 2px; }
 	.modes label:has(input:disabled) { opacity: .6; }
 	.search-pane section { margin-top: 8px; padding-top: 8px; }
+	.search-results:has(> section:not([hidden])) { min-height: 0; margin-top: 0; }
+	.search-results:has(> #candidates:not([hidden]), > #station-list:not([hidden])) { min-height: 64px; margin-top: 8px; }
+	.search-results > section, .search-results > section:not([hidden]) ~ section:not([hidden]) { margin-top: 0; }
+	#candidates:not([hidden]) ~ #station-list:not([hidden]) { margin-top: 8px; }
 	#station-list h2 { display: block; font-size: .9rem; }
 	#station-list .station-summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
 	#station-list #count, #station-list #region-prompt { margin: 0; font-size: .78rem; }
@@ -191,6 +208,15 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	#map-dock #message:empty { display: none; }
 	#map-dock .map-tools { padding: 0; border: 0; background: transparent; flex-direction: column-reverse; flex-wrap: nowrap; }
 	#locate, #refresh { width: 48px; height: 48px; border-radius: 50%; padding: 0; font-size: .78rem; font-weight: 700; white-space: nowrap; background: white; box-shadow: 0 2px 8px #182c2222; }
+}
+/* 낮은 화면에서 검색 및 결과 접근 유지 */
+@media (max-height: 520px), (max-width: 660px) and (max-height: 620px) {
+	.search-pane { display: block; }
+	.search-results { display: contents; }
+	.search-results > section:not([hidden]) { margin-top: 20px; }
+}
+@media (max-width: 660px) and (max-height: 620px) {
+	.search-results > section:not([hidden]), .search-results > section:not([hidden]) ~ section:not([hidden]) { margin-top: 8px; }
 }
 /* 가로형 모바일 화면 */
 @media (max-width: 660px) and (max-height: 480px) {
@@ -269,39 +295,41 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 						</div>
 					</section>
 				</div>
-				<!-- 충전소 상세 패널 -->
-				<section id="detail" aria-labelledby="detail-title" hidden>
-					<div class="panel-heading">
-						<h2 id="detail-title">충전소 상세</h2>
-						<div class="detail-actions">
-							<button id="favorite-btn" type="button" aria-label="즐겨찾기" aria-pressed="false" title="즐겨찾기"></button>
-							<button id="close" class="panel-close" type="button" aria-label="충전소 상세 닫기"><span>×</span></button>
+				<div id="search-results" class="search-results">
+					<!-- 충전소 상세 패널 -->
+					<section id="detail" aria-labelledby="detail-title" hidden>
+						<div class="panel-heading">
+							<h2 id="detail-title">충전소 상세</h2>
+							<div class="detail-actions">
+								<button id="favorite-btn" type="button" aria-label="즐겨찾기" aria-pressed="false" title="즐겨찾기"></button>
+								<button id="close" class="panel-close" type="button" aria-label="충전소 상세 닫기"><span>×</span></button>
+							</div>
 						</div>
-					</div>
-					<p id="detail-address" class="detail-address" hidden></p>
-					<button id="route-start" type="button">길찾기</button>
-					<p id="route-status" role="status" hidden></p>
-					<div id="detail-body" aria-live="polite"></div>
-				</section>
-				<!-- 검색 후보와 지도 범위 내 충전소 목록 -->
-				<section id="candidates" hidden>
-					<div class="panel-heading"><h2>충전소명 검색 결과</h2><button id="close-candidates" class="panel-close" type="button" aria-label="충전소명 검색 결과 닫기"><span>×</span></button></div>
-					<ul id="choices"></ul>
-					<button id="more-choices" type="button" aria-controls="choices" hidden>더 보기</button>
-				</section>
-				<section id="station-list" hidden>
-					<div class="panel-heading">
-						<h2 id="station-title">지도 내 충전소</h2>
-						<button id="close-station-list" class="panel-close" type="button" aria-label="검색 목록 닫기"><span>×</span></button>
-					</div>
-					<div class="station-summary">
-						<p id="count" class="muted">충전소 조회 대기 중</p>
-						<p id="region-prompt" class="muted" hidden>이동할 지역을 선택해 주세요.</p>
-						<button id="station-toggle" type="button" aria-controls="stations" aria-expanded="false">목록 보기</button>
-					</div>
-					<ul id="stations"></ul>
-					<ul id="region-choices" hidden></ul>
-				</section>
+						<p id="detail-address" class="detail-address" hidden></p>
+						<button id="route-start" type="button">길찾기</button>
+						<p id="route-status" role="status" hidden></p>
+						<div id="detail-body" aria-live="polite"></div>
+					</section>
+					<!-- 검색 후보와 지도 범위 내 충전소 목록 -->
+					<section id="candidates" hidden>
+						<div class="panel-heading"><h2>충전소명 검색 결과</h2><button id="close-candidates" class="panel-close" type="button" aria-label="충전소명 검색 결과 닫기"><span>×</span></button></div>
+						<ul id="choices"></ul>
+						<button id="more-choices" type="button" aria-controls="choices" hidden>더 보기</button>
+					</section>
+					<section id="station-list" hidden>
+						<div class="panel-heading">
+							<h2 id="station-title">지도 내 충전소</h2>
+							<button id="close-station-list" class="panel-close" type="button" aria-label="검색 목록 닫기"><span>×</span></button>
+						</div>
+						<div class="station-summary">
+							<p id="count" class="muted">충전소 조회 대기 중</p>
+							<p id="region-prompt" class="muted" hidden>이동할 지역을 선택해 주세요.</p>
+							<button id="station-toggle" type="button" aria-controls="stations" aria-expanded="false">목록 보기</button>
+						</div>
+						<ul id="stations"></ul>
+						<ul id="region-choices" hidden></ul>
+					</section>
+				</div>
 			</aside>
 		</div>
 		<!-- 자동차 경로 요약 -->
@@ -889,6 +917,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("detail-body").replaceChildren(element("p", "충전기 정보 조회 중"));
 		byId("detail").hidden = false;
 		byId("detail").scrollTop = 0;
+		byId("search-results").scrollTop = 0;
 		searchPane.scrollTop = 0;
 		let data;
 		try {
@@ -902,9 +931,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	// 충전소 및 지역 목록
 	const listTitles = {
 		province: "시·도별 충전소",
-		mixed: "시·도 및 상세 지역별 충전소",
-		district: "상세 지역별 충전소",
-		metroDistrict: "광역시 구·군 및 개별 충전소"
+		mixed: "시·도별 충전소"
 	};
 	function renderStationList() {
 		const panel = byId("station-list");
