@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EVI-ON | DR</title>
+<style th:replace="~{views/common/navbar :: navbarStyles}"></style>
+<style th:replace="~{views/common/footer :: footerStyles}"></style>
+<style>
+    body {margin: 0; background: #fbfdfb; color: #17271c; font: 15px/1.6 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column;}
+    /* 공통 */
+    .dr, .dr * {box-sizing: border-box;}
+    .dr {flex: 1; word-break: keep-all; letter-spacing: -.35px; padding-bottom: 68px;}
+    .dr :is(h1, h2, h3, p, ol) {margin: 0;}
+    .dr a {color: inherit; text-decoration: none;}
+    .dr-inner {max-width: 1200px; margin: auto; padding: 0 30px;}
+    .dr p {color: #53695d;}
+    .dr section[hidden] {display: none;}
+    /* 상단 배너 */
+    .dr-hero {background: linear-gradient(115deg, #edf6ef, #f8fbf9 72%, #e9f3ee); border-bottom: 1px solid #e0ebe3;}
+    .dr-hero .dr-inner {display: flex; align-items: center; justify-content: space-between; min-height: 160px; padding-block: 20px;}
+    .dr-hero small {color: #158249; font-size: 12px; font-weight: 800; letter-spacing: 2px;}
+    .dr h1 {font-size: 36px; letter-spacing: -2px; color: #204735; line-height: 1.3; margin: 6px 0 10px;}
+    .dr .hero-art {width: 280px; height: 120px;}
+    /* 카테고리 탭 */
+    .dr-nav {background: white; border-bottom: 1px solid #e1eae4;}
+    .dr-nav .dr-inner {display: grid; grid-template-columns: repeat(4, 1fr); text-align: center;}
+    .dr-nav button {border: 0; background: none; font: inherit; cursor: pointer; padding: 17px 0 14px; font-weight: 700; color: #54685c; border-bottom: 3px solid transparent;}
+    .dr-nav button:hover, .dr-nav button[aria-pressed="true"] {color: #107640; border-color: #158249;}
+    /* 본문 공통 */
+    .dr section {padding-top: 36px; scroll-margin-top: 76px;}
+    .dr h2 {font-size: 25px; line-height: 1.4; letter-spacing: -1.2px; margin-bottom: 9px;}
+    .dr h3 {font-size: 19px; letter-spacing: -.7px;}
+    .dr-grid, .dr-calc {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 20px;}
+    .dr-card, .dr-steps, .dr-calc, .dr-link {border: 1px solid #dfe9e2; border-radius: 16px; background: white; padding: 24px 26px;}
+    .dr-card {--accent: #127446; --tint: #e6f6eb;}
+    .dr-card + .dr-card {--accent: #2669ac; --tint: #eaf3ff;}
+    .dr-type {display: flex; align-items: center; gap: 15px; margin-bottom: 13px;}
+    .dr-type svg {background: var(--tint); color: var(--accent); width: 50px; height: 50px; border-radius: 15px; padding: 10px; flex-shrink: 0;}
+    .dr-type b {font-size: 13px; color: var(--accent);}
+    .dr-card strong {display: block; padding-top: 14px; margin-top: 15px; border-top: 1px solid #edf1ee; color: var(--accent); font-size: 14px;}
+    /* DR 소개 심볼 색상 */
+    #dr-intro .green {color: #158249; background: #edf9f2;}
+    #dr-intro .blue {color: #2873bb; background: #edf6ff;}
+    #dr-intro .orange {color: #c76a14; background: #fff5e6;}
+    #dr-intro .purple {color: #7756bc; background: #f4f0ff;}
+    /* 심볼 공통 디자인 */
+    #dr-intro .dr-icon {display: block; width: 92px; height: 92px; padding: 15px; margin: auto; border-radius: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round;}
+    #dr-intro .soft {fill: currentColor; fill-opacity: .14;}
+    #dr-intro .sun {fill: #ffce78; stroke: #b7600d;}
+    #dr-intro .mint {fill: #bcf1d5; stroke: #158249;}
+    #dr-intro .dr-intro-box .dr-icon {width: 124px; height: 124px; padding: 20px; border-radius: 36px;}
+    #dr-intro .dr-grid .dr-icon {margin: 0 6px;}
+    /* DR 소개 */
+    #dr-intro .dr-subsection {margin-top: 40px;}
+    #dr-intro .dr-intro-box {display: grid; grid-template-columns: 1fr minmax(150px, 26%); align-items: center; gap: 28px; padding: 18px; margin-top: 18px; background: white; border: 1px solid #dfe9e2; border-radius: 16px;}
+    #dr-intro .dr-intro-text {padding: 14px;}
+    #dr-intro .dr-intro-text h3 {font-size: clamp(21px, 2vw, 27px); color: #204735; margin-bottom: 12px;}
+    #dr-intro .dr-intro-text p {line-height: 1.85; margin-top: 10px;}
+    /* DR 필요성 및 기대 효과 */
+    #dr-intro .dr-info-grid {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 18px; text-align: center;}
+    #dr-intro .dr-card {padding: 24px 18px;}
+    #dr-intro .dr-card h3 {margin: 14px 6px 5px;}
+    #dr-intro .dr-card p, #dr-intro .dr-card strong {margin-inline: 6px;}
+    /* DR 참여 방식 */
+    #dr-intro .dr-grid b {display: block; margin: 16px 6px 4px; color: var(--accent);}
+    #dr-intro .dr-grid h3 {margin-top: 0;}
+    /* 충전 시간 변경 예시 */
+    #dr-intro .dr-time {display: flex; align-items: center; justify-content: center; gap: 5%; padding: 24px 8px; background: white; border: 1px solid #dfe9e2; border-radius: 16px; margin: 16px 0 8px; text-align: center;}
+    #dr-intro .dr-time b {display: block; font-size: clamp(16px, 3vw, 26px); color: #117343;}
+    #dr-intro .dr-time div:first-child b {color: #b7600d;}
+    /* EVI-ON 소개 */
+    #dr-intro .dr-project {margin-top: 36px; padding: 26px; background: #edf7ef; border-radius: 16px;}
+    /* 적립 시뮬레이터 */
+    .dr-calc {padding: 0; overflow: hidden; gap: 0;}
+    .dr-fields, .dr-result {padding: 28px 32px;}
+    .dr-fields label, .dr-result div, .dr-link {display: flex; align-items: center; justify-content: space-between; gap: 10px;}
+    .dr-fields label {font-weight: 600; margin-bottom: 13px;}
+    .dr-fields span {display: flex; width: 48%; padding: 9px 12px; border: 1px solid #cedfd4; border-radius: 9px; color: #576c60; gap: 8px; white-space: nowrap;}
+    .dr-fields span:focus-within {outline: 2px solid #158249;}
+    .dr-fields input {min-width: 0; width: 100%; border: 0; text-align: right; font: inherit; color: #173e29; outline: none;}
+    .dr-fields button {border: 0; padding: 0; background: none; cursor: pointer; color: #146a40; font: inherit; text-decoration: underline;}
+    .dr-result {background: linear-gradient(125deg, #0a4329, #11704a); color: white; display: flex; flex-direction: column; justify-content: center;}
+    .dr-result output {font-size: 38px; font-weight: 800; letter-spacing: -1px; color: #c4f793; font-variant-numeric: tabular-nums; margin: 3px 0 18px;}
+    .dr-result div {border-top: 1px solid #ffffff42; padding-top: 15px;}
+    .dr-result p {font-size: 14px; color: #d4ebdd; margin-top: 10px;}
+    .dr .dr-note {font-size: 13px; margin-top: 12px;}
+    /* 참여 신청 안내 */
+    .dr-link:hover {border-color: #158249;}
+    .dr-link span {font-size: 23px; color: #158249;}
+    .dr-link p {margin-top: 5px; font-size: 14px;}
+    @media(max-width: 1050px) {
+        .header {height: auto; position: static;}
+        .header .header-in, .header .header-right {width: 100%; height: auto; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 5px;}
+        .header .header-right .nav {height: auto; flex-wrap: wrap; justify-content: center;}
+        .header .header-right .nav > a.nav-link {padding: 8px; font-size: 13px;}
+        .dr section {scroll-margin-top: 0;}
+    }
+    @media(max-width: 760px) {
+        .dr-inner {padding: 0 17px;}
+        .dr h1 {font-size: 29px;}
+        .dr h2 {font-size: 22px;}
+        .dr .hero-art {width: 26%; flex-shrink: 0;}
+        .dr-hero p {font-size: 13px;}
+        .dr-nav button {font-size: 13px; align-content: center;}
+        .dr-nav .dr-inner {padding: 0 4px;}
+        .dr-grid, .dr-calc, .dr .dr-steps {grid-template-columns: 1fr;}
+        .dr-grid {gap: 12px;}
+        .dr-card, .dr-link, .dr-fields, .dr-result {padding: 20px;}
+        .dr .dr-steps {text-align: left; padding: 10px 18px;}
+        .dr-steps li {padding: 10px 0 10px 40px;}
+        .dr-steps b {position: absolute; left: 0;}
+        .dr-steps li::after {display: none;}
+        .dr-result output {font-size: 29px;}
+        .footer .footer-nav {flex-wrap: wrap; justify-content: center;}
+        #dr-intro .dr-intro-box, #dr-intro .dr-info-grid {grid-template-columns: 1fr; gap: 12px;}
+        #dr-intro .dr-intro-text {padding: 0;}
+        #dr-intro .dr-time {gap: 8px; font-size: 13px;}
+    }
+    /* DR 참여 방법 */
+	#dr-how .how-list {list-style: none; padding: 0; margin-top: 22px; border: 1px solid #dfe9e2; border-radius: 18px; background: white;}
+	#dr-how li {display: grid; grid-template-columns: 76px 1fr; align-items: start; gap: 24px; margin: 0 28px; padding: 24px 0; --ink: #147649; --bg: #eaf8ef;}
+	#dr-how li + li {border-top: 1px solid #e7eee9;}
+	
+	/* 단계별 색상 */
+	#dr-how .blue {--ink: #2566ab; --bg: #edf5ff;}
+	#dr-how .purple {--ink: #7050ad; --bg: #f4efff;}
+	#dr-how .orange {--ink: #a8570b; --bg: #fff4df;}
+	
+	/* 단계별 심볼 */
+	#dr-how svg {width: 100%; padding: 15px; border-radius: 22px; background: var(--bg); stroke: var(--ink); stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; fill: none;}
+	
+	/* 단계별 제목 */
+	#dr-how h3 {margin-bottom: 5px;}
+	#dr-how h3 span {color: var(--ink); margin-right: 12px; font-size: 16px;}
+	
+	/* 충전 시간 변경 예시 */
+	#dr-how .how-demo {display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px;}
+	#dr-how .how-demo div {background: var(--bg); border-radius: 12px; padding: 16px;}
+	#dr-how .how-demo b {color: var(--ink);}
+	#dr-how .how-demo strong {display: block; font-size: 20px; margin: 5px 0;}
+	#dr-how .how-demo p {font-size: 14px;}
+	
+	/* 참여 방법 반응형 */
+	@media(max-width: 760px) {
+	    #dr-how li {grid-template-columns: 48px 1fr; margin: 0 14px; gap: 12px; padding: 18px 0;}
+	    #dr-how svg {padding: 8px; border-radius: 14px;}
+	    #dr-how h3 {font-size: 17px;}
+	    #dr-how .how-demo {grid-template-columns: 1fr;}
+	    #dr-how .how-demo strong {font-size: 16px;}
+	}
+	/* 플러스 DR 충전 혜택 계산기 */
+	#dr-calc .dr-fields h3 {margin-bottom: 18px;}
+	#dr-calc .dr-fields span {width: 46%; background: white; font-size: 14px;}
+	#dr-calc input {background: white; font-weight: 700; font-size: 16px;}
+	#dr-calc .dr-fields small {display: block; color: #53695d; margin: -4px 0 20px;}
+	#dr-calc fieldset {border: 0; padding: 0; margin: 0 0 16px; min-width: 0;}
+	#dr-calc legend {font-weight: 700; padding: 0; margin-bottom: 8px;}
+	
+	/* 할인율 선택 */
+	#dr-calc .rates {display: flex; gap: 10px;}
+	#dr-calc .rates label {flex: 1; justify-content: center; margin: 0; padding: 12px 4px; cursor: pointer; background: white; border: 1px solid #d5e4db; border-radius: 12px; gap: 6px;}
+	#dr-calc .rates input {width: 16px; height: 16px; margin: 0; accent-color: #158249;}
+	#dr-calc .rates label:has(:checked) {border-color: #158249; background: #edf9f1; color: #106039;}
+	#dr-calc .rates input:focus-visible {outline: 2px solid #2873bb; outline-offset: 2px;}
+	
+	/* 계산 결과 */
+	#dr-calc .dr-result {gap: 10px; font-variant-numeric: tabular-nums;}
+	#dr-calc .dr-result output {margin: 0; overflow-wrap: anywhere; line-height: 1.25;}
+	#dr-calc .dr-result div {padding-top: 10px; flex-wrap: wrap;}
+	#dr-calc .dr-result p {margin: 0 0 8px;}
+	#dr-calc .dr-result .bill {color: #d3ffa8; font-size: 18px;}
+	
+	/* 할인 대상 비중 그래프 */
+	#dr-calc .dr-result meter {display: block; width: 100%; height: 14px; accent-color: #a6e989;}
+	#dr-calc .dr-result meter::-webkit-meter-bar {background: #ffffff35; border: none;}
+	#dr-calc .dr-result meter::-webkit-meter-optimum-value {background: #a6e989;}
+	
+	/* 할인 조건 안내 */
+	#dr-calc .conditions {margin-top: 20px; padding: 20px 24px; border-radius: 16px; background: #edf6f0;}
+	#dr-calc .conditions p {margin: 6px 0; font-size: 14px;}
+	#dr-calc .conditions a {color: #106039; text-decoration: underline; display: inline-block; margin: 6px 20px 0 0; font-size: 14px;}
+	
+	/* 반응형 */
+	@media(max-width: 480px) {
+	    #dr-calc .dr-fields label:not(.rates label) {display: block;}
+	    #dr-calc .dr-fields span {width: 100%; margin-top: 4px;}
+	    #dr-calc .rates {flex-wrap: wrap;}
+	    #dr-calc .rates label {min-width: 110px;}
+	}
+	/* 참여 사업자 및 혜택 안내 */
+	#dr-apply .dr-card {display: flex; flex-direction: column; gap: 12px;}
+	#dr-apply .dr-type {margin: 0;}
+	#dr-apply .dr-type svg {fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;}
+	#dr-apply .dr-card p b {display: block; color: #204735;}
+	
+	/* 사업자 홈페이지 이동 버튼 */
+	#dr-apply .go {margin-top: auto; padding: 12px; border-radius: 10px; text-align: center; background: var(--accent); color: white; font-weight: 700;}
+	#dr-apply .go:hover {filter: brightness(.9);}
+	#dr-apply h2:not(:first-child) {margin-top: 34px;}
+	
+	/* 아코디언 */
+	#dr-apply details {margin-top: 10px; border: 1px solid #dfe9e2; border-radius: 12px; background: white;}
+	#dr-apply summary {cursor: pointer; padding: 16px 20px; font-weight: 700;}
+	#dr-apply summary::marker {color: #158249;}
+	#dr-apply details[open] summary {color: #14663e;}
+	#dr-apply details p {padding: 0 20px 16px; line-height: 1.8;}
+	
+	/* 외부 링크 */
+	#dr-apply a:not(.go) {color: #11633c; text-decoration: underline; text-underline-offset: 3px;}
+	
+	/* 과거 이벤트 표시 */
+	#dr-apply .past {color: #99520d; background: #fff2dd; padding: 4px 9px; border-radius: 8px; margin-right: 8px; font-size: 13px;}
+</style>
+</head>
+<body>
+    <header th:replace="~{views/common/navbar :: navbar}"></header>
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute; overflow: hidden;" aria-hidden="true">
+        <symbol id="i-instagram" viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+            <circle cx="17.5" cy="6.5" r="1.2" fill="currentColor"/>
+        </symbol>
+        <symbol id="i-youtube" viewBox="0 0 24 24">
+            <rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/>
+            <path d="M10 8.5L16 12L10 15.5Z" fill="#fff"/>
+        </symbol>
+    </svg>
+    <main class="dr">
+        <!-- 상단 배너 -->
+        <div class="dr-hero">
+            <div class="dr-inner">
+                <div>
+                    <small>DEMAND RESPONSE</small>
+                    <h1>DR 참여 혜택</h1>
+                    <p>충전 시간을 조정해 전력 수급을 돕고, 어떤 혜택을 받을 수 있는지 알아보세요.</p>
+                </div>
+                <!-- 전력 수요 및 충전 시간 이동 심볼 -->
+				<svg class="hero-art" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 146" fill="none" stroke="#28694e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				    <!-- 전력 수요 그래프 -->
+				    <rect x="14" y="92" width="33" height="35" rx="5" fill="#ccebdc"/>
+				    <rect x="53" y="68" width="33" height="59" rx="5" fill="#b9e1fa"/>
+				    <rect x="92" y="45" width="33" height="82" rx="5" fill="#ccebdc"/>
+				    <rect x="131" y="62" width="33" height="65" rx="5" fill="#b9e1fa"/>
+				    <rect x="170" y="84" width="33" height="43" rx="5" fill="#ccebdc"/>
+				    <!-- 번개 -->
+				    <path d="M114 57 98 81h10l-4 17 16-24h-10Z" fill="#f59a32" stroke="none"/>
+				    <!-- 충전 시간 이동 화살표 -->
+				    <path d="M110 35Q163 -1 224 35M216 22l8 13-15 3" stroke="#7756bc" stroke-width="4"/>
+				    <!-- 시계 외곽 -->
+				    <circle cx="270" cy="76" r="51" fill="#fff"/>
+				    <!-- 시계 눈금 -->
+				    <path d="M270 33v7m0 72v7M227 76h7m72 0h7M249 39l3 5m36 64 3 5M233 55l5 3m64 36 5 3M233 97l5-3m64-36 5-3M249 113l3-5m36-64 3-5"/>
+				    <!-- 시침 및 분침 -->
+				    <path d="M270 108V76l23-13" stroke-width="4"/>
+				    <!-- 시계 중심 -->
+				    <circle cx="270" cy="76" r="5" fill="#ccebdc"/>
+				    <!-- 바닥선 -->
+				    <path d="M8 127H330"/>
+				</svg>
+            </div>
+        </div>
+
+        <!-- 카테고리 탭 -->
+        <div class="dr-inner">
+        	<nav class="dr-nav">
+		        <div class="dr-inner">
+		            <button type="button" data-tab="dr-intro" aria-pressed="true">DR 소개</button>
+		            <button type="button" data-tab="dr-how" aria-pressed="false">참여 방법</button>
+		            <button type="button" data-tab="dr-calc" aria-pressed="false">충전 혜택 계산기</button>
+		            <button type="button" data-tab="dr-apply" aria-pressed="false">참여 사업자 및 혜택 안내</button>
+		        </div>
+		    </nav>
+		    
+            <!-- 1. DR 소개 -->
+            <section id="dr-intro">
+                <h2>수요반응(DR)이란?</h2>
+                <div class="dr-intro-box">
+                    <div class="dr-intro-text">
+                        <h3>언제 충전하느냐가 중요한 이유</h3>
+                        <p>
+                            수요반응(Demand Response)은 전력 수급 상황에 맞춰
+                            전기를 쓰는 시간이나 양을 조절하는 제도예요.
+                        </p>
+                        <p>
+                            내일 아침에 쓸 차라면, 전기 사용이 몰리는
+                            저녁을 피해 충전할 수 있어요.
+                        </p>
+                    </div>
+                    <!-- 배터리 심볼 -->
+                    <svg class="dr-icon green" viewBox="0 0 64 64" aria-hidden="true">
+                        <rect x="5" y="15" width="46" height="34" rx="7" class="soft"/>
+                        <path d="M51 26h6v12h-6"/>
+                        <path class="sun" d="M31 19 18 35h10l-2 10 13-16H29Z"/>
+                    </svg>
+                </div>
+                <!-- DR 필요성 -->
+                <div class="dr-subsection">
+                    <h2>왜 DR이 필요할까요?</h2>
+                    <div class="dr-info-grid">
+                        <!-- 전력 수요 집중 -->
+                        <article class="dr-card">
+                            <svg class="dr-icon orange" viewBox="0 0 64 64" aria-hidden="true">
+                                <path class="soft" d="M9 53V38h9v15m8 0V28h9v25m8 0V18h9v35"/>
+                                <path d="M6 53h51M9 29l14-13 9 4L49 6M39 6h10v10"/>
+                            </svg>
+                            <h3>같은 시간에 몰리는 충전</h3>
+                            <p>퇴근 후 여러 대가 동시에 충전하면 전력 수요가 빠르게 늘어요.</p>
+                        </article>
+                        <!-- 전력망의 부담 -->
+                        <article class="dr-card">
+                            <svg class="dr-icon purple" viewBox="0 0 64 64" aria-hidden="true">
+                                <path class="soft" d="M30 7 12 56h36L34 7Z"/>
+                                <path d="M15 19h34M8 32h48M21 32l22 22M43 32 21 54M7 32v6m50-6v6"/>
+                            </svg>
+                            <h3>전력망의 부담</h3>
+                            <p>한꺼번에 많은 전기를 보내면 지역 전력망에 부담이 커질 수 있어요.</p>
+                        </article>
+                        <!-- 충전 시간 나누기 -->
+                        <article class="dr-card">
+                            <svg class="dr-icon blue" viewBox="0 0 64 64" aria-hidden="true">
+                                <circle class="soft" cx="30" cy="31" r="23"/>
+                                <path d="M30 16v15l9 5"/>
+                                <circle class="mint" cx="47" cy="46" r="12"/>
+                                <path d="m41 46 4 4 8-9"/>
+                            </svg>
+                            <h3>충전 시간 나누기</h3>
+                            <p>출발까지 여유가 있다면 예약 충전으로 수요가 몰리는 시간을 피할 수 있어요.</p>
+                        </article>
+                    </div>
+                </div>
+                <!-- DR 종류 -->
+                <div class="dr-subsection">
+                    <h2>두 가지 DR 참여 방식</h2>
+                    <div class="dr-grid">
+                        <!-- 국민 DR -->
+                        <article class="dr-card">
+                            <svg class="dr-icon purple" viewBox="0 0 64 64" aria-hidden="true">
+                                <path class="soft" d="M34 6A25 25 0 1 0 57 34 22 22 0 0 1 34 6Z"/>
+                                <circle cx="46" cy="44" r="14" fill="white"/>
+                                <path d="M42 39v10m8-10v10" stroke-width="4"/>
+                            </svg>
+                            <b>국민 DR · 에너지쉼표</b>
+                            <h3>감축 요청이 오면 충전을 잠시 미뤄요</h3>
+                            <p>
+                                요청 시간에 충전을 멈추거나 시작을 늦춰
+                                전기 사용량을 줄여요.
+                            </p>
+                            <strong>예시　저녁 충전을 감축 요청이 끝난 뒤에 시작해요.</strong>
+                        </article>
+                        <!-- 플러스 DR -->
+                        <article class="dr-card">
+                            <svg class="dr-icon blue" viewBox="0 0 64 64" aria-hidden="true">
+                                <circle class="sun" cx="32" cy="16" r="9"/>
+                                <path d="M14 16h4m28 0h4M18 5l3 3m25-3-3 3M32 48v9m-10 0h20"/>
+                                <path class="soft" d="M12 29h40l6 19H6Z"/>
+                                <path d="M25 29l-2 19m16-19 2 19M10 38h44"/>
+                            </svg>
+                            <b>플러스 DR</b>
+                            <h3>전력이 남을 때 충전을 앞당겨요</h3>
+                            <p>
+                                전기 사용을 늘려 달라는 요청이 오면
+                                참여 가능한 충전소에서 충전해요.
+                            </p>
+                            <strong>예시　저녁에 할 충전을 낮 발령 시간으로 옮겨요.</strong>
+                        </article>
+                    </div>
+                </div>
+                <!-- 전기차와 DR의 관계 -->
+                <div class="dr-subsection">
+                    <h2>충전 시간만 옮기면 어떻게 될까요?</h2>
+                    <p>
+                        저녁 6시부터 8시까지 감축 요청이 온 경우를 가정해 볼게요.
+                        같은 전력으로 두 시간 충전하면 충전량을 유지하면서
+                        요청 시간의 전기 사용을 줄일 수 있어요.
+                    </p>
+                    <div class="dr-time">
+                        <div>
+                            기존 충전 계획
+                            <b>18:00 – 20:00</b>
+                        </div>
+                        <b>→</b>
+                        <div>
+                            변경한 충전 계획
+                            <b>22:00 – 24:00</b>
+                        </div>
+                    </div>
+                    <p class="dr-note">
+                        설명을 위한 예시예요. 실제 참여 시간은 사업자 안내를 확인하세요.
+                    </p>
+                </div>
+                <!-- DR 기대 효과 -->
+                <div class="dr-subsection">
+                    <h2>DR 참여의 기대 효과</h2>
+                    <div class="dr-info-grid">
+                        <!-- 경제적 효과 -->
+                        <article class="dr-card">
+                            <svg class="dr-icon orange" viewBox="0 0 64 64" aria-hidden="true">
+                                <rect class="soft" x="5" y="11" width="46" height="34" rx="6"/>
+                                <path d="M6 21h44M13 34h9"/>
+                                <circle class="sun" cx="43" cy="42" r="16"/>
+                                <path d="m34 37 5 11 4-10 4 10 5-11m-18 5h18"/>
+                            </svg>
+                            <h3>충전 비용 절감</h3>
+                            <p>사업자 조건에 따라 포인트나 요금 할인 혜택을 받을 수 있어요.</p>
+                        </article>
+                        <!-- 환경적 효과 -->
+                        <article class="dr-card">
+                            <svg class="dr-icon green" viewBox="0 0 64 64" aria-hidden="true">
+                                <path class="soft" d="M13 48C1 17 35 19 53 7c3 32-9 54-40 41Z"/>
+                                <path d="M7 57 41 23M23 41V30m6 5h11"/>
+                            </svg>
+                            <h3>재생에너지 활용</h3>
+                            <p>햇빛과 바람으로 만든 전기가 남을 때 충전에 활용할 수 있어요.</p>
+                        </article>
+                        <!-- 전력 수급 안정 -->
+                        <article class="dr-card">
+                            <svg class="dr-icon blue" viewBox="0 0 64 64" aria-hidden="true">
+                                <path class="soft" d="M32 5 54 14v15q0 19-22 30Q10 48 10 29V14Z"/>
+                                <path class="sun" d="M34 15 21 34h10l-2 13 14-20H33Z"/>
+                            </svg>
+                            <h3>안정적인 전력 공급</h3>
+                            <p>전기 사용이 몰리는 시간을 피하면 전력망의 부담을 덜 수 있어요.</p>
+                        </article>
+                    </div>
+                </div>
+                <!-- EVI-ON과 DR -->
+                <div class="dr-project">
+                    <h2>EVI-ON에서 내 충전 계획을 세워 보세요</h2>
+                    <p>참여 방법을 확인하고 충전 혜택 계산기로 예상 절감액을 계산해 보세요.</p>
+                    <p class="dr-note">
+                        EVI-ON은 정보와 모의 계산을 제공하며 충전 제어와 보상 지급은 하지 않아요.
+                    </p>
+                </div>
+            </section>
+            
+            <!-- 2. 참여 방법 -->
+			<section id="dr-how" hidden>
+			    <h2>전기차로 DR에 참여하는 방법</h2>
+			    <p>
+			        평소 이용하는 충전소부터 확인해 보세요.
+			        참여 신청과 실적 확인은 해당 사업자의 앱이나 홈페이지에서 진행해요.
+			    </p>
+			    <ol class="how-list">
+			        <!-- 01. 참여 가능한 충전소 찾기 -->
+			        <li>
+			            <!-- 충전소 위치 심볼 -->
+			            <svg viewBox="0 0 48 48" aria-hidden="true">
+			                <path d="M24 44S8 28 8 19a16 16 0 0 1 32 0c0 9-16 25-16 25Z" fill="#c9efda"/>
+			                <path d="M26 8 16 21h7l-1 9 10-14h-7Z" fill="#ffcf78"/>
+			            </svg>
+			            <div>
+			                <h3>
+			                    <span>01</span>참여 가능한 충전소 찾기
+			                </h3>
+			                <p>
+			                    EVI-ON 지도에서 가까운 충전소를 찾고
+			                    운영사 이름을 확인하세요.
+			                    운영사의 DR 대상 목록에서 충전소 이름과 주소를 대조해 보세요.
+			                </p>
+			            </div>
+			        </li>
+			        <!-- 02. 신청 조건 확인 -->
+			        <li class="blue">
+			            <!-- 체크리스트 심볼 -->
+			            <svg viewBox="0 0 48 48" aria-hidden="true">
+			                <rect x="9" y="7" width="30" height="37" rx="5" fill="white"/>
+			                <rect x="17" y="3" width="14" height="9" rx="3" fill="#c6e3ff"/>
+			                <path d="m16 25 6 6 11-12" stroke="#158249" stroke-width="3"/>
+			            </svg>
+			            <div>
+			                <h3>
+			                    <span>02</span>신청 조건 확인하기
+			                </h3>
+			                <p>
+			                    사업자 안내에서 회원 가입이나 별도 신청이 필요한지 확인하세요.
+			                    차량 등록이나 약관 동의가 필요하다면
+			                    충전 전에 마쳐 두세요.
+			                </p>
+			            </div>
+			        </li>
+			        <!-- 03. DR 발령 시간 확인 -->
+			        <li class="orange">
+			            <!-- 알림 심볼 -->
+			            <svg viewBox="0 0 48 48" aria-hidden="true">
+			                <path d="M7 35q5-5 5-14a12 12 0 0 1 24 0q0 9 5 14ZM19 39a5 5 0 0 0 10 0M24 5V2" fill="#ffda91"/>
+			                <path d="M9 8 5 14M39 8l4 6"/>
+			            </svg>
+			            <div>
+			                <h3>
+			                    <span>03</span>알림에서 요청 시간 확인하기
+			                </h3>
+			                <p>
+			                    사업자가 참여를 요청하는 것을 ‘발령’이라고 해요.
+			                    앱 알림이나 공지에서 대상 충전소,
+			                    시작·종료 시간, 전기 사용을 줄일지 늘릴지 확인하세요.
+			                </p>
+			            </div>
+			        </li>
+			        <!-- 04. 충전 시간 조정 -->
+			        <li class="purple">
+			            <!-- 시계 심볼 -->
+			            <svg viewBox="0 0 48 48" aria-hidden="true">
+			                <circle cx="24" cy="24" r="19" fill="#e4d9ff"/>
+			                <path d="M24 12v12l10 6"/>
+			                <circle cx="24" cy="24" r="2" fill="white"/>
+			            </svg>
+			            <div>
+			                <h3>
+			                    <span>04</span>요청에 맞춰 충전 시간 조정하기
+			                </h3>
+			                <p>
+			                    다음 출발 시간과 필요한 충전량을 먼저 확인하세요.
+			                    저녁 6시에 충전할 계획이라면
+			                    요청에 따라 이렇게 바꿀 수 있어요.
+			                </p>
+			                <!-- 충전 시간 변경 예시 -->
+			                <div class="how-demo">
+			                    <!-- 국민 DR -->
+			                    <div class="purple">
+			                        <b>국민 DR · 충전 미루기</b>
+			                        <strong>18:00 → 20:00</strong>
+			                        <p>
+			                            18시부터 20시까지 감축 요청이 오면
+			                            요청이 끝나는 20시에 충전을 시작해요.
+			                        </p>
+			                    </div>
+			                    <!-- 플러스 DR -->
+			                    <div class="blue">
+			                        <b>플러스 DR · 충전 앞당기기</b>
+			                        <strong>18:00 → 13:00</strong>
+			                        <p>
+			                            13시부터 15시까지 사용을 늘려 달라는 요청이 오면
+			                            대상 충전소에서 13시에 충전을 시작해요.
+			                        </p>
+			                    </div>
+			                </div>
+			                <p class="dr-note">
+			                    두 시간대는 각각 다른 상황을 가정한 예시예요.
+			                    실제 발령 시간은 사업자 공지를 확인하세요.
+			                </p>
+			            </div>
+			        </li>
+			        <!-- 05. 참여 실적 및 혜택 확인 -->
+			        <li>
+			            <!-- 포인트 심볼 -->
+			            <svg viewBox="0 0 48 48" aria-hidden="true">
+			                <rect x="4" y="8" width="34" height="26" rx="4" fill="#c9efda"/>
+			                <path d="M4 16h34M10 26h6"/>
+			                <circle cx="33" cy="32" r="12" fill="#ffdb94" stroke="#a8570b"/>
+			                <path d="M30 38V26h4a4 4 0 0 1 0 8h-4" stroke="#a8570b"/>
+			            </svg>
+			            <div>
+			                <h3>
+			                    <span>05</span>참여 실적과 혜택 확인하기
+			                </h3>
+			                <p>
+			                    충전이 끝나면 사업자 앱에서 충전 시간과 사용량을 확인하세요.
+			                    참여 실적이 언제 반영되는지,
+			                    포인트나 요금 할인은 어떻게 받는지도 함께 살펴보세요.
+			                </p>
+			                <p class="dr-note">
+			                    EVI-ON 충전 혜택 계산기의 계산 결과는 연습용이에요.
+   								실제 혜택은 사업자의 실적 인정 기준에 따라 달라져요.
+			                </p>
+			            </div>
+			        </li>
+			    </ol>
+			</section>
+			
+            <!-- 3. 적립 시뮬레이터 -->
+			<section id="dr-calc" hidden>
+			    <h2>플러스 DR 충전 혜택 계산기</h2>
+			    <p>
+			        한 달 충전량 중 얼마를 플러스 DR 발령 시간에 충전할 수 있나요?
+			        값을 바꾸면 예상 요금이 바로 달라져요.
+			    </p>
+			    <div class="dr-calc">
+			        <!-- 사용자 입력 영역 -->
+			        <form class="dr-fields" id="dr-form">
+			            <h3>나의 월 충전 계획</h3>
+			            <!-- 충전 단가 -->
+			            <label>
+			                할인 전 충전 단가
+			                <span>
+			                    <input type="number" name="price" value="350" min="0.1" step="0.1" required>
+			                    원/kWh
+			                </span>
+			            </label>
+			            <!-- 전체 충전량 -->
+			            <label>
+			                월 전체 충전량
+			                <span>
+			                    <input type="number" name="total" value="200" min="0" step="0.1" required>
+			                    kWh
+			                </span>
+			            </label>
+			            <!-- 할인 대상 충전량 -->
+			            <label>
+			                그중 할인 대상 충전량
+			                <span>
+			                    <input type="number" name="eligible" value="80" min="0" step="0.1" required>
+			                    kWh
+			                </span>
+			            </label>
+			            <small>
+			                예를 들어 40kWh씩 5번 충전하고 그중 2번이 전부 할인 대상이면
+			                전체 200kWh, 대상 80kWh를 입력해요.
+			            </small>
+			            <!-- 할인율 선택 -->
+			            <fieldset>
+			                <legend>한전 플러스 DR 할인율</legend>
+			                <div class="rates">
+			                    <label>
+			                        <input type="radio" name="rate" value="10" checked>
+			                        평시 10%
+			                    </label>
+			                    <label>
+			                        <input type="radio" name="rate" value="12">
+			                        최대 12%
+			                    </label>
+			                </div>
+			            </fieldset>
+			            <small>
+			                12%는 봄·가을철 토요일과 공휴일 낮에 적용 가능한 최대 할인율이에요.
+			                두 할인율은 중복 적용하지 않아요.
+			            </small>
+			            <button type="reset">예시 값으로 초기화</button>
+			        </form>
+			        <!-- 계산 결과 영역 -->
+			        <div class="dr-result">
+			            <b>월 예상 절감액</b>
+			            <output id="saving" aria-live="polite">—</output>
+			            <!-- 계산 공식 -->
+			            <p id="formula" role="status"></p>
+			            <!-- 할인 대상 비중 -->
+			            <div>
+			                <span id="ratio-label">할인 대상 비중</span>
+			                <b id="share">—</b>
+			            </div>
+			            <meter id="ratio" min="0" max="100" value="0" aria-labelledby="ratio-label"></meter>
+			            <!-- 일반 충전량 -->
+			            <div>
+			                일반 충전량
+			                <b id="normal">—</b>
+			            </div>
+			            <!-- 할인 전 충전 요금 -->
+			            <div>
+			                할인 전 월 요금
+			                <b id="before">—</b>
+			            </div>
+			            <!-- 할인 후 충전 요금 -->
+			            <div class="bill">
+			                할인 후 월 요금
+			                <b id="after">—</b>
+			            </div>
+			        </div>
+			    </div>
+			    <!-- 할인 조건 안내 -->
+			    <div class="conditions">
+			        <h3>할인 대상은 어떻게 확인하나요?</h3>
+			        <p>
+			            한전 지정 충전소에서 플러스 DR 발령 시간에 충전한 물량 중
+			            할인 조건을 충족한 양만 입력하세요.
+			            대상이 없으면 0을 입력해요.
+			        </p>
+			        <p>
+			            이 계산기는 모든 충전에 같은 단가를 가정하고
+			            금액을 원 단위로 반올림해요.
+			            실제 발령과 할인 여부는 자동으로 조회하지 않아요.
+			        </p>
+			        <a href="https://esp.kepco.co.kr/" target="_blank" rel="noopener noreferrer">한전 지정 충전소와 발령 안내 ↗</a>
+			        <a href="https://mcee.go.kr/m/mob/board/read.do?boardId=1873730&amp;boardMasterId=939&amp;menuId=156" target="_blank" rel="noopener noreferrer">할인율 근거 · 기후에너지환경부 2026.06.28 ↗</a>
+			    </div>
+			</section>
+            
+            <!-- 4. 참여 사업자 및 혜택 안내 -->
+			<section id="dr-apply" hidden>
+			    <h2>내가 이용하는 충전소도 참여할 수 있나요?</h2>
+			    <p>
+			        EVI-ON 지도에서 충전소 이름과 운영사를 확인한 뒤,
+			        아래 사업자 안내에서 대상 충전기와 발령 시간을 확인하세요.
+			    </p>
+			    <!-- 참여 사업자 목록 -->
+			    <div class="dr-grid">
+			        <!-- 한국전력공사 -->
+			        <article class="dr-card">
+			            <div class="dr-type">
+			                <!-- 충전소 위치 심볼 -->
+			                <svg viewBox="0 0 32 32" aria-hidden="true">
+			                    <path d="M16 30S5 20 5 13a11 11 0 0 1 22 0c0 7-11 17-11 17Z" fill="#c1ecd5"/>
+			                    <path d="M18 5 10 15h6l-2 7 8-11h-6Z" fill="#ffce78"/>
+			                </svg>
+			                <div>
+			                    <b>플러스 DR · 충전 요금 할인</b>
+			                    <h3>한국전력공사</h3>
+			                </div>
+			            </div>
+			            <p>
+			                <b>충전 전</b>
+			                ‘슬기로운 전기생활’에서 이용할 충전소가
+			                한전 지정 충전소인지 확인하고 발령 시간에 맞춰 충전하세요.
+			            </p>
+			            <p>
+			                <b>받을 수 있는 혜택</b>
+			                평시 10%, 봄·가을철 토요일과 공휴일 낮에는
+			                최대 12%까지 할인받을 수 있어요.
+			                실제 적용 금액은 결제 내역에서 확인하세요.
+			            </p>
+			            <a class="go" href="https://esp.kepco.co.kr/" target="_blank" rel="noopener noreferrer">한전 지정 충전소와 발령 시간 확인 ↗</a>
+			        </article>
+			        <!-- 아이파킹EV -->
+			        <article class="dr-card">
+			            <div class="dr-type">
+			                <!-- 충전 시간 심볼 -->
+			                <svg viewBox="0 0 32 32" aria-hidden="true">
+			                    <circle cx="16" cy="16" r="13" fill="#d9ebff"/>
+			                    <path d="M16 8v8l5 3"/>
+			                    <circle cx="24" cy="24" r="7" fill="#f1ebff" stroke="#7756bc"/>
+			                    <path d="M22 21v6m4-6v6" stroke="#7756bc"/>
+			                </svg>
+			                <div>
+			                    <b>국민 DR · 에너지쉼표</b>
+			                    <h3>아이파킹EV</h3>
+			                </div>
+			            </div>
+			            <p>
+			                <b>충전 전</b>
+			                국민 DR 공지에서 참여 날짜와 ‘충전 쉬는 시간’을 확인하세요.
+			                출발까지 여유가 있다면 요청이 끝난 뒤 충전을 시작하세요.
+			            </p>
+			            <p>
+			                <b>포인트 지급 여부</b>
+			                2026년 11월 24일 공지에는 개인 포인트 지급 조건이 없어요.
+			                참여할 날짜의 공지에서 별도 혜택이 있는지 확인하세요.
+			            </p>
+			            <a class="go" href="https://www.iparkingev.co.kr/kr/notice/notice_dr.php" target="_blank" rel="noopener noreferrer">아이파킹EV 충전 쉬는 시간 확인 ↗</a>
+			        </article>
+			    </div>
+			    <p class="dr-note">
+			        2026.12.18 안내 기준 · 실시간 발령 정보는 사업자 공지를 확인하세요.
+			        <a href="https://mcee.go.kr/m/mob/board/read.do?boardId=1873730&amp;boardMasterId=939&amp;menuId=156" target="_blank" rel="noopener noreferrer">한전 할인율 근거 보기 ↗</a>
+			    </p>
+			
+			    <h2>이미 받은 포인트는 어디서 쓰나요?</h2>
+			    <p>
+			        포인트를 지급한 서비스를 선택하세요.
+			        아래 두 사례의 신규 참여 가능 여부는 각 앱의 최신 공지에서 확인해 주세요.
+			    </p>
+			    <!-- 차지비 포인트 -->
+			    <details>
+			        <summary>
+			            <span class="past">과거 이벤트</span>
+			            GS차지비 · 충전 요금 결제
+			        </summary>
+			        <p>
+			            2025년 10월 제주 지정 충전소에서 진행한
+			            플러스 DR 행사에서는 차지비 포인트를 지급했어요.
+			            <a href="https://chargev.oopy.io/magazine/05" target="_blank" rel="noopener noreferrer">당시 행사 안내 ↗</a>
+			        </p>
+			        <p>
+			            차지비 앱에서
+			            <b>결제카드 → 결제 수단 관리 → 차지비 포인트</b>로
+			            이동해 잔액과 만료일을 확인하세요.
+			            결제에 사용하려면 포인트 사용 설정을 켜세요.
+			            행사별 사용 제한은 다를 수 있어요.
+			            <a href="https://www.gschargev.co.kr/mobile/benz_coupon_info.html" target="_blank" rel="noopener noreferrer">포인트 사용 화면 보기 ↗</a>
+			        </p>
+			    </details>
+			    <!-- Skyblue 포인트 -->
+			    <details>
+			        <summary>
+			            <span class="past">2024년 약관</span>
+			            Skyblue · G포인트 교환
+			        </summary>
+			        <p>
+			            해와바람 참여로 받은 G포인트는 Skyblue 앱에서
+			            잔액과 교환 가능한 상품을 확인하세요.
+			            공개 약관상 1P는 1원이며, 유효기간은 1년이에요.
+			            지정 상품이나 제주 지역화폐 ‘탐나는전’으로 교환할 수 있는지는
+			            현재 앱에서 확인하세요.
+			            <a href="https://www.sky-blue.kr/version/terms_20240130.html" target="_blank" rel="noopener noreferrer">G포인트 약관 제31~33조 ↗</a>
+			        </p>
+			    </details>
+			    <!-- 자주 묻는 질문 -->
+			    <h2>자주 묻는 질문</h2>
+			    <details>
+			        <summary>EVI-ON에 가입하면 DR도 자동 신청되나요?</summary>
+			        <p>
+			            아니요. EVI-ON은 참여 정보를 안내해요.
+			            별도 가입이나 충전카드 등록이 필요하면
+			            해당 사업자의 앱이나 홈페이지에서 진행하세요.
+			        </p>
+			    </details>
+			    <details>
+			        <summary>운영사가 같으면 어느 충전소에서나 혜택을 받나요?</summary>
+			        <p>
+			            같은 운영사라도 대상 충전기가 다를 수 있어요.
+			            공지의 충전소 이름과 주소를 비교하고
+			            충전기 번호가 표시돼 있다면 번호까지 확인하세요.
+			        </p>
+			    </details>
+			    <details>
+			        <summary>계산기 결과와 실제 할인액이 다른 이유는 뭔가요?</summary>
+			        <p>
+			            충전 혜택 계산기는 입력한 단가와 할인 대상 충전량으로
+			            예상 금액을 계산해요.
+			            실제 적용 단가와 발령 시간에 인정된 충전량을
+			            결제 내역과 비교해 보세요.
+			        </p>
+			    </details>
+			    <details>
+			        <summary>할인이나 포인트가 보이지 않으면 어떻게 하나요?</summary>
+			        <p>
+			            먼저 공지에서 혜택 종류와 지급 예정일을 확인하세요.
+			            예정일이 지났다면 충전소명, 충전 일시, 이용 내역을 준비해
+			            해당 사업자 고객센터에 문의하세요.
+			            EVI-ON에서는 개인별 실적을 조회하거나 포인트를 지급하지 않아요.
+			        </p>
+			    </details>
+			</section>
+        </div>
+    </main>
+    <footer th:replace="~{views/common/footer :: footer}"></footer>
+    <script>
+	    (() => {
+	    	const form = document.getElementById('dr-form');
+	    	const {price, total, eligible, rate} = form.elements;
+	    	const ratio = document.getElementById('ratio');
+	    	const show = (id, value) => {
+	    	    document.getElementById(id).textContent = value;
+	    	};
+	    	const fmt = n => n.toLocaleString('ko-KR', {
+	    	    maximumFractionDigits: 1
+	    	});
+	    	const won = n => fmt(n) + '원';
+	    	function calculate() {
+	    	    const p = price.valueAsNumber;
+	    	    const t = total.valueAsNumber;
+	    	    const e = eligible.valueAsNumber;
+	    	    const r = Number(rate.value);
+	    	    const base = Math.round(p * 10) * Math.round(t * 10);
+	    	    let error = '';
+	    	    if(!price.validity.valid) {
+	    	        error = '단가는 0.1원 이상으로 입력하세요.';
+	    	    } else if(!total.validity.valid || !eligible.validity.valid) {
+	    	        error = '충전량은 0 이상, 소수 첫째 자리까지 입력하세요.';
+	    	    } else if(e > t) {
+	    	        error = '할인 대상 충전량은 월 전체 충전량을 넘을 수 없어요.';
+	    	    } else if(!Number.isSafeInteger(base * r)) {
+	    	        error = '입력한 값이 너무 커요. 단가와 충전량을 확인하세요.';
+	    	    }
+	    	    if(error) {
+	    	        ['saving', 'normal', 'before', 'after', 'share'].forEach(id => {
+	    	            show(id, '—');
+	    	        });
+	    	        ratio.value = 0;
+	    	        show('formula', error);
+	    	        return;
+	    	    }
+	    	    const before = Math.round(base / 100);
+	    	    const saving = Math.round(
+	    	        Math.round(p * 10) * Math.round(e * 10) * r / 10000
+	    	    );
+	    	    const percent = t ? e / t * 100 : 0;
+	    	    show('saving', won(saving));
+	    	    show('formula', fmt(e) + 'kWh × '
+	    	                  + fmt(p) + '원/kWh × '
+	    	                  + r + '%');
+	    	    show('share', fmt(percent) + '%');
+	    	    ratio.value = percent;
+	    	    show('normal', fmt(t - e) + ' kWh');
+	    	    show('before', won(before));
+	    	    show('after', won(before - saving));
+	    	}
+	    	form.addEventListener('input', calculate);
+	    	form.addEventListener('reset', () => {
+	    	    requestAnimationFrame(calculate);
+	    	});
+	    	form.addEventListener('submit', event => {
+	    	    event.preventDefault();
+	    	});
+	    	calculate();
+	        // 현재 상단 메뉴 활성화
+	        const menu = document.querySelector('.header .nav a[href="' + location.pathname + '"]');
+	        if(menu) {
+	            menu.classList.add('active');
+	        }
+	        // 카테고리 탭
+	        const tabBtns = document.querySelectorAll('.dr-nav button');
+	        const sections = document.querySelectorAll('.dr section');
+	        // 선택한 탭의 내용만 표시
+	        function showTab(tabId) {
+	            tabBtns.forEach(btn => {
+	                btn.setAttribute('aria-pressed', btn.dataset.tab === tabId);
+	            });
+	            sections.forEach(section => {
+	                section.hidden = section.id !== tabId;
+	            });
+	        }
+	        // 탭 클릭 이벤트
+	        tabBtns.forEach(btn => {
+	            btn.addEventListener('click', () => {
+	                showTab(btn.dataset.tab);
+	            });
+	        });
+	    })();
+	</script>
+</body>
+</html>
