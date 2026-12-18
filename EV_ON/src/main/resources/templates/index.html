@@ -368,7 +368,6 @@ align-items:end;margin-bottom:17px;gap:20px}
 	                 M12 7H36"/>
 	    </svg>
 	</button>
-<script th:src="@{/js/common/location.js}"></script>
 <script th:inline="none">(()=>{
 	'use strict';
 const $=s=>document.querySelector(s);
@@ -609,8 +608,6 @@ function render() {
 	if (!app) return;
 	app.innerHTML = home();
 	initNearbyStations();
-	loadLatestFreeBoards();
-	getFreeBoardList();
 }
 function go(page){
 	state.page=page;

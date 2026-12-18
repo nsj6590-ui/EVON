@@ -196,14 +196,20 @@
 			        <a class="btn sm nav-signup-btn"
 			           th:href="@{/member/enroll}">
 			            회원가입
-			        </a>		
+			        </a>
 			    </th:block>
 			    <!-- 로그인한 사용자 -->
 			   <th:block th:if="${session.loginUser != null}">
 			
-				 <a class="nav-link" th:href="@{/berry}">
-		            블랙베리기능
-		        </a>
+				<div class="admin-menu"
+				     th:if="${session.loginUser != null
+				              and session.loginUser.isAdmin == 'Y'}">
+				
+				    <a class="admin-btn" th:href="@{/berry}">
+				       ⚙  관리자 시스템
+				    </a>
+				
+				</div>
 			    <a th:href="@{/member/myPage}"
 			       class="nav-mypage-btn"
 			       th:with="profileUrl=${session.loginUser.profile != null

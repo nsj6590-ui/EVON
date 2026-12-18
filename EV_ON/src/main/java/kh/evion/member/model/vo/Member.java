@@ -22,4 +22,5 @@ public class Member {
 	private String nickName;
 	private String connectorType;
 	private String profile;
+	private String isAdmin;
 }
