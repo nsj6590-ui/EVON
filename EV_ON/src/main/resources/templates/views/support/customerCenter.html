@@ -1,19 +1,75 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="UTF-8">
-    <title>EVI-ON | 고객센터</title>
-    <th:block th:replace="~{views/common/navbar :: navbarStyles}"></th:block>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>EVI-ON | 고객센터</title>
+	<th:block th:replace="~{views/common/navbar :: navbarStyles}"></th:block>
 	<th:block th:replace="~{views/common/footer :: footerStyles}"></th:block>
+	<!-- 문서 본문 -->
+	<style>
+		.support-page { width: min(840px, 90%); margin: 48px auto 64px; color: #1b2c23; word-break: keep-all; overflow-wrap: anywhere;
+			font: 16px/1.75 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', sans-serif; counter-reset: item; }
+		.support-page :where(h1, h2, p) { margin: 0; }
+		.support-page h1 { font-size: clamp(26px, 4vw, 36px); line-height: 1.35; letter-spacing: -.04em; }
+		.support-page header p { margin-top: 8px; padding-bottom: 24px; color: #586a60; font-size: 14px; border-bottom: 2px solid #17482e; }
+		/* 항목별 구분 */
+		.support-page section { padding: 22px 0; }
+		.support-page section + section { border-top: 1px solid #dfe8e2; }
+		.support-page h2 { margin-bottom: 6px; font-size: 1.2em; letter-spacing: -.03em; }
+		.support-page h2::before { counter-increment: item; content: counter(item, decimal-leading-zero); margin-right: 12px; font-size: .9em; color: #107344; }
+		.support-page section p { color: #3e4d45; }
+		.support-page p + p { margin-top: 6px; }
+		.support-page strong { color: #16482d; }
+		/* 주소 복사 버튼 */
+		.support-page .copy-btn { display: inline-flex; align-items: center; justify-content: center; margin-left: 4px; padding: 4px;
+			border: 0; background: transparent; color: inherit; vertical-align: middle; cursor: pointer; }
+		.support-page .copy-btn svg { width: 16px; height: 16px; }
+		.support-page .copy-btn .check-icon, .support-page .copy-btn.copied .copy-icon { display: none; }
+		.support-page .copy-btn.copied .check-icon { display: inline; }
+		/* 모바일 본문 */
+		@media (max-width: 600px) {
+			.support-page { margin: 28px auto; font-size: 15px; }
+			.support-page section { padding: 18px 0; }
+		}
+	</style>
 </head>
-
 <body>
 	<header th:replace="~{views/common/navbar :: navbar}"></header>
-	<main>
-        <h1>고객센터</h1>
-    </main>
-    <footer th:replace="~{views/common/footer :: footer}"></footer>
-    
+	<main class="support-page">
+		<header>
+			<h1>고객센터</h1>
+			<p>EVI-ON 서비스 이용에 관한 문의를 안내합니다.</p>
+		</header>
+		<section>
+			<h2>문의 안내</h2>
+			<p>충전소 정보 오류, 지도 및 길찾기 이용, 회원가입과 로그인, 게시판 이용 중 불편한 사항이나 개선 의견을 보내 주세요.</p>
+		</section>
+		<section>
+			<h2>문의 시 포함할 내용</h2>
+			<p>문의 내용을 구체적으로 작성해 주세요. 충전소 정보 오류의 경우 충전소 이름과 위치를, 기능 오류의 경우 발생 상황이나 관련 화면을 함께 전달해 주시면 도움이 됩니다.</p>
+		</section>
+		<section>
+			<h2>문의처</h2>
+			<p>문의 사항은 아래 이메일 또는 인스타그램 메시지를 통해 보내 주세요. 비밀번호 등 개인정보는 보내지 않도록 주의해 주세요.</p>
+			<br/>
+			<p><strong>이메일:</strong> <span>flavor.non76@gmail.com</span> <button type="button" class="copy-btn" onclick="copyAddress(this)" aria-label="이메일 주소 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="copy-icon"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5V4H4v12h1"/></g><path class="check-icon" d="m5 12 4 4 10-10"/></svg></button></p>
+			<p><strong>인스타그램:</strong> <span>https://www.instagram.com/flavor.non/</span> <button type="button" class="copy-btn" onclick="copyAddress(this)" aria-label="인스타그램 주소 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="copy-icon"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5V4H4v12h1"/></g><path class="check-icon" d="m5 12 4 4 10-10"/></svg></button></p>
+			<p><strong>유튜브:</strong> <span>https://www.youtube.com/@세미프로젝트</span> <button type="button" class="copy-btn" onclick="copyAddress(this)" aria-label="유튜브 주소 복사"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="copy-icon"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5V4H4v12h1"/></g><path class="check-icon" d="m5 12 4 4 10-10"/></svg></button></p>
+		</section>
+	</main>
+	<footer th:replace="~{views/common/footer :: footer}"></footer>
+	<script>
+		async function copyAddress(button) {
+			try {
+				await navigator.clipboard.writeText(button.previousElementSibling.textContent.trim());
+				button.classList.add("copied");
+				clearTimeout(button.copyTimer);
+				button.copyTimer = setTimeout(() => button.classList.remove("copied"), 1500);
+			} catch {
+				alert("복사에 실패했습니다. 주소를 직접 복사해 주세요.");
+			}
+		}
+	</script>
 </body>
 </html>
