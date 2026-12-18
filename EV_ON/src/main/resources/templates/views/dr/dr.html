@@ -881,12 +881,6 @@
 	    	    event.preventDefault();
 	    	});
 	    	calculate();
-	        // 현재 상단 메뉴 활성화
-	        const menu = document.querySelector('.header .nav a[href="' + location.pathname + '"]');
-	        if(menu) {
-	            menu.classList.add('active');
-	        }
-	        // 카테고리 탭
 	        const tabBtns = document.querySelectorAll('.dr-nav button');
 	        const sections = document.querySelectorAll('.dr section');
 	        // 선택한 탭의 내용만 표시

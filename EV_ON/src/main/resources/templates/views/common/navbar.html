@@ -169,8 +169,11 @@
 		    <!-- 상단 메뉴 -->
 		    <nav class="nav" id="nav" aria-label="서비스 메뉴">
 		
-		        <a class="nav-link" th:href="@{/intro}">
+		       <a class="nav-link" th:href="@{/intro}">
 		            EVI-ON 소개
+		       </a>
+		       <a class="nav-link" th:href="@{/dr}">
+		            DR 소개
 		        </a>
 		        <a class="nav-link" th:href="@{/info}">
 		            전기차 정보
@@ -178,10 +181,6 @@
 				<a class="nav-link" th:href="@{/community}">
 		            자유 게시판
 		        </a>
-		        <a class="nav-link" th:href="@{/berry}">
-		            블랙베리기능
-		        </a>
-		
 		      
 		    </nav>
 	
@@ -202,6 +201,9 @@
 			    <!-- 로그인한 사용자 -->
 			   <th:block th:if="${session.loginUser != null}">
 			
+				 <a class="nav-link" th:href="@{/berry}">
+		            블랙베리기능
+		        </a>
 			    <a th:href="@{/member/myPage}"
 			       class="nav-mypage-btn"
 			       th:with="profileUrl=${session.loginUser.profile != null
@@ -247,6 +249,29 @@
 		window.addEventListener('pageshow', e => {
 		    if(e.persisted) location.reload();
 		});
+		document.addEventListener('DOMContentLoaded', () => {
+
+	        const currentPath = window.location.pathname;
+
+	        const navLinks = document.querySelectorAll(
+	            '.header .nav > a.nav-link'
+	        );
+
+	        navLinks.forEach(link => {
+
+	            const menuPath = link.pathname;
+
+	            if(currentPath === menuPath) {
+	                link.classList.add('active');
+	            } else {
+	                link.classList.remove('active');
+	            }
+
+	        });
+
+	    });
+
+	</script>
 	</script>
 </header>
 
