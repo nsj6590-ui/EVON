@@ -948,27 +948,34 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	};
 	function renderStationList() {
 		const panel = byId("station-list");
-		if (panel.hidden || panel.classList.contains("region-select")) return;
+		if (!mapReady || panel.hidden || panel.classList.contains("region-select")) return;
 		byId("station-title").textContent = listTitles[regionLevel] ?? "지도 내 충전소";
 		clearStationHover();
 		if (mobileLayout.matches && !panel.classList.contains("expanded")) return;
 		const fragment = document.createDocumentFragment();
+		const projection = map.getProjection(), center = projection.fromCoordToOffset(map.getCenter());
+		const offsetFromCenter = point => {
+			const p = projection.fromCoordToOffset(point);
+			return { dx: p.x - center.x, dy: p.y - center.y };
+		};
+		const nearestFirst = (a, b) => a.dx ** 2 + a.dy ** 2 - b.dx ** 2 - b.dy ** 2;
 		if (regionMarkers.length) {
 			// 지도 화면의 가로·세로 2배 범위에서 가까운 지역부터 표시
-			const projection = map.getProjection(), center = projection.fromCoordToOffset(map.getCenter());
 			const { width, height } = map.getSize();
-			const nearby = regionMarkers.map(entry => {
-				const p = projection.fromCoordToOffset(entry.point);
-				return { ...entry, dx: p.x - center.x, dy: p.y - center.y };
-			}).filter(p => Math.abs(p.dx) <= width && Math.abs(p.dy) <= height)
-				.sort((a, b) => a.dx ** 2 + a.dy ** 2 - b.dx ** 2 - b.dy ** 2);
+			const nearby = regionMarkers.map(entry => ({ ...entry, ...offsetFromCenter(entry.point) }))
+				.filter(p => Math.abs(p.dx) <= width && Math.abs(p.dy) <= height)
+				.sort(nearestFirst);
 			for (const { row, label, point } of nearby) {
 				listButton(fragment, label, Number(row.stationCount).toLocaleString() + "곳",
 					() => focusRegion(point, row.groupLevel));
 			}
 		}
-		for (const s of stationRows.values()) {
-			if (!s.pinnedOnly) listButton(fragment, s.statNm, "", () => showDetail(s.statId), s.statId);
+		// 지도 중심에서 가까운 개별 충전소부터 표시
+		const nearbyStations = [...stationRows.values()].filter(s => !s.pinnedOnly)
+			.map(s => ({ station: s, ...offsetFromCenter(new naver.maps.LatLng(s.lat, s.lng)) }))
+			.sort(nearestFirst);
+		for (const { station: s } of nearbyStations) {
+			listButton(fragment, s.statNm, "", () => showDetail(s.statId), s.statId);
 		}
 		byId("stations").replaceChildren(fragment);
 	}
