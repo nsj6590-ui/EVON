@@ -232,7 +232,7 @@ align-items:end;margin-bottom:17px;gap:20px}
 .backgroundcar-picture:after{
 	content:'';position:absolute;inset:0;background:linear-gradient(rgba(250,253,250,.985) 0%,
 	rgba(250,253,250,.93) 15%,rgba(250,253,250,.77) 30%,rgba(250,253,250,.42) 46%,
-	rgba(250,253,250,.12) 61%,rgba(250,253,250,0) 75%)}
+	rgba(250,253,250,.12) 61%,rgba(250,253,250,0) 85%)}
 @media(min-width:761px){
   .backgroundcar{
   	--hero-search-y:calc(50vh - 62px);
@@ -281,21 +281,16 @@ align-items:end;margin-bottom:17px;gap:20px}
 
 /* EVI-ON V7: light-green to scenic photograph gradient, and viewport-centered independent search. */
 .backgroundcar-picture{
-  width:60%;
-  opacity:1;
-  background-image:url('/png/WinterForestChargingCar.png');
-  background-size:cover;
-  background-position:48% center;
-  background-repeat:no-repeat;
-  filter:saturate(1.08) contrast(1.04);
-  mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.045) 14%,rgba(0,0,0,.24) 35%,rgba(0,0,0,.65) 60%,#000 82%)}
+	width:100%;
+	opacity:1;
+	inset: 0;
+	background-image:url('/png/WinterForestChargingCar.png');
+	background-size:cover;
+	background-position:20% center;
+	background-repeat:no-repeat;
+	filter:saturate(1.08) contrast(1.04);
+	mask-image:none;}
 .backgroundcar-picture::before{display:none;content:none}
-.backgroundcar-picture::after{
-  display:block;
-  content:'';
-  position:absolute;
-  inset:0;
-  background:linear-gradient(270deg,transparent 0%,transparent 80%,rgba(238,248,240,.34) 100%)}
 
 @media(min-width:761px){
   .backgroundcar{
@@ -308,13 +303,6 @@ align-items:end;margin-bottom:17px;gap:20px}
   
 /* EVI-ON V8 | Seamless photo-background fade: preserve V7 layout, change only scenic layering. */
 .backgroundcar-picture::before{display:none;content:none}
-.backgroundcar-picture::after{
-  display:block;
-  content:'';
-  position:absolute;
-  inset:0;
-  background:linear-gradient(180deg,transparent 0%,transparent 83%,rgba(238,248,240,.21) 100%);
-}
 
 @media(max-width:760px){
   .home-grid{grid-template-columns:minmax(0,1fr)}
