@@ -1415,26 +1415,23 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		message("");
 		return token;
 	}
-	// 홈 지역 버튼 우선 검색
-	const homeRegions = new Set(["서울", "수원", "인천", "부산"]);
+	// 홈 통합 검색: 지역명·주소 우선, 결과가 없으면 충전소명 검색
 	async function searchHomeKeyword(word, token) {
-		let stationError;
-		try {
-			const page = await requestStationSearch(word);
-			if (token !== navigation) return;
-			if (page.rows.length) {
-				document.querySelector('input[name=mode][value=station]').checked = true;
-				byId("word").placeholder = "충전소명 입력";
-				showStationCandidates(page, word, token);
-				return;
-			}
-		} catch (error) {
-			stationError = error;
-		}
-		if (token !== navigation) return;
 		const regions = await requestRegionSearch(word);
-		if (!regions.length && stationError) throw stationError;
-		showRegionCandidates(regions, token);
+		if (token !== navigation) return;
+		if (regions.length) {
+			document.querySelector('input[name=mode][value=region]').checked = true;
+			byId("word").placeholder = "지역명 또는 주소 입력";
+			showRegionCandidates(regions, token);
+			return;
+		}
+		const page = await requestStationSearch(word);
+		if (token !== navigation) return;
+		if (page.rows.length) {
+			document.querySelector('input[name=mode][value=station]').checked = true;
+			byId("word").placeholder = "충전소명 입력";
+		}
+		showStationCandidates(page, word, token);
 	}
 	// 홈 및 지도 검색
 	byId("search-form").addEventListener("submit", async (event) => {
@@ -1446,7 +1443,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		const mode = document.querySelector("input[name=mode]:checked").value;
 		const token = beginSearch();
 		try {
-			if (fromHome && !homeRegions.has(word)) {
+			if (fromHome) {
 				await searchHomeKeyword(word, token);
 				return;
 			}
