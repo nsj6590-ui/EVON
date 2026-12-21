@@ -257,6 +257,8 @@
     var dataUrl = /*[[@{/berry/data}]]*/ '/berry/data';
     var colors = ['#15803d', '#22c55e', '#86efac', '#bbf7d0'];
     var hasData = false;
+    var accessDenied = false;
+    var loading = false;
 
     
     // 방문자 차트
@@ -366,8 +368,22 @@
 
     // 데이터 호출
     function loadData() {
-        fetch(dataUrl, {cache:'no-store'})
+        if (accessDenied || loading) return;
+        loading = true;
+        fetch(dataUrl, {cache:'no-store', credentials:'same-origin'})
             .then(function(response) {
+                if (response.status === 401 || response.status === 403) {
+                    accessDenied = true;
+                    hasData = false;
+                    ['online', 'visitors', 'views', 'received'].forEach(function(id) {
+                        document.getElementById(id).textContent = '—';
+                    });
+                    drawBars([]);
+                    drawPie([0, 0, 0, 0]);
+                    document.getElementById('status').textContent =
+                        response.status === 401 ? '다시 로그인해주세요' : '관리자 권한이 필요합니다';
+                    return null;
+                }
                 if (!response.ok) {
                     throw new Error('수신 실패');
                 }
@@ -375,9 +391,10 @@
                 return response.json();
             })
             .then(function(data) {
-                showData(data);
+                if (data !== null && !accessDenied) showData(data);
             })
             .catch(function() {
+                if (accessDenied) return;
                 var status = document.getElementById('status');
 
                 if (hasData) {
@@ -385,7 +402,8 @@
                 } else {
                     status.textContent = '수신 대기';
                 }
-            });
+            })
+            .finally(function() { loading = false; });
     }
 
     loadData();
