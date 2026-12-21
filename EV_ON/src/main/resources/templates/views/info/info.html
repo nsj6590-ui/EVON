@@ -6,59 +6,78 @@
     <title>EVI-ON | 전기차 정보</title>
     <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
     <style>
-        body {margin:0;background:#f5f8f5;color:#17271c;font:15px/1.8 'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;}
+        body {margin: 0; background: #fbfdfb; color: #17271c; font: 15px/1.6 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column;}
         .info-wrap, .info-wrap * {box-sizing:border-box;}
-        .info-wrap {max-width:1160px;width:calc(100% - 40px);margin:32px auto 60px;}
+        .info-wrap {flex: 1; width: 100%; margin: 0; padding-bottom: 68px; word-break: keep-all; letter-spacing: -.35px;}
         .info-wrap [hidden] {display:none;}
-        .info-wrap h1 {font-size:32px;line-height:1.35;margin:8px 0;letter-spacing:-1px;}
-        .info-wrap h2 {font-size:23px;line-height:1.45;color:#0a4329;margin:0 0 12px;}
-        .info-wrap p {margin:0 0 14px;}
-        .info-banner {background:linear-gradient(120deg,#0a4329,#167849);color:white;padding:32px;border-radius:18px;margin-bottom:24px;}
-        .info-banner p {margin:0;color:#d6eee0;}
-        .info-kicker {font-size:12px;letter-spacing:2px;font-weight:bold;}
-        .info-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
-        .info-card {display:block;overflow:hidden;background:white;border:1px solid #e0e9e2;border-radius:15px;text-decoration:none;color:inherit;}
-        .info-card:hover {border-color:#158249;box-shadow:0 6px 20px #0a432910;}
+        .info-wrap h1 {font-size: 36px; letter-spacing: -2px; color: #204735; line-height: 1.3; margin: 6px 0 10px;}
+        .info-wrap h2 {font-size: 25px; line-height: 1.4; letter-spacing: -1.2px; color: #17271c; margin: 0 0 9px;}
+        .info-wrap p {margin: 0 0 14px; color: #53695d;}
+        /* 전기차 정보 상단 배너 */
+        .info-banner {background: linear-gradient(110deg, #eef8ef, #d9efdf); border-bottom: 1px solid #dce9de;}
+        .info-banner-inner {max-width: 1200px; margin: auto; padding: 20px 30px; min-height: 160px; display: flex; align-items: center; justify-content: space-between; gap: 28px;}
+        .info-hero-art {width: 280px; height: 120px; flex-shrink: 0;}
+        .info-banner p {margin: 0; color: #53695d;}
+        .info-kicker {font-size: 12px; letter-spacing: 2px; font-weight: 800; color: #158249;}
+        #infoList > h2 {max-width: 1200px; margin: auto; padding: 36px 30px 0;}
+        .info-grid {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; max-width: 1200px; margin: 18px auto 0; padding: 0 30px;}
+        .info-card {display: block; overflow: hidden; background: white; border: 1px solid #dfe9e2; border-radius: 16px; text-decoration: none; color: inherit;}
+        .info-card:hover {border-color: #158249;}
+        .info-card:focus-visible, .info-back:focus-visible {outline: 2px solid #158249; outline-offset: 3px;}
         .info-card img {display:block;width:100%;height:190px;object-fit:cover;}
-        .info-card-body {padding:20px;}
-        .info-card h2 {font-size:20px;margin:8px 0;}
-        .info-card p {color:#607166;font-size:14px;margin:0 0 12px;}
-        .info-tag {display:inline-block;background:#eaf6ed;color:#158249;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:bold;}
+        .info-card-body {padding: 24px 18px;}
+        .info-card h2 {font-size: 19px; letter-spacing: -.7px; margin: 8px 0;}
+        .info-card p {color: #53695d; font-size: 15px; margin: 0 0 12px;}
+        .info-tag {display: inline-block; background: #edf9f2; color: #158249; padding: 3px 10px; border-radius: 6px; font-size: 12px; font-weight: bold;}
         .info-link {color:#158249;font-weight:bold;}
-        .info-article {max-width:920px;margin:auto;background:white;border:1px solid #e0e9e2;border-radius:18px;padding:36px;}
-        .info-back {display:inline-block;margin-bottom:22px;color:#158249;font-weight:bold;text-decoration:none;}
-        .info-sub {color:#607166;}
+
+        /* 게시글 상세 화면 */
+        .info-article {max-width: 1140px; width: calc(100% - 60px); margin: 36px auto 0; background: white; border: 1px solid #dfe9e2; border-radius: 16px; padding: 24px 26px; line-height: 1.85;}
+        .info-back {display: inline-block; margin-bottom: 22px; color: #146a40; font-weight: 700; text-decoration: none;}
+        .info-back:hover {text-decoration: underline;}
+        .info-sub {color: #53695d;}
         .info-photo {width:100%;max-height:340px;object-fit:cover;border-radius:12px;display:block;}
         .info-wrap figure {margin:22px 0;}
         .info-wrap figcaption {font-size:12px;color:#66776b;margin-top:8px;text-align:center;}
-        .info-section {margin:32px 0;}
-        .info-parts {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
-        .info-part {border:1px solid #e0e9e2;border-radius:10px;padding:16px;background:#f7faf7;}
-        .info-part strong {color:#0a4329;display:block;margin-bottom:4px;}
-        .info-part p {font-size:14px;margin:0;}
-        .info-diagram {display:block;width:100%;height:auto;background:#f5faf6;border:1px solid #e0e9e2;border-radius:12px;}
-        .info-flow {background:#eaf6ed;border-radius:10px;padding:16px;text-align:center;color:#0a4329;font-weight:bold;overflow-wrap:anywhere;}
-        .info-chart {padding:20px;background:#f5faf6;border-radius:12px;}
+        .info-section {margin: 40px 0;}
+        .info-parts {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px;}
+        .info-part {border: 1px solid #dfe9e2; border-radius: 16px; padding: 24px 18px; background: white;}
+        .info-part strong {color: #204735; display: block; margin-bottom: 5px; font-size: 19px; letter-spacing: -.7px;}
+        .info-part p {font-size: 15px; margin: 0;}
+        .info-diagram {display: block; width: 100%; height: auto; background: #f5faf6; border: 1px solid #dfe9e2; border-radius: 16px;}
+        .info-flow {background: #edf7ef; border-radius: 16px; padding: 26px; text-align: center; color: #204735; font-weight: bold; overflow-wrap: anywhere;}
+        .info-chart {padding: 26px; background: #edf7ef; border-radius: 16px;}
         .info-chart-row {margin:14px 0;}
         .info-chart-label {display:flex;justify-content:space-between;gap:8px;}
         .info-track {height:20px;border-radius:5px;background:#e1e8e3;overflow:hidden;}
         .info-fill {height:100%;background:#158249;}
         .info-gas {background:#89988e;}
         .info-table {width:100%;border-collapse:collapse;font-size:14px;}
-        .info-table th,.info-table td {padding:10px;border:1px solid #dce7df;text-align:left;overflow-wrap:anywhere;}
-        .info-table th {background:#eaf6ed;color:#0a4329;}
-        .info-summary {padding:18px;border-left:4px solid #158249;background:#eaf6ed;}
-        .info-sources {border-top:1px solid #e0e9e2;padding-top:20px;font-size:13px;overflow-wrap:anywhere;}
+        .info-table th,.info-table td {padding: 10px; border: 1px solid #dfe9e2; text-align: left; overflow-wrap: anywhere;}
+        .info-table th {background: #edf7ef; color: #204735;}
+        .info-summary {padding: 26px; border-left: 4px solid #158249; background: #edf7ef; border-radius: 16px;}
+        .info-sources {border-top: 1px solid #dfe9e2; padding-top: 20px; font-size: 13px; overflow-wrap: anywhere;}
         .info-sources a {color:#075b35;}
-        @media(max-width:800px) {
-            .info-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
-            .info-article {padding:24px;}
+
+        /* 화면이 좁아질 때 공통 상단바 줄바꿈 */
+        @media (max-width: 1050px) {
+            .header {height: auto; position: static;}
+            .header .header-in, .header .header-right {width: 100%; height: auto; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 5px;}
+            .header .header-right .nav {height: auto; flex-wrap: wrap; justify-content: center;}
+            .header .header-right .nav > a.nav-link {padding: 8px; font-size: 13px;}
         }
-        @media(max-width:520px) {
-            .info-grid,.info-parts {grid-template-columns:1fr;}
-            .info-wrap h1 {font-size:26px;}
-            .info-banner,.info-article {padding:20px;}
-            .info-wrap {width:calc(100% - 24px);}
+        /* 모바일 화면 */
+        @media (max-width: 760px) {
+            .info-banner-inner, #infoList > h2, .info-grid {padding-left: 17px; padding-right: 17px;}
+            .info-banner-inner {gap: 14px;}
+            .info-wrap h1 {font-size: 29px;}
+            .info-wrap h2 {font-size: 22px;}
+            .info-card h2 {font-size: 19px;}
+            .info-banner p {font-size: 13px;}
+            .info-hero-art {width: 26%; height: auto;}
+            .info-grid, .info-parts {grid-template-columns: 1fr; gap: 12px;}
+            .info-article {width: calc(100% - 34px); padding: 20px;}
+            .info-summary, .info-flow, .info-chart {padding: 20px;}
         }
     </style>
 </head>
@@ -68,9 +87,49 @@
     <!-- 게시글 목록 -->
     <section id="infoList">
         <div class="info-banner">
-            <span class="info-kicker">EVI-ON / EV KNOWLEDGE</span>
-            <h1>전기차 정보</h1>
-            <p>전기차의 원리부터 배터리, 충전 기술까지 쉽게 알아보세요.</p>
+            <div class="info-banner-inner">
+                <div>
+                    <span class="info-kicker">EVI-ON / EV KNOWLEDGE</span>
+                    <h1>전기차 정보</h1>
+                    <p>전기차의 원리부터 배터리, 충전 기술까지 쉽게 알아보세요.</p>
+                </div>
+
+                <!-- 전기차, 배터리, 충전기 그림 -->
+                <svg xmlns="http://www.w3.org/2000/svg" class="info-hero-art" viewBox="0 0 340 146" fill="none" stroke="#28694e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="전기차와 배터리, 충전기의 연결을 보여 주는 삽화">
+                    <!-- 배터리 -->
+                    <g transform="translate(7 -5) scale(.85)">
+                        <rect x="30" y="14" width="91" height="42" rx="8" fill="#fff"/>
+                        <path d="M121 27h7v16h-7" fill="#ccebdc"/>
+                        <rect x="38" y="22" width="22" height="26" rx="3" fill="#ccebdc" stroke="none"/>
+                        <rect x="64" y="22" width="22" height="26" rx="3" fill="#b9e1fa" stroke="none"/>
+                        <rect x="90" y="22" width="23" height="26" rx="3" fill="#ccebdc" stroke="none"/>
+                        <path d="M77 23 67 36h9l-3 13 15-18h-10Z" fill="#f59a32" stroke="none"/>
+                    </g>
+                    <!-- 전력 전달 화살표 -->
+                    <path d="M122 30h64q19 0 19 18v19" stroke="#7756bc" stroke-width="3.5" stroke-dasharray="6 7"/>
+                    <path d="m197 58 8 10 8-10" stroke="#7756bc" stroke-width="3.5"/>
+                    <!-- 전기차 -->
+                    <path d="M18 100q0-12 13-17l28-7 22-24q6-7 17-7h56q12 0 21 10l19 22 21 6q12 4 15 16l1 13H18Z" fill="#fff"/>
+                    <path d="m68 76 19-21h38v21Z" fill="#b9e1fa"/>
+                    <path d="M133 55h19q7 0 13 7l12 14h-44Z" fill="#b9e1fa"/>
+                    <path d="M18 102h213v10H18Z" fill="#ccebdc"/>
+                    <path d="M145 87h15M24 92h15M211 91h13"/>
+                    <circle cx="58" cy="111" r="16" fill="#fff"/>
+                    <circle cx="58" cy="111" r="7" fill="#ccebdc"/>
+                    <circle cx="194" cy="111" r="16" fill="#fff"/>
+                    <circle cx="194" cy="111" r="7" fill="#ccebdc"/>
+                    <path d="M113 81l-11 14h8l-3 11 15-17h-9Z" fill="#f59a32" stroke="none"/>
+                    <!-- 충전기 -->
+                    <path d="M264 126V27q0-8 8-8h27q8 0 8 8v99" fill="#fff"/>
+                    <rect x="272" y="28" width="27" height="24" rx="4" fill="#b9e1fa"/>
+                    <path d="m285 31-6 10h6l-2 8 8-11h-6Z" fill="#f59a32" stroke="none"/>
+                    <path d="M307 43h7q13 0 13 15v28q0 12-12 12h-8"/>
+                    <path d="M264 78h-8q-10 0-10 10v9q0 8-8 8h-7" stroke="#28694e" stroke-width="3.5"/>
+                    <rect x="254" y="72" width="11" height="14" rx="3" fill="#ccebdc"/>
+                    <rect x="255" y="121" width="62" height="6" rx="3" fill="#ccebdc"/>
+                    <path d="M8 127H330"/>
+                </svg>
+            </div>
         </div>
         <h2>전기차 기초 지식</h2>
         <div class="info-grid">
@@ -1546,8 +1605,6 @@
         <a class="info-back" href="#list">← 전기차 정보 목록</a>
     </article>
 </main>
-
-
 <script>
     function showPage() {
         var list = document.getElementById('infoList');

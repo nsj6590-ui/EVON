@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import jakarta.servlet.http.HttpSession;
 
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -85,6 +86,21 @@ public class BoardController {
     
     
     
+    // 상세 게시글을 열 때 조회수 증가 (비회원도 조회 가능)
+    @Transactional
+    @PostMapping("/board/data/{id}/view")
+    @ResponseBody
+    public Map<String, Long> view(@PathVariable("id") long id) {
+        if (id <= 0 || boardMapper.increaseViews(id) == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        Long views = boardMapper.getViews(id);
+        if (views == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        return Map.of("views", views);
+    }
+
     // 게시글 등록
     @PostMapping(value = "/board/data", consumes = "application/json")
     @ResponseBody

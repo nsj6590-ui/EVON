@@ -37,6 +37,24 @@
 
 
 
+    <!-- 조회수 증가: 기존 조회수에 1만 더함 -->
+    <update id="increaseViews">
+        UPDATE BOARD
+        SET BOARD_COUNT = NVL(BOARD_COUNT, 0) + 1
+        WHERE BOARD_ID = #{id}
+        AND BOARD_STATUS = 'Y'
+        AND BOARD_TYPE = 1
+    </update>
+
+    <!-- 증가 후 서버에 저장된 조회수 -->
+    <select id="getViews" resultType="java.lang.Long">
+        SELECT NVL(BOARD_COUNT, 0)
+        FROM BOARD
+        WHERE BOARD_ID = #{id}
+        AND BOARD_STATUS = 'Y'
+        AND BOARD_TYPE = 1
+    </select>
+
     <!-- 게시글 등록 -->
     <insert id="insert">
         INSERT INTO BOARD (
