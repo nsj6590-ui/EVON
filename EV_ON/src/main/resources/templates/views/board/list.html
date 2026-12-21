@@ -70,7 +70,6 @@
         .post-preview { display: block; margin: 3px 0; font-size: 12px; color: #52665a; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
         .post-meta { display: block; color: #52665a; font-size: 11px; }
         .post-stats { display: flex; align-items: center; gap: 10px; color: #52665a; font-size: 11px; white-space: nowrap; }
-        .post-thumbnail { width: 74px; height: 52px; border-radius: 7px; object-fit: cover; flex-shrink: 0; }
         .empty { padding: 45px 15px; text-align: center; color: #52665a; }
 
         /* 인기 게시글 */
@@ -98,11 +97,6 @@
         .author-info { flex: 1; }
         .author-info small { display: block; color: #52665a; }
         .detail-body { padding: 30px 0; min-height: 140px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.9; }
-        .detail-image { display: block; max-width: 100%; max-height: 440px; margin: 0 auto 20px; border-radius: 10px; object-fit: contain; }
-        .detail-stats { display: flex; gap: 20px; padding-top: 15px; border-top: 1px solid #e3ede6; color: #52665a; }
-        .comments { padding: 22px; margin-top: 15px; }
-        .comments h3 { margin: 0 0 12px; }
-        .comment-placeholder { padding: 20px; border-radius: 9px; background: #f5faf6; color: #52665a; text-align: center; font-size: 13px; }
         .detail-bottom { display: flex; justify-content: flex-end; margin: 18px 0; }
 
         /* 글쓰기 팝업 */
@@ -118,75 +112,30 @@
         .form-field input, .form-field select, .form-field textarea { width: 100%; padding: 10px; border: 1px solid #cadbd0; border-radius: 8px; background: white; }
         .form-field textarea { min-height: 160px; resize: vertical; }
         .form-actions { display: flex; justify-content: flex-end; gap: 8px; }
-        .demo-note { font-size: 12px; color: #52665a; }
+        .detail-label { font-size: 12px; color: #52665a; }
 
         /* 하단 */
         footer { margin-top: 30px; padding: 25px 0; border-top: 1px solid #e3ede6; background: white; color: #52665a; font-size: 12px; }
 
-        /* 게시글 편집기 */
+        /* 게시글 작성 영역 */
         #writeDialog { background: #ffffff; color: #17271c; color-scheme: light; width: 980px; max-width: calc(100% - 40px); max-height: 94vh; overflow-y: auto; }
-        .editor-toolbar { display: flex; align-items: center; gap: 10px; flex-wrap: nowrap; white-space: nowrap; background: #f5f9f6; padding: 8px 10px; border: 1px solid #cadbd0; border-radius: 8px 8px 0 0; }
-        .tool-group { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-        .tool-group + .tool-group { border-left: 1px solid #cddbd0; padding-left: 10px; }
-        .editor-toolbar button { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 34px; height: 34px; padding: 6px; border: 1px solid transparent; border-radius: 5px; background: transparent; color: #304b39; }
-        .editor-toolbar button:hover { background: #e4f1e7; }
-        .editor-toolbar button.active { background: #d9efdf; border-color: #a6cbb1; color: #075b35; }
-        .editor-toolbar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-        #fontSizeSelect { width: 82px; height: 34px; flex-shrink: 0; padding: 4px 6px; border: 1px solid #bbd9c4; border-radius: 5px; background: white; color: #075b35; font-weight: normal; }
-        .color-group { position: relative; }
-        #colorToggle { width: 49px; gap: 4px; }
-        #colorToggle .color-arrow { width: 10px; height: 10px; }
-        .color-palette { position: absolute; top: 40px; left: 10px; z-index: 5; display: none; gap: 5px; padding: 8px; background: white; border: 1px solid #cadbd0; border-radius: 8px; box-shadow: 0 5px 16px #0002; }
-        .editor-toolbar .color-button { width: 30px; height: 30px; padding: 5px; border: 1px solid #e3ede6; }
-        .color-swatch { width: 18px; height: 18px; border-radius: 4px; background: currentColor; }
-        .file-download { display: block; padding: 10px; border: 1px solid #bbd9c4; border-radius: 5px; color: #075b35; overflow-wrap: anywhere; }
-        .file-download:hover { background: #eaf6ed; }
-        .file-preview { padding: 12px 4px; background: #f5faf6; text-align: center; color: #52665a; }
-        .editor-content { background: #ffffff; color: #17271c; caret-color: #17271c; height: 42vh; min-height: 320px; max-height: 460px; overflow-y: auto; padding: 12px; border: 1px solid #cadbd0; border-top: 0; border-radius: 0 0 8px 8px; font-size: 16px; font-weight: normal; white-space: pre-wrap; overflow-wrap: anywhere; }
-        .editor-content:empty:before { content: '내용을 입력해 주세요.'; color: #52665a; pointer-events: none; }
-        .editor-content:focus { outline: 2px solid #158249; outline-offset: -2px; }
-        .attachment-toolbar { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
-        .inline-attachment { display: block; max-width: 100%; margin: 10px 0; padding: 10px; border: 1px solid #dbe8de; border-radius: 8px; background: #f7faf7; color: #17271c; font-size: 13px; font-weight: normal; text-align: left; white-space: normal; overflow-wrap: anywhere; }
-        .inline-attachment img, .inline-attachment video { display: block; width: auto; height: auto; max-width: 100%; max-height: none; margin: 0 auto; border-radius: 5px; object-fit: contain; }
-        .editor-content .inline-attachment { width: fit-content; max-width: 100%; padding: 8px; }
-        .editor-content .inline-attachment img, .editor-content .inline-attachment video { max-width: min(100%, 360px); max-height: 200px; margin: 0; }
-        .editor-content .photo-frame img { cursor: grab; }
-        .editor-content .photo-moving { opacity: 0.45; }
-        #photoDropLine { display: none; position: fixed; background: #158249; border-radius: 2px; pointer-events: none; z-index: 10; }
-        .photo-frame { position: relative; display: block; width: fit-content; max-width: 100%; }
-        .editor-content .photo-frame img { max-width: 100%; max-height: none; height: auto; margin: 0; }
-        .photo-resize-handle { position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; padding: 0; border: 1px solid #ffffff; border-radius: 4px 0 4px 0; background: #158249; color: white; cursor: nwse-resize; touch-action: none; user-select: none; }
-        .photo-resize-handle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; pointer-events: none; }
-        .inline-attachment .attachment-name { display: block; margin-top: 6px; color: #52665a; }
-        .inline-attachment .remove-attachment { display: inline-block; margin-top: 6px; padding: 4px 9px; background: #ffffff; border: 1px solid #e4caca; border-radius: 5px; color: #a12727; }
-        .inline-attachment .file-download { background: #ffffff; color: #075b35; }
-        #writeDialog .form-field input, #writeDialog .form-field select { background: #ffffff; color: #17271c; }
+        #writeDialog .form-field input, #writeDialog .form-field select, #writeDialog textarea { background: #ffffff; color: #17271c; }
         #writeDialog h2 { margin-bottom: 12px; }
         #writeDialog .form-field { margin-bottom: 10px; gap: 5px; }
-        #writeDialog .attachment-toolbar { margin: 4px 0; }
-        #writeDialog .demo-note { margin: 4px 0; }
-        #writeDialog small { color: #52665a; }
-        #writeDialog input::placeholder { color: #68766c; opacity: 1; }
+        #writeDialog input::placeholder, #writeDialog textarea::placeholder { color: #68766c; opacity: 1; }
+        #writeContent { width: 100%; min-height: 260px; height: 44vh; max-height: 460px; padding: 12px; font-size: 16px; font-weight: normal; line-height: 1.7; resize: vertical; }
 
         .edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
         .btn-delete { background: white; border-color: #d9b9b9; color: #a12727; }
         .btn-delete:hover { background: #fff0f0; }
         #writeDialog .form-actions { position: sticky; bottom: 0; padding: 8px 0 2px; background: white; }
         #editorError { color: #a12727; min-height: 20px; font-size: 13px; }
-        .editor-content font[size="1"], .detail-body font[size="1"] { font-size: 12px; }
-        .editor-content font[size="2"], .detail-body font[size="2"] { font-size: 13px; }
-        .editor-content font[size="3"], .detail-body font[size="3"] { font-size: 16px; }
-        .editor-content font[size="4"], .detail-body font[size="4"] { font-size: 18px; }
-        .editor-content font[size="5"], .detail-body font[size="5"] { font-size: 24px; }
-        .editor-content font[size="6"], .detail-body font[size="6"] { font-size: 32px; }
-        .editor-content font[size="7"], .detail-body font[size="7"] { font-size: 48px; }
     </style>
 </head>
 <body>
 
 
-
-    <!-- 팀 공용 상단바: iframe 대신 공통 Thymeleaf fragment 사용 -->
+    <!-- 공용 상단바 -->
     <header th:replace="~{views/common/navbar :: navbar}"></header>
 
 
@@ -205,7 +154,6 @@
             홈 › 자유 게시판 ›
             <span id="breadcrumbCategory">전체 게시글</span>
         </div>
-
 
 
         <div class="community-layout">
@@ -252,7 +200,7 @@
                         <select id="sortSelect" onchange="changeSort()" class="sort-select" aria-label="게시글 정렬">
                             <option value="latest">최신순</option>
                             <option value="views">조회순</option>
-    
+
                         </select>
                     </div>
 
@@ -277,7 +225,7 @@
                 <section id="detailView" class="detail" style="display: none;">
                     <div class="detail-toolbar">
                         <button class="btn btn-outline" onclick="closePost()">← 목록으로</button>
-                        <span class="demo-note">게시글 상세</span>
+                        <span class="detail-label">게시글 상세</span>
                     </div>
 
                     <article class="panel detail-card">
@@ -294,22 +242,11 @@
 
                         </div>
                         <div id="detailBody" class="detail-body"></div>
-                        <img id="detailImage" class="detail-image" alt="게시글 첨부 이미지" style="display: none;">
-                        <div class="detail-stats">
-                            <span id="detailLikes"></span>
-                            <span id="detailComments"></span>
-                        </div>
                         <div id="editActions" class="edit-actions" style="display: none;">
                             <button type="button" class="btn btn-outline" onclick="editPost()">수정</button>
                             <button type="button" class="btn btn-delete" onclick="deletePost()">삭제</button>
                         </div>
                     </article>
-
-
-                    <section class="panel comments">
-                        <h3>댓글</h3>
-                        <div class="comment-placeholder">댓글 기능은 추후 연결됩니다.</div>
-                    </section>
                     <div class="detail-bottom">
                         <button class="btn btn-outline" onclick="closePost()">목록으로 돌아가기</button>
                     </div>
@@ -340,9 +277,9 @@
         </div>
     </dialog>
 
-    <dialog id="writeDialog">
+<dialog id="writeDialog">
         <h2 id="editorTitle">게시글 작성</h2>
-        <form id="writeForm" onsubmit="createPost(event)">
+        <form id="writeForm" onsubmit="createPost(event)" novalidate>
             <label class="form-field">
                 게시판
                 <select id="writeCategory" required>
@@ -359,65 +296,17 @@
                 제목
                 <input type="text" id="writeTitle" maxlength="100" placeholder="제목을 입력해 주세요." required>
             </label>
-            <div class="form-field">
-                <span id="contentLabel">내용</span>
-                <div class="attachment-toolbar" inert aria-disabled="true" style="opacity:.5;">
-                    <button type="button" class="btn btn-outline" onmousedown="event.preventDefault()" onclick="openAttachmentPicker('imageInput')">사진 첨부</button>
-                    <button type="button" class="btn btn-outline" onmousedown="event.preventDefault()" onclick="openAttachmentPicker('videoInput')">동영상 첨부</button>
-                    <button type="button" class="btn btn-outline" onmousedown="event.preventDefault()" onclick="openAttachmentPicker('fileInput')">파일 첨부</button>
-                    <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp,image/gif" multiple onchange="addAttachments(this, 'image')" style="display: none;">
-                    <input type="file" id="videoInput" accept="video/mp4,video/webm" multiple onchange="addAttachments(this, 'video')" style="display: none;">
-                    <input type="file" id="fileInput" accept=".pdf,.txt,.csv,.zip,.docx,.xlsx,.pptx" multiple onchange="addAttachments(this, 'file')" style="display: none;">
-                </div>
-                <div class="editor-toolbar" inert aria-disabled="true" style="opacity:.5;" role="group" aria-label="본문 편집 도구">
-                    <div class="tool-group">
-                    <select id="fontSizeSelect" aria-label="글자 크기" title="글자 크기" onmousedown="saveEditorSelection()" onchange="changeFontSize()">
-                        <option value="">16px</option>
-                        <option value="1">12px</option>
-                        <option value="2">13px</option>
-                        <option value="3">16px</option>
-                        <option value="4">18px</option>
-                        <option value="5">24px</option>
-                        <option value="6">32px</option>
-                        <option value="7">48px</option>
-                    </select>
-                    </div>
-                    <div class="tool-group">
-                        <button type="button" id="boldTool" aria-label="굵게" title="굵게" aria-pressed="false" onmousedown="event.preventDefault()" onclick="formatText('bold', null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h6a4 4 0 0 1 0 8H7zm0 8h7a4 4 0 0 1 0 8H7z" stroke-width="2.8"/></svg></button>
-                        <button type="button" id="underlineTool" aria-label="밑줄" title="밑줄" aria-pressed="false" onmousedown="event.preventDefault()" onclick="formatText('underline', null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v9a6 6 0 0 0 12 0V4M4 22h16"/></svg></button>
-                        <button type="button" id="strikeTool" aria-label="취소선" title="취소선" aria-pressed="false" onmousedown="event.preventDefault()" onclick="formatText('strikeThrough', null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6c-1-2-3-3-5-3-3 0-5 2-5 4 0 5 10 3 10 8 0 3-2 5-5 5-2 0-4-1-5-3M3 12h18"/></svg></button>
-                    </div>
-                    <div class="tool-group color-group">
-                        <button type="button" id="colorToggle" aria-label="글자색" title="글자색" aria-expanded="false" aria-controls="colorPalette" onmousedown="event.preventDefault()" onclick="toggleColorPalette()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 16 6-13h2l6 13M8 11h8"/><path id="colorIndicator" d="M4 21h16" stroke="#17271c" stroke-width="3"/></svg><svg class="color-arrow" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg></button>
-                        <div id="colorPalette" class="color-palette" role="group" aria-label="글자색 선택">
-                            <button type="button" class="color-button" style="color: #17271c;" aria-label="검정" title="검정" onmousedown="event.preventDefault()" onclick="chooseEditorColor('#17271c')"><span class="color-swatch"></span></button>
-                            <button type="button" class="color-button" style="color: #158249;" aria-label="초록" title="초록" onmousedown="event.preventDefault()" onclick="chooseEditorColor('#158249')"><span class="color-swatch"></span></button>
-                            <button type="button" class="color-button" style="color: #c62828;" aria-label="빨강" title="빨강" onmousedown="event.preventDefault()" onclick="chooseEditorColor('#c62828')"><span class="color-swatch"></span></button>
-                            <button type="button" class="color-button" style="color: #1565c0;" aria-label="파랑" title="파랑" onmousedown="event.preventDefault()" onclick="chooseEditorColor('#1565c0')"><span class="color-swatch"></span></button>
-                            <button type="button" class="color-button" style="color: #6a1b9a;" aria-label="보라" title="보라" onmousedown="event.preventDefault()" onclick="chooseEditorColor('#6a1b9a')"><span class="color-swatch"></span></button>
-                        </div>
-                    </div>
-                    <div class="tool-group">
-                        <button type="button" id="leftTool" aria-label="왼쪽" title="왼쪽" aria-pressed="false" onmousedown="event.preventDefault()" onclick="formatText('justifyLeft', null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 10h10M4 15h16M4 20h10"/></svg></button>
-                        <button type="button" id="centerTool" aria-label="가운데" title="가운데" aria-pressed="false" onmousedown="event.preventDefault()" onclick="formatText('justifyCenter', null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M7 10h10M4 15h16M7 20h10"/></svg></button>
-                        <button type="button" id="rightTool" aria-label="오른쪽" title="오른쪽" aria-pressed="false" onmousedown="event.preventDefault()" onclick="formatText('justifyRight', null)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M10 10h10M4 15h16M10 20h10"/></svg></button>
-                    </div>
-                </div>
-                <div id="photoDropLine" aria-hidden="true"></div>
-                <div id="writeContent" class="editor-content" contenteditable="true" role="textbox" aria-labelledby="contentLabel" aria-multiline="true" onpaste="pasteText(event)" ondrop="event.preventDefault()" onbeforeinput="checkEditorInput(event)"></div>
-            </div>
-            <small>현재 DB 연동은 텍스트 게시글만 지원합니다. 첨부파일과 글자 서식은 준비 중입니다.</small>
-            <div id="editorError" role="status"></div>
-
-
-            <p class="demo-note">작성한 텍스트는 DB에 저장됩니다. 제목은 100바이트, 본문은 분류 포함 4000바이트 이내입니다.</p>
+            <label class="form-field">
+                내용
+                <textarea id="writeContent" rows="12" placeholder="내용을 입력해주세요." required></textarea>
+            </label>
+            <div id="editorError" role="status" aria-live="polite"></div>
             <div class="form-actions">
                 <button type="button" class="btn btn-outline" id="cancelWrite" onclick="closeWriteDialog()">취소</button>
                 <button type="submit" class="btn" id="savePostButton">등록</button>
             </div>
         </form>
     </dialog>
-
 
 
     <!-- 하단 -->
@@ -444,9 +333,8 @@
         ];
 
 
-
         /* 공지사항 데이터 */
-        const notice = { id: 0, category: "공지", title: "EVI-ON을 소개합니다.", author: "EVI-ON 운영팀", date: "2026.11.17", content: "EVI-ON은 전국의 전기차 충전소 정보를 " + "쉽고 빠르게 확인하고, 이용자 간 경험과 " + "정보를 공유할 수 있는 전기차 통합 정보 서비스입니다.\n\n" + "서로의 경험을 존중하며 유익한 이야기를 나누어 주세요.", views: 3842, likes: 0, comments: 0 };
+        const notice = { id: 0, category: "공지", title: "EVI-ON을 소개합니다.", author: "EVI-ON 운영팀", date: "2026.11.17", content: "EVI-ON은 전국의 전기차 충전소 정보를 " + "쉽고 빠르게 확인하고, 이용자 간 경험과 " + "정보를 공유할 수 있는 전기차 통합 정보 서비스입니다.\n\n" + "서로의 경험을 존중하며 유익한 이야기를 나누어 주세요.", views: 3842 };
 
         const posts = [];
         var boardApi = document.getElementById("boardApi");
@@ -489,17 +377,13 @@
                         post.content = text;
                     }
                     post.date = post.date || "";
-                    post.likes = 0;
-                    post.comments = 0;
-                    post.attachments = [];
-                    post.image = "";
                     posts.push(post);
                 }
                 loadingError = "";
                 renderPosts();
                 return true;
             } catch (error) {
-                loadingError = "DB 게시글을 불러오지 못했습니다. 새로고침해 주세요.";
+                loadingError = "게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
                 renderPosts();
                 return false;
             }
@@ -594,8 +478,6 @@
             }
             if (selectedSort === "views") {
                 result.sort(function(a, b) { return b.views - a.views; });
-            } else if (selectedSort === "likes") {
-                result.sort(function(a, b) { return b.likes - a.likes; });
             } else {
                 result.sort(function(a, b) {
 
@@ -608,9 +490,6 @@
         }
 
 
-
-
-
         /* 게시글 목록 */
         function makePostButton(post) {
 
@@ -620,38 +499,18 @@
             button.type = "button";
             button.className = "post";
             button.setAttribute("data-post-id", post.id);
-            button.innerHTML = '<span class="post-content"><span class="post-title"><span class="category-tag"></span><span class="post-title-text"></span></span><span class="post-preview"></span><span class="post-meta"></span></span><span class="post-stats"><span class="views"></span><span class="replies"></span><span class="likes"></span></span>';
+            button.innerHTML = '<span class="post-content"><span class="post-title"><span class="category-tag"></span><span class="post-title-text"></span></span><span class="post-preview"></span><span class="post-meta"></span></span><span class="post-stats"><span class="views"></span></span>';
             button.querySelector(".category-tag").className = categoryClass(post.category);
             button.querySelector(".category-tag").textContent = post.category;
             button.querySelector(".post-title-text").textContent = post.title;
             button.querySelector(".post-preview").textContent = post.content;
             button.querySelector(".post-meta").textContent = post.author + " · " + post.date;
             button.querySelector(".views").textContent = "조회 " + post.views;
-            button.querySelector(".replies").textContent = "";
-            button.querySelector(".likes").textContent = "";
 
-
-            let thumbnail = post.image;
-            if (post.attachments) {
-                for (let i = 0; i < post.attachments.length; i++) {
-                    if (post.attachments[i].type === "image") {
-                        thumbnail = post.attachments[i].url;
-                        break;
-                    }
-                }
-            }
-            if (thumbnail) {
-                const image = document.createElement("img");
-                image.className = "post-thumbnail";
-                image.src = thumbnail;
-                image.alt = "첨부 이미지";
-                button.insertBefore(image, button.firstChild);
-            }
 
             button.onclick = function() { openPost(post.id, button); };
             return button;
         }
-
 
 
         function renderPosts() {
@@ -714,7 +573,6 @@
         }
 
 
-
         /* 페이지 이동 */
         function renderPagination(totalPages) {
 
@@ -727,7 +585,6 @@
 
                 return;
             }
-
 
 
             pagination.style.display = "flex";
@@ -759,8 +616,6 @@
             document.getElementById("boardTitle").scrollIntoView({ block: "center" });
 
         }
-
-
 
 
         /* 인기 게시글 */
@@ -814,7 +669,6 @@
             }
 
 
-
             document.getElementById("detailCategory").className = categoryClass(post.category);
             document.getElementById("detailCategory").textContent = post.category;
             document.getElementById("detailTitle").textContent = post.title;
@@ -823,36 +677,18 @@
             currentPostId = id;
             const body = document.getElementById("detailBody");
             body.textContent = post.content;
-            let attachments = [];
-            if (post.attachments) {
-                attachments = post.attachments;
-            }
-            fillInlineAttachments(body, attachments, false);
             if (post.owned === true) {
                 document.getElementById("editActions").style.display = "flex";
             } else {
                 document.getElementById("editActions").style.display = "none";
             }
             document.getElementById("detailViews").textContent = "조회 " + post.views.toLocaleString();
-            document.getElementById("detailLikes").textContent = "좋아요 기능은 추후 연결됩니다.";
-            document.getElementById("detailComments").textContent = "";
-
-            const image = document.getElementById("detailImage");
-
-            if (post.image) {
-                image.src = post.image;
-                image.style.display = "block";
-            } else {
-                image.removeAttribute("src");
-                image.style.display = "none";
-            }
             document.getElementById("listView").style.display = "none";
             document.getElementById("detailView").style.display = "block";
             document.getElementById("breadcrumbCategory").textContent = "게시글 상세";
             document.getElementById("detailTitle").focus();
             document.getElementById("detailView").scrollIntoView({ block: "start" });
         }
-
 
 
         function closePost(restore) {
@@ -871,31 +707,17 @@
         }
 
 
-        
-        
-        
-
         /* 글쓰기 */
         let currentPostId = 0;
         let editingPost = null;
-        let savedEditorRange = null;
-        let draftAttachments = [];
-        let attachmentRange = null;
-        let movingPhoto = null;
-        let nextAttachmentId = 1;
-
 
         function findPost(id) {
             for (let i = 0; i < posts.length; i++) {
-                if (posts[i].id === id) {
-                    return posts[i];
-                }
+                if (posts[i].id === id) return posts[i];
             }
             return null;
         }
-        
-        
-        
+
         function openLoginConfirm() {
             var dialog = document.getElementById("loginConfirmDialog");
             if (!dialog.open) dialog.showModal();
@@ -916,823 +738,76 @@
                 return false;
             }
             editingPost = null;
-            draftAttachments = [];
             document.getElementById("writeForm").reset();
-            savedEditorRange = null;
-            closeColorPalette();
-            document.getElementById("colorIndicator").setAttribute("stroke", "#17271c");
-            document.getElementById("writeContent").textContent = "";
-            resetToolStates();
-            document.getElementById("fontSizeSelect").options[0].textContent = "16px";
             document.getElementById("editorTitle").textContent = "게시글 작성";
             document.getElementById("savePostButton").textContent = "등록";
             document.getElementById("editorError").textContent = "";
             if (selectedCategory !== "전체" && selectedCategory !== "공지") {
                 document.getElementById("writeCategory").value = selectedCategory;
             }
-            attachmentRange = null;
             document.getElementById("writeDialog").showModal();
+            document.getElementById("writeTitle").focus();
             return true;
         }
-        
+
         function editPost() {
             const post = findPost(currentPostId);
-            if (post === null || post.owned !== true) {
-                return;
-            }
+            if (post === null || post.owned !== true) return;
             if (!openWriteDialog()) return;
             editingPost = post;
-            draftAttachments = post.attachments.slice();
             document.getElementById("editorTitle").textContent = "게시글 수정";
             document.getElementById("savePostButton").textContent = "수정 저장";
             document.getElementById("writeTitle").value = post.title;
             document.getElementById("writeCategory").value = post.category;
-            document.getElementById("writeContent").textContent = post.content;
-            fillInlineAttachments(document.getElementById("writeContent"), draftAttachments, true);
+            document.getElementById("writeContent").value = post.content;
         }
-        
-        
+
         function closeWriteDialog() {
-            finishPhotoMove();
-            closeColorPalette();
-            for (let i = 0; i < draftAttachments.length; i++) {
-                const item = draftAttachments[i];
-                if (editingPost === null || !editingPost.attachments.includes(item)) {
-                    URL.revokeObjectURL(item.url);
-                }
-            }
-            draftAttachments = [];
             editingPost = null;
-            document.getElementById("writeContent").textContent = "";
-            attachmentRange = null;
-            savedEditorRange = null;
+            document.getElementById("writeForm").reset();
+            document.getElementById("editorError").textContent = "";
             document.getElementById("writeDialog").close();
         }
-        
-        function saveEditorSelection() {
-            const editor = document.getElementById("writeContent");
-            const selection = window.getSelection();
-            if (selection.rangeCount > 0 && editor.contains(selection.anchorNode) && editor.contains(selection.focusNode)) {
-                let anchor = selection.anchorNode;
-                let focus = selection.focusNode;
-                if (anchor.nodeType !== 1) {
-                    anchor = anchor.parentElement;
-                }
-                if (focus.nodeType !== 1) {
-                    focus = focus.parentElement;
-                }
-                if (anchor.closest(".inline-attachment") || focus.closest(".inline-attachment")) {
-                    return;
-                }
-                savedEditorRange = selection.getRangeAt(0).cloneRange();
-            }
-        }
-        
-        function changeFontSize() {
-            const select = document.getElementById("fontSizeSelect");
-            const size = select.value;
-            if (size === "") {
-                return;
-            }
-            const editor = document.getElementById("writeContent");
-            saveEditorSelection();
-            editor.focus();
-            if (savedEditorRange !== null && editor.contains(savedEditorRange.startContainer) && editor.contains(savedEditorRange.endContainer)) {
-                const selection = window.getSelection();
-                selection.removeAllRanges();
-                selection.addRange(savedEditorRange);
-            }
-            formatText("fontSize", size);
-            saveEditorSelection();
-            select.options[0].textContent = select.options[Number(size)].textContent;
-            select.value = "";
-        }
-        
-        function toggleColorPalette() {
-            const palette = document.getElementById("colorPalette");
-            if (palette.style.display === "flex") {
-                closeColorPalette();
-            } else {
-                saveEditorSelection();
-                palette.style.display = "flex";
-                document.getElementById("colorToggle").setAttribute("aria-expanded", "true");
-            }
-        }
-        
-        function closeColorPalette() {
-            document.getElementById("colorPalette").style.display = "none";
-            document.getElementById("colorToggle").setAttribute("aria-expanded", "false");
-        }
-        
-        function chooseEditorColor(color) {
-            formatText("foreColor", color);
-            document.getElementById("colorIndicator").setAttribute("stroke", color);
-            closeColorPalette();
-        }
-        
-        
-        
-        function resetToolStates() {
-            const buttons = document.querySelectorAll(".editor-toolbar button[aria-pressed]");
-            for (let i = 0; i < buttons.length; i++) {
-                buttons[i].classList.remove("active");
-                buttons[i].setAttribute("aria-pressed", "false");
-            }
-        }
-        
-        
-        
-        function updateToolStates() {
-            const editor = document.getElementById("writeContent");
-            const selection = window.getSelection();
-            if (!selection.anchorNode || !editor.contains(selection.anchorNode) || !editor.contains(selection.focusNode)) {
-                return;
-            }
-            
-            
-            const tools = [["boldTool", "bold"], ["underlineTool", "underline"], ["strikeTool", "strikeThrough"], ["leftTool", "justifyLeft"], ["centerTool", "justifyCenter"], ["rightTool", "justifyRight"]];
-            for (let i = 0; i < tools.length; i++) {
-                const button = document.getElementById(tools[i][0]);
-                const active = document.queryCommandState(tools[i][1]);
-                button.classList.toggle("active", active);
-                button.setAttribute("aria-pressed", String(active));
-            }
-        }
-        
-        
-        
-        function formatText(command, value) {
-            const editor = document.getElementById("writeContent");
-            const selection = window.getSelection();
-            if (!selection.anchorNode || !editor.contains(selection.anchorNode) || !editor.contains(selection.focusNode)) {
-                editor.focus();
-                if (savedEditorRange !== null && editor.contains(savedEditorRange.startContainer) && editor.contains(savedEditorRange.endContainer)) {
-                    selection.removeAllRanges();
-                    selection.addRange(savedEditorRange);
-                }
-            }
-            document.execCommand("styleWithCSS", false, false);
-            document.execCommand(command, false, value);
-            saveEditorSelection();
-            updateToolStates();
-        }
-        
-        
-        
-        function pasteText(event) {
-            event.preventDefault();
-            const text = event.clipboardData.getData("text/plain");
-            document.execCommand("insertText", false, text);
-        }
-        
-        
-        
-        function checkEditorKey(event) {
-            if (event.target.closest(".photo-resize-handle")) {
-                return;
-            }
-            if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a" && document.getElementById("writeContent").querySelector(".inline-attachment")) {
-                event.preventDefault();
-                const range = document.createRange();
-                range.selectNodeContents(document.getElementById("writeContent"));
-                const selection = window.getSelection();
-                selection.removeAllRanges();
-                selection.addRange(range);
-                saveEditorSelection();
-                return;
-            }
-            
-            
-            const editor = document.getElementById("writeContent");
-            const selection = window.getSelection();
-            
-            
-            if ((event.key === "Backspace" || event.key === "Delete") && selection.rangeCount > 0) {
-                const range = selection.getRangeAt(0);
-                if (range.startContainer === editor && range.startOffset === 0 && range.endContainer === editor && range.endOffset === editor.childNodes.length && editor.querySelector(".inline-attachment")) {
-                    event.preventDefault();
-                    editor.textContent = "";
-                    range.selectNodeContents(editor);
-                    range.collapse(true);
-                    selection.removeAllRanges();
-                    selection.addRange(range);
-                    saveEditorSelection();
-                    return;
-                }
-            }
-            
-            if ((event.ctrlKey || event.metaKey) && ["i", "k"].includes(event.key.toLowerCase())) {
-                event.preventDefault();
-            }
-        }
-        
-        
-        function checkEditorInput(event) {
-            const allowed = ["formatBold", "formatUnderline", "formatStrikeThrough", "formatFontSize", "formatFontColor", "formatJustifyLeft", "formatJustifyCenter", "formatJustifyRight"];
-            if (event.inputType.startsWith("format") && !allowed.includes(event.inputType)) {
-                event.preventDefault();
-            }
-            if (["insertOrderedList", "insertUnorderedList", "insertHorizontalRule", "insertLink"].includes(event.inputType)) {
-                event.preventDefault();
-            }
-        }
-        
-        
-        
-        
-        /* 본문 서식 허용 범위 */
-        function copySafeContent(source, target) {
-            const allowed = ["B", "STRONG", "U", "S", "STRIKE", "DIV", "P", "BR", "FONT", "SPAN"];
-            const colors = ["#17271c", "#158249", "#c62828", "#1565c0", "#6a1b9a"];
-            const alignments = ["left", "center", "right"];
-            const colorStyles = ["rgb(23, 39, 28)", "rgb(21, 130, 73)", "rgb(198, 40, 40)", "rgb(21, 101, 192)", "rgb(106, 27, 154)"];
-            for (let i = 0; i < source.childNodes.length; i++) {
-                const node = source.childNodes[i];
-                if (node.nodeType === 3) {
-                    target.appendChild(document.createTextNode(node.textContent));
-                } else if (node.nodeType === 1) {
-                    if (node.classList.contains("inline-attachment")) {
-                        const id = node.getAttribute("data-attachment-id");
-                        if (findAttachment(draftAttachments, id) !== null) {
-                            const marker = document.createElement("span");
-                            marker.className = "inline-attachment";
-                            marker.setAttribute("data-attachment-id", id);
-                            const item = findAttachment(draftAttachments, id);
-                            if (item.type === "image") {
-                                const width = getPhotoWidth(node);
-                                if (width > 0) {
-                                    marker.setAttribute("data-photo-width", width);
-                                }
-                            }
-                            target.appendChild(marker);
-                        }
-                        continue;
-                    }
-                    if (["SCRIPT", "STYLE", "IFRAME", "OBJECT"].includes(node.tagName)) {
-                        continue;
-                    }
-                    if (allowed.includes(node.tagName)) {
-                        const element = document.createElement(node.tagName.toLowerCase());
-                        if (node.tagName === "FONT") {
-                            const size = node.getAttribute("size");
-                            const color = node.getAttribute("color");
-                            if (["1", "2", "3", "4", "5", "6", "7"].includes(size)) {
-                                element.setAttribute("size", size);
-                            }
-                            if (color !== null && colors.includes(color.toLowerCase())) {
-                                element.setAttribute("color", color.toLowerCase());
-                            }
-                        }
-                        if (["12px", "13px", "16px", "18px", "24px", "32px", "48px"].includes(node.style.fontSize)) {
-                            element.style.fontSize = node.style.fontSize;
-                        }
-                        if (colorStyles.includes(node.style.color)) {
-                            element.style.color = node.style.color;
-                        }
-                        if (["bold", "700"].includes(node.style.fontWeight)) {
-                            element.style.fontWeight = "bold";
-                        }
-                        if (["underline", "line-through", "underline line-through", "line-through underline"].includes(node.style.textDecorationLine)) {
-                            element.style.textDecorationLine = node.style.textDecorationLine;
-                        }
-                        if (node.tagName === "DIV" || node.tagName === "P") {
-                            let alignment = node.style.textAlign;
-                            if (alignment === "") {
-                                alignment = node.getAttribute("align");
-                            }
-                            if (alignments.includes(alignment)) {
-                                element.style.textAlign = alignment;
-                            }
-                        }
-                        copySafeContent(node, element);
-                        target.appendChild(element);
-                    } else {
-                        copySafeContent(node, target);
-                    }
-                }
-            }
-        }
-        
-        
-        
-        
-        
-        
-        /* 첨부파일 */
-        function openAttachmentPicker(inputId) {
-            saveEditorSelection();
-            attachmentRange = null;
-            if (savedEditorRange !== null) {
-                attachmentRange = savedEditorRange.cloneRange();
-            }
-            document.getElementById(inputId).click();
-        }
-        
-        
-        function findAttachment(items, id) {
-            for (let i = 0; i < items.length; i++) {
-                if (String(items[i].id) === id) {
-                    return items[i];
-                }
-            }
-            return null;
-        }
-        
-        
-        
-        function getUsedAttachments(editor) {
-            const items = [];
-            const markers = editor.querySelectorAll(".inline-attachment[data-attachment-id]");
-            for (let i = 0; i < markers.length; i++) {
-                const item = findAttachment(draftAttachments, markers[i].getAttribute("data-attachment-id"));
-                if (item !== null && !items.includes(item)) {
-                    items.push(item);
-                }
-            }
-            
-            return items;
-        }
-        
-        
-        
-        function addAttachments(input, type) {
-            const error = document.getElementById("editorError");
-            error.textContent = "";
-            const images = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-            const videos = ["video/mp4", "video/webm"];
-            const extensions = ["pdf", "txt", "csv", "zip", "docx", "xlsx", "pptx"];
-            let allowed = images;
-            let limit = 10 * 1024 * 1024;
-            if (type === "video") {
-                allowed = videos;
-                limit = 50 * 1024 * 1024;
-            } else if (type === "file") {
-                limit = 20 * 1024 * 1024;
-            }
-            
-            const messages = [];
-           
-            const editor = document.getElementById("writeContent");
-            
-            
-            let range = attachmentRange;
-            if (range === null) {
-                range = savedEditorRange;
-            }
-            if (range === null || !editor.contains(range.startContainer) || !editor.contains(range.endContainer)) {
-                range = document.createRange();
-                range.selectNodeContents(editor);
-            }
-            
-            
-            
-            range.collapse(false);
-            const added = [];
-            let count = getUsedAttachments(editor).length;
-            
-            for (let i = 0; i < input.files.length; i++) {
-                const file = input.files[i];
-                if (count >= 5) {
-                    messages.push("최대 5개까지 첨부할 수 있습니다.");
-                    break;
-                }
-                
-                
-                let valid = allowed.includes(file.type);
-                if (type === "file") {
-                    const extension = file.name.split(".").pop().toLowerCase();
-                    valid = file.name.includes(".") && extensions.includes(extension);
-                }
-                if (!valid || file.size === 0 || file.size > limit) {
-                    messages.push(file.name + ": 파일 형식 또는 용량을 확인해 주세요.");
-                    continue;
-                }
-                const item = { id: nextAttachmentId, name: file.name, type: type, url: URL.createObjectURL(file) };
-                nextAttachmentId++;
-                draftAttachments.push(item);
-                added.push(item);
-                count++;
-            }
-            
-            
-            
-            input.value = "";
-            error.textContent = messages.join(" ");
-            for (let i = 0; i < added.length; i++) {
-                const marker = document.createElement("span");
-                marker.className = "inline-attachment";
-                marker.setAttribute("data-attachment-id", added[i].id);
-                fillAttachment(marker, added[i], true);
-                range.insertNode(marker);
-                range.setStartAfter(marker);
-                range.collapse(true);
-            }
-            
-            if (added.length > 0) {
-                const last = added[added.length - 1];
-                const marker = editor.querySelector('[data-attachment-id="' + last.id + '"]');
-                if (marker.nextSibling === null || (marker.nextSibling.nodeType === 3 && marker.nextSibling.textContent === "")) {
-                    const lineBreak = document.createElement("br");
-                    marker.parentNode.insertBefore(lineBreak, marker.nextSibling);
-                    range.setStartBefore(lineBreak);
-                    range.collapse(true);
-                }
-                editor.focus();
-                const selection = window.getSelection();
-                selection.removeAllRanges();
-                selection.addRange(range);
-                savedEditorRange = range.cloneRange();
-            }
-            attachmentRange = null;
-        }
-        
-        
-        function makeAttachmentMedia(item) {
-            let media;
-            if (item.type === "image") {
-                media = document.createElement("img");
-                media.alt = item.name;
-                media.src = item.url;
-            } else if (item.type === "video") {
-                media = document.createElement("video");
-                media.controls = true;
-                media.preload = "metadata";
-                media.src = item.url;
-            } else {
-                media = document.createElement("a");
-                media.className = "file-download";
-                media.href = item.url;
-                media.download = item.name;
-                media.textContent = "파일 다운로드: " + item.name;
-            }
-            return media;
-        }
-        
-        
-        
-        
-        
-        /* 사진 크기 조절 */
-        function getPhotoWidth(marker) {
-            const width = Number(marker.getAttribute("data-photo-width"));
-            if (Number.isInteger(width) && width >= 1 && width <= 2000) {
-                return width;
-            }
-            return 0;
-        }
-        
-        
-        function applyPhotoSize(marker, editable) {
-            const image = marker.querySelector("img");
-            if (image === null || image.naturalWidth === 0) {
-                return;
-            }
-            let width = getPhotoWidth(marker);
-            if (editable && width === 0) {
-                width = Math.min(image.naturalWidth, 360, 200 * image.naturalWidth / image.naturalHeight);
-            }
-            if (width > 0) {
-                image.style.width = width + "px";
-            } else {
-                image.style.width = "";
-            }
 
-        }
-        
-        
-        
-        
-        function changePhotoWidth(marker, width) {
-            const editor = document.getElementById("writeContent");
-            const style = getComputedStyle(editor);
-            const paddingLeft = parseFloat(style.paddingLeft);
-            const paddingRight = parseFloat(style.paddingRight);
-            const availableWidth = editor.clientWidth - paddingLeft - paddingRight - 18;
-            const maxWidth = Math.max(1, Math.floor(availableWidth));
-            const minWidth = Math.min(60, maxWidth);
-            width = Math.max(minWidth, Math.min(maxWidth, Math.round(width)));
-            marker.setAttribute("data-photo-width", width);
-            applyPhotoSize(marker, true);
-        }
-        
-        
-        
-        
-        function addPhotoSizeControl(marker, image) {
-            const frame = document.createElement("span");
-            frame.className = "photo-frame";
-            marker.insertBefore(frame, image);
-            frame.appendChild(image);
-            image.draggable = true;
-            image.title = "드래그하여 사진 위치 이동";
-            image.ondragstart = function(event) {
-                startPhotoMove(event, marker);
-            };
-            image.ondragend = function() {
-                finishPhotoMove();
-            };
-            const handle = document.createElement("button");
-            handle.type = "button";
-            handle.className = "photo-resize-handle";
-            handle.title = "드래그하여 사진 크기 조절";
-            handle.setAttribute("aria-label", "사진 크기 조절: " + image.alt + " (방향키로 조절)");
-            handle.innerHTML = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 L13 3 M8 13 L13 8 M13 13 L13 13.5"/></svg>';
-            frame.appendChild(handle);
-            let startX = 0;
-            let startY = 0;
-            let startWidth = 0;
-            let dragging = false;
-            handle.onpointerdown = function(event) {
-                if (event.button !== 0 || image.naturalWidth === 0) {
-                    return;
-                }
-                event.preventDefault();
-                saveEditorSelection();
-                startX = event.clientX;
-                startY = event.clientY;
-                startWidth = image.getBoundingClientRect().width;
-                dragging = true;
-                handle.setPointerCapture(event.pointerId);
-            };
-            handle.onpointermove = function(event) {
-                if (!dragging) {
-                    return;
-                }
-                const ratio = image.naturalHeight / image.naturalWidth;
-                const dx = event.clientX - startX;
-                const dy = event.clientY - startY;
-
-                const change = (dx + dy * ratio) / (1 + ratio * ratio);
-                changePhotoWidth(marker, startWidth + change);
-            };
-            handle.onlostpointercapture = function() {
-                dragging = false;
-            };
-            handle.onpointerup = function() {
-                dragging = false;
-            };
-            handle.onpointercancel = function() {
-                dragging = false;
-            };
-            handle.onkeydown = function(event) {
-                let change = 0;
-                if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-                    change = 20;
-                } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-                    change = -20;
-                } else {
-                    return;
-                }
-                event.preventDefault();
-                event.stopPropagation();
-                changePhotoWidth(marker, image.getBoundingClientRect().width + change);
-            };
-            applyPhotoSize(marker, true);
-        }
-        
-        
-        
-        
-        
-        /* 사진 위치 이동 */
-        function startPhotoMove(event, marker) {
-            movingPhoto = marker;
-            event.dataTransfer.effectAllowed = "move";
-            event.dataTransfer.setData("text/plain", "EVI-ON photo");
-            marker.classList.add("photo-moving");
-        }
-        
-        
-        
-        function finishPhotoMove() {
-            if (movingPhoto !== null) {
-                movingPhoto.classList.remove("photo-moving");
-            }
-            movingPhoto = null;
-            document.getElementById("photoDropLine").style.display = "none";
-        }
-        
-        
-        
-        function getPhotoDropRange(event) {
-            const editor = document.getElementById("writeContent");
-            const attachment = event.target.closest(".inline-attachment");
-            let range = document.createRange();
-            if (attachment !== null) {
-                if (attachment === movingPhoto) {
-                    return null;
-                }
-                const rect = attachment.getBoundingClientRect();
-                if (event.clientY < rect.top + rect.height / 2) {
-                    range.setStartBefore(attachment);
-                } else {
-                    range.setStartAfter(attachment);
-                }
-            } else if (document.caretRangeFromPoint) {
-                range = document.caretRangeFromPoint(event.clientX, event.clientY);
-            } else if (document.caretPositionFromPoint) {
-                const position = document.caretPositionFromPoint(event.clientX, event.clientY);
-                if (position === null) {
-                    return null;
-                }
-                range.setStart(position.offsetNode, position.offset);
-            } else {
-                return null;
-            }
-            if (range === null || !editor.contains(range.startContainer)) {
-                return null;
-            }
-            let element = range.startContainer;
-            if (element.nodeType !== 1) {
-                element = element.parentElement;
-            }
-            if (element.closest(".inline-attachment")) {
-                return null;
-            }
-            range.collapse(true);
-            return range;
-        }
-        
-        
-        
-       
-        function previewPhotoDrop(event) {
-            event.preventDefault();
-            const line = document.getElementById("photoDropLine");
-            line.style.display = "none";
-            event.dataTransfer.dropEffect = "none";
-            if (movingPhoto === null) {
-                return;
-            }
-            const range = getPhotoDropRange(event);
-            if (range === null) {
-                return;
-            }
-            
-            event.dataTransfer.dropEffect = "move";
-            const editor = document.getElementById("writeContent");
-            const bounds = editor.getBoundingClientRect();
-            const attachment = event.target.closest(".inline-attachment");
-            const rect = range.getBoundingClientRect();
-            if (attachment !== null) {
-                const target = attachment.getBoundingClientRect();
-                let y = target.bottom;
-                if (event.clientY < target.top + target.height / 2) {
-                    y = target.top;
-                }
-                line.style.left = Math.max(bounds.left + 2, target.left) + "px";
-                line.style.top = Math.max(bounds.top + 2, Math.min(bounds.bottom - 4, y)) + "px";
-                line.style.width = Math.min(target.width, bounds.right - target.left - 2) + "px";
-                line.style.height = "3px";
-            } else if (rect.height > 0) {
-                line.style.left = Math.max(bounds.left + 2, Math.min(bounds.right - 4, rect.left)) + "px";
-                line.style.top = Math.max(bounds.top + 2, rect.top) + "px";
-                line.style.width = "3px";
-                line.style.height = Math.max(0, Math.min(rect.bottom, bounds.bottom - 2) - Math.max(bounds.top + 2, rect.top)) + "px";
-            } else {
-                return;
-            }
-            line.style.display = "block";
-        }
-        
-        
-        
-        
-        function leavePhotoDrop(event) {
-            const editor = document.getElementById("writeContent");
-            if (!editor.contains(event.relatedTarget)) {
-                document.getElementById("photoDropLine").style.display = "none";
-            }
-        }
-        
-        
-        
-        
-        function dropPhoto(event) {
-            event.preventDefault();
-            const editor = document.getElementById("writeContent");
-            if (movingPhoto === null || !editor.contains(movingPhoto)) {
-                finishPhotoMove();
-                return;
-            }
-            
-            const range = getPhotoDropRange(event);
-            if (range === null) {
-                finishPhotoMove();
-                return;
-            }
-            
-            const photo = movingPhoto;
-            range.insertNode(photo);
-            range.setStartAfter(photo);
-            range.collapse(true);
-            if (photo.nextSibling === null || (photo.nextSibling.nodeType === 3 && photo.nextSibling.textContent === "")) {
-                const lineBreak = document.createElement("br");
-                photo.parentNode.insertBefore(lineBreak, photo.nextSibling);
-                range.setStartBefore(lineBreak);
-                range.collapse(true);
-            }
-            finishPhotoMove();
-            editor.focus();
-            const selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
-            savedEditorRange = range.cloneRange();
-        }
-        
-        
-        
-        
-        function fillAttachment(marker, item, editable) {
-        	
-        
-            marker.textContent = "";
-            marker.contentEditable = "false";
-            
-            const media = makeAttachmentMedia(item);
-            marker.appendChild(media);
-            
-            if (item.type === "image") {
-                media.addEventListener("load", function() {
-                    applyPhotoSize(marker, editable);
-                });
-                applyPhotoSize(marker, editable);
-            }
-            
-            if (item.type === "video") {
-                const name = document.createElement("span");
-                name.className = "attachment-name";
-                name.textContent = item.name;
-                marker.appendChild(name);
-            }
-            
-            if (editable) {
-                if (item.type === "image") {
-                    addPhotoSizeControl(marker, media);
-                }
-                const button = document.createElement("button");
-                button.className = "remove-attachment";
-                button.type = "button";
-                button.textContent = "첨부 삭제";
-                button.onclick = function() {
-                    removeInlineAttachment(marker);
-                };
-                marker.appendChild(button);
-            }
-        }
-        
-        
-        
-        function fillInlineAttachments(body, items, editable) {
-            const markers = body.querySelectorAll(".inline-attachment[data-attachment-id]");
-            for (let i = 0; i < markers.length; i++) {
-                const item = findAttachment(items, markers[i].getAttribute("data-attachment-id"));
-                if (item !== null) {
-                    fillAttachment(markers[i], item, editable);
-                } else {
-                    markers[i].remove();
-                }
-            }
-        }
-        
-        
-        
-        function removeInlineAttachment(marker) {
-            const editor = document.getElementById("writeContent");
-            const range = document.createRange();
-            range.setStartBefore(marker);
-            range.collapse(true);
-            marker.remove();
-            editor.focus();
-            const selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
-            savedEditorRange = range.cloneRange();
+        function clearEditorError() {
             document.getElementById("editorError").textContent = "";
         }
-        
-        
-        
-        
+
+        function showInputAlert(message, inputId) {
+            document.getElementById("editorError").textContent = message;
+            alert(message);
+            document.getElementById(inputId).focus();
+        }
+
         /* 게시글 등록, 수정, 삭제 */
         async function createPost(event) {
             event.preventDefault();
             var title = document.getElementById("writeTitle").value.trim();
-            var content = document.getElementById("writeContent").innerText.trim();
+            var content = document.getElementById("writeContent").value.trim();
             var category = document.getElementById("writeCategory").value;
             var error = document.getElementById("editorError");
             var encoder = new TextEncoder();
-            if (title === "" || content === "") {
-                error.textContent = "제목과 내용을 입력해 주세요.";
+            if (title === "") {
+                showInputAlert("제목을 입력해주세요.", "writeTitle");
                 return;
             }
-            if (encoder.encode(title).length > 100 || encoder.encode("[" + category + "] " + content).length > 4000) {
-                error.textContent = "제목 100바이트, 본문 4000바이트 이내로 입력해 주세요.";
+            if (content === "") {
+                showInputAlert("내용을 입력해주세요.", "writeContent");
+                return;
+            }
+            if (encoder.encode(title).length > 100) {
+                showInputAlert("제목이 너무 깁니다. 조금 더 짧게 작성해주세요.", "writeTitle");
+                return;
+            }
+            if (encoder.encode("[" + category + "] " + content).length > 4000) {
+                showInputAlert("내용이 너무 깁니다. 조금 더 짧게 작성해주세요.", "writeContent");
                 return;
             }
             var url = boardUrl;
             if (editingPost !== null) url += "/" + editingPost.id + "/edit";
             var button = document.getElementById("savePostButton");
+            if (button.disabled) return;
+            error.textContent = "";
             button.disabled = true;
             try {
                 var response = await fetch(url, {
@@ -1740,9 +815,16 @@
                     headers: {"Content-Type": "application/json"},
                     body: JSON.stringify({title: title, content: content, category: category})
                 });
-                if (response.status === 401) throw new Error("로그인이 필요합니다.");
-                if (response.status === 403) throw new Error("수정 권한이 없습니다.");
-                if (!response.ok) throw new Error("저장 실패: " + response.status);
+                if (response.status === 401) {
+                    loggedIn = false;
+                    error.textContent = "로그인이 필요합니다. 다시 로그인해주세요.";
+                    return;
+                }
+                if (response.status === 403) {
+                    error.textContent = "이 게시글을 수정할 권한이 없습니다.";
+                    return;
+                }
+                if (!response.ok) throw new Error("게시글 저장 실패");
                 closeWriteDialog();
                 closePost(false);
                 selectedCategory = "전체";
@@ -1750,16 +832,16 @@
                 searchKeyword = "";
                 currentPage = 1;
                 document.getElementById("searchInput").value = "";
-                if (!await loadPosts()) alert("저장은 완료되었지만 목록 조회에 실패했습니다. 새로고침해 주세요.");
+                if (!await loadPosts()) alert("게시글은 저장되었습니다. 목록을 새로고침해주세요.");
             } catch (e) {
-                error.textContent = e.message;
+                error.textContent = "게시글을 저장하지 못했습니다. 잠시 후 다시 시도해주세요.";
+                console.error(e);
             } finally {
                 button.disabled = false;
             }
         }
 
-        
-        
+
         async function deletePost() {
             var post = findPost(currentPostId);
             if (post === null || !post.owned) return;
@@ -1770,48 +852,30 @@
                     headers: {"Content-Type": "application/json"},
                     body: "{}"
                 });
-                if (!response.ok) throw new Error("삭제 실패: " + response.status);
+                if (response.status === 401) {
+                    loggedIn = false;
+                    openLoginConfirm();
+                    return;
+                }
+                if (response.status === 403) {
+                    alert("이 게시글을 삭제할 권한이 없습니다.");
+                    return;
+                }
+                if (!response.ok) throw new Error("게시글 삭제 실패");
                 closePost(false);
                 await loadPosts();
             } catch (e) {
-                alert(e.message);
+                alert("게시글을 삭제하지 못했습니다. 잠시 후 다시 시도해주세요.");
+                console.error(e);
             }
         }
 
         
         
-        
+
         /* 최초 실행 */
-        document.addEventListener("dragover", function(event) {
-            if (movingPhoto !== null && !document.getElementById("writeContent").contains(event.target)) {
-                event.preventDefault();
-                event.dataTransfer.dropEffect = "none";
-                document.getElementById("photoDropLine").style.display = "none";
-            }
-        });
-        document.addEventListener("drop", function(event) {
-            if (movingPhoto !== null && !document.getElementById("writeContent").contains(event.target)) {
-                event.preventDefault();
-                finishPhotoMove();
-            }
-        });
-        document.addEventListener("selectionchange", function() {
-            saveEditorSelection();
-            updateToolStates();
-        });
-        document.addEventListener("click", function(event) {
-            if (!event.target.closest(".color-group")) {
-                closeColorPalette();
-            }
-        });
-        document.getElementById("writeDialog").addEventListener("keydown", function(event) {
-            if (event.key === "Escape" && document.getElementById("colorPalette").style.display === "flex") {
-                event.preventDefault();
-                event.stopPropagation();
-                closeColorPalette();
-                document.getElementById("colorToggle").focus();
-            }
-        });
+        document.getElementById("writeTitle").addEventListener("input", clearEditorError);
+        document.getElementById("writeContent").addEventListener("input", clearEditorError);
         document.getElementById("writeDialog").addEventListener("cancel", function(event) {
             event.preventDefault();
             closeWriteDialog();
@@ -1834,10 +898,6 @@
 </body>
 
 </html>
-
-
-
-
 
 
 
