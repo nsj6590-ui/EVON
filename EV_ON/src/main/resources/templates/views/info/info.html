@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -6,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EVI-ON | 전기차 정보</title>
     <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
-
-
     <style>
         body {margin:0;background:#f5f8f5;color:#17271c;font:15px/1.8 'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif;}
         .info-wrap, .info-wrap * {box-sizing:border-box;}
@@ -53,52 +50,32 @@
         .info-summary {padding:18px;border-left:4px solid #158249;background:#eaf6ed;}
         .info-sources {border-top:1px solid #e0e9e2;padding-top:20px;font-size:13px;overflow-wrap:anywhere;}
         .info-sources a {color:#075b35;}
-
         @media(max-width:800px) {
             .info-grid {grid-template-columns:repeat(2,minmax(0,1fr));}
             .info-article {padding:24px;}
         }
-
         @media(max-width:520px) {
             .info-grid,.info-parts {grid-template-columns:1fr;}
             .info-wrap h1 {font-size:26px;}
             .info-banner,.info-article {padding:20px;}
             .info-wrap {width:calc(100% - 24px);}
         }
-        
     </style>
 </head>
 <body>
-
-
-
-
-
 <header th:replace="~{views/common/navbar :: navbar}"></header>
-
-
 <main class="info-wrap">
-
-
-
     <!-- 게시글 목록 -->
     <section id="infoList">
-
         <div class="info-banner">
             <span class="info-kicker">EVI-ON / EV KNOWLEDGE</span>
             <h1>전기차 정보</h1>
             <p>전기차의 원리부터 배터리, 충전 기술까지 쉽게 알아보세요.</p>
         </div>
-        
-        
-
         <h2>전기차 기초 지식</h2>
-
         <div class="info-grid">
-
             <a class="info-card" href="#article-01">
                 <img th:src="@{/assets/hero.webp}" src="/assets/hero.webp" alt="충전기에 연결된 전기차">
-
                 <div class="info-card-body">
                     <span class="info-tag">기초 상식</span>
                     <h2>전기차는 어떤 원리로 움직일까?</h2>
@@ -106,81 +83,349 @@
                     <span class="info-link">자세히 보기 →</span>
                 </div>
             </a>
+            <a class="info-card" href="#article-02">
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="네 가지 전동화 차량의 에너지 공급원과 구동 방식 비교: BEV, HEV, PHEV, FCEV" style="height:190px;width:100%;border:0;border-radius:0;background:#f0f7f2">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <text x="57" y="45" fill="#0a4329" text-anchor="middle" font-size="20" font-weight="bold">BEV</text>
+                        <rect x="112" y="16" width="126" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="175" y="42.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">외부 충전</text>
+                        <path d="M241 37 L270 37" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="270,37 258,31 258,43" fill="#158249"/>
+                        <rect x="275" y="16" width="151" height="42" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="350.5" y="42.95" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">배터리</text>
+                        <path d="M430 37 L457 37" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="457,37 445,31 445,43" fill="#158249"/>
+                        <rect x="461" y="16" width="157" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="539.5" y="42.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">모터</text>
+                        <text x="57" y="107" fill="#0a4329" text-anchor="middle" font-size="20" font-weight="bold">HEV</text>
+                        <rect x="112" y="78" width="126" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="175" y="104.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">연료 주유</text>
+                        <path d="M241 99 L270 99" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="270,99 258,93 258,105" fill="#158249"/>
+                        <rect x="275" y="78" width="151" height="42" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="350.5" y="104.95" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">엔진·배터리</text>
+                        <path d="M430 99 L457 99" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="457,99 445,93 445,105" fill="#158249"/>
+                        <rect x="461" y="78" width="157" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="539.5" y="104.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">구동계</text>
+                        <text x="57" y="169" fill="#0a4329" text-anchor="middle" font-size="20" font-weight="bold">PHEV</text>
+                        <rect x="112" y="140" width="126" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="175" y="166.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">충전·주유</text>
+                        <path d="M241 161 L270 161" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="270,161 258,155 258,167" fill="#158249"/>
+                        <rect x="275" y="140" width="151" height="42" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="350.5" y="166.95" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">엔진·배터리</text>
+                        <path d="M430 161 L457 161" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="457,161 445,155 445,167" fill="#158249"/>
+                        <rect x="461" y="140" width="157" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="539.5" y="166.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">구동계</text>
+                        <text x="57" y="231" fill="#0a4329" text-anchor="middle" font-size="20" font-weight="bold">FCEV</text>
+                        <rect x="112" y="202" width="126" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="175" y="228.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">수소 충전</text>
+                        <path d="M241 223 L270 223" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="270,223 258,217 258,229" fill="#158249"/>
+                        <rect x="275" y="202" width="151" height="42" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="350.5" y="228.95" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">연료전지</text>
+                        <path d="M430 223 L457 223" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="457,223 445,217 445,229" fill="#158249"/>
+                        <rect x="461" y="202" width="157" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="539.5" y="228.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">모터</text>
+                    </g>
+                </svg>
+                <div class="info-card-body">
+                    <span class="info-tag">기초 상식</span>
+                    <h2>BEV, HEV, PHEV, FCEV의 차이</h2>
+                    <p>전기차, 하이브리드, 플러그인 하이브리드, 수소전기차를 구분해 봅니다.</p>
+                    <span class="info-link">자세히 보기 →</span>
+                </div>
+            </a>
+            <a class="info-card" href="#article-03">
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="LFP의 철·인산 계열 양극재와 NCM의 니켈·코발트·망간 계열 양극재 비교" style="height:190px;width:100%;border:0;border-radius:0;background:#f0f7f2">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="22" y="18" width="288" height="42" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="166" y="47.4" fill="#fff" text-anchor="middle" font-size="24" font-weight="bold">LFP</text>
+                        <rect x="330" y="18" width="288" height="42" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="474" y="47.4" fill="#fff" text-anchor="middle" font-size="24" font-weight="bold">NCM (NMC)</text>
+                        <circle cx="76" cy="123" r="37" fill="#d8eadf" stroke="#527761" stroke-width="2"/>
+                        <text x="76" y="130" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">Li</text>
+                        <circle cx="166" cy="123" r="37" fill="#a7cfb6" stroke="#527761" stroke-width="2"/>
+                        <text x="166" y="130" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">Fe</text>
+                        <circle cx="256" cy="123" r="37" fill="#bddfc8" stroke="#527761" stroke-width="2"/>
+                        <text x="256" y="130" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">P</text>
+                        <circle cx="385" cy="123" r="37" fill="#a8c6d6" stroke="#527761" stroke-width="2"/>
+                        <text x="385" y="130" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">Ni</text>
+                        <circle cx="474" cy="123" r="37" fill="#c0d3e0" stroke="#527761" stroke-width="2"/>
+                        <text x="474" y="130" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">Co</text>
+                        <circle cx="563" cy="123" r="37" fill="#b2c7bb" stroke="#527761" stroke-width="2"/>
+                        <text x="563" y="130" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">Mn</text>
+                        <text x="166" y="202" fill="#0a4329" text-anchor="middle" font-size="20" font-weight="bold">리튬·철·인산 계열</text>
+                        <text x="474" y="202" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">니켈·코발트·망간 계열</text>
+                        <text x="320" y="246" fill="#607166" text-anchor="middle" font-size="18" font-weight="normal">서로 다른 양극재를 쓰는 리튬이온 배터리</text>
+                    </g>
+                </svg>
+                <div class="info-card-body">
+                    <span class="info-tag">배터리</span>
+                    <h2>LFP와 NCM 배터리, 무엇이 다를까?</h2>
+                    <p>배터리의 양극재에 따른 에너지 밀도, 비용, 저온 특성을 비교합니다.</p>
+                    <span class="info-link">자세히 보기 →</span>
+                </div>
+            </a>
+            <a class="info-card" href="#article-04">
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="배터리 셀과 센서의 정보가 BMS로 전달되고 충방전, 셀 밸런싱, 열관리 및 이상 상태에 활용되는 개념도" style="height:190px;width:100%;border:0;border-radius:0;background:#f0f7f2">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="31" y="22" width="202" height="53" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="132" y="55.85" fill="#fff" text-anchor="middle" font-size="21" font-weight="bold">배터리 셀·모듈</text>
+                        <rect x="31" y="109" width="202" height="53" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="132" y="142.5" fill="#0a4329" text-anchor="middle" font-size="20" font-weight="bold">전압·전류·온도</text>
+                        <path d="M132 76 L132 104" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="132,104 138,92 126,92" fill="#158249"/>
+                        <path d="M237 135 L269 135" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="269,135 257,129 257,141" fill="#158249"/>
+                        <rect x="274" y="97" width="132" height="76" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="340" y="144.45" fill="#fff" text-anchor="middle" font-size="27" font-weight="bold">BMS</text>
+                        <path d="M409 135 L442 135" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="442,135 430,129 430,141" fill="#158249"/>
+                        <rect x="447" y="18" width="165" height="51" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="529.5" y="49.8" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">충·방전 관리</text>
+                        <rect x="447" y="83" width="165" height="51" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="529.5" y="114.8" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">셀 밸런싱</text>
+                        <rect x="447" y="148" width="165" height="51" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="529.5" y="179.8" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">열관리 연계</text>
+                        <rect x="447" y="213" width="165" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="529.5" y="239.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">이상 상태 알림</text>
+                        <path d="M433 43 V233 M433 43 H443 M433 108 H443 M433 173 H443 M433 233 H443" fill="none" stroke="#158249" stroke-width="3"/>
+                        <text x="340" y="205" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">SOC · SOH 추정</text>
+                    </g>
+                </svg>
+                <div class="info-card-body">
+                    <span class="info-tag">배터리</span>
+                    <h2>BMS란 무엇일까?</h2>
+                    <p>전기차 배터리 상태를 감시하고 관리하는 배터리 관리 시스템을 알아봅니다.</p>
+                    <span class="info-link">자세히 보기 →</span>
+                </div>
+            </a>
+            <a class="info-card" href="#article-05">
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="200킬로와트의 같은 전력일 때 400볼트는 500암페어, 800볼트는 250암페어의 전류가 필요한 계산 예시" style="height:190px;width:100%;border:0;border-radius:0;background:#f0f7f2">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="26" y="16" width="284" height="46" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="168" y="47.4" fill="#fff" text-anchor="middle" font-size="24" font-weight="bold">400V 시스템</text>
+                        <rect x="330" y="16" width="284" height="46" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="472" y="47.4" fill="#fff" text-anchor="middle" font-size="24" font-weight="bold">800V 시스템</text>
+                        <text x="168" y="96" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">전류 500A</text>
+                        <text x="472" y="96" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">전류 250A</text>
+                        <rect x="50" y="111" width="236" height="38" rx="7" fill="#e0e9e2"/>
+                        <rect x="50" y="111" width="236" height="38" rx="7" fill="#0a4329"/>
+                        <rect x="354" y="111" width="236" height="38" rx="7" fill="#e0e9e2"/>
+                        <rect x="354" y="111" width="118" height="38" rx="7" fill="#158249"/>
+                        <rect x="51" y="174" width="234" height="50" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="168" y="207.4" fill="#0a4329" text-anchor="middle" font-size="24" font-weight="bold">200kW</text>
+                        <rect x="355" y="174" width="234" height="50" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="472" y="207.4" fill="#0a4329" text-anchor="middle" font-size="24" font-weight="bold">200kW</text>
+                        <text x="320" y="251" fill="#607166" text-anchor="middle" font-size="19" font-weight="normal">같은 전력일 때 필요한 전류의 예시</text>
+                    </g>
+                </svg>
+                <div class="info-card-body">
+                    <span class="info-tag">충전 기술</span>
+                    <h2>400V와 800V 충전 시스템</h2>
+                    <p>전압이 높아지면 전류가 어떻게 달라지는지 비교합니다.</p>
+                    <span class="info-link">자세히 보기 →</span>
+                </div>
+            </a>
+            <a class="info-card" href="#article-06">
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="배터리 직류 전력을 인버터가 모터용 교류로 제어하고 감속 시 반대 방향으로 에너지를 회수하는 개념도" style="height:190px;width:100%;border:0;border-radius:0;background:#f0f7f2">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="28" y="24" width="160" height="52" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="108" y="58.05" fill="#fff" text-anchor="middle" font-size="23" font-weight="bold">배터리</text>
+                        <rect x="240" y="24" width="160" height="52" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="320" y="58.05" fill="#fff" text-anchor="middle" font-size="23" font-weight="bold">인버터</text>
+                        <rect x="452" y="24" width="160" height="52" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="532" y="58.05" fill="#fff" text-anchor="middle" font-size="23" font-weight="bold">AC 모터</text>
+                        <path d="M192 50 L236 50" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="236,50 224,44 224,56" fill="#158249"/>
+                        <path d="M403 50 L448 50" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="448,50 436,44 436,56" fill="#158249"/>
+                        <text x="214" y="19" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">DC</text>
+                        <text x="425" y="19" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">AC</text>
+                        <path d="M55 151 H167 M55 174 H167" stroke="#158249" stroke-width="5" fill="none"/>
+                        <path d="M455 163 C466 110 485 110 503 163 S538 216 556 163 S590 110 607 163" stroke="#158249" stroke-width="5" fill="none"/>
+                        <text x="110" y="210" fill="#0a4329" text-anchor="middle" font-size="19" font-weight="bold">직류 (DC)</text>
+                        <text x="530" y="222" fill="#0a4329" text-anchor="middle" font-size="19" font-weight="bold">교류 (AC)</text>
+                        <path d="M449 235 L195 235" stroke="#f39b39" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="195,235 207,241 207,229" fill="#f39b39"/>
+                        <text x="320" y="258" fill="#607166" text-anchor="middle" font-size="17" font-weight="normal">회생제동 시 에너지 회수 방향</text>
+                    </g>
+                </svg>
+                <div class="info-card-body">
+                    <span class="info-tag">구동 기술</span>
+                    <h2>전기차 인버터의 역할</h2>
+                    <p>배터리 전기를 모터에 맞게 변환하고 제어하는 장치를 알아봅니다.</p>
+                    <span class="info-link">자세히 보기 →</span>
+                </div>
+            </a>
+            <a class="info-card" href="#article-07">
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="전기차의 저장 전력이 V2L 기능을 통해 외부 전기제품에 공급되는 개념도" style="height:190px;width:100%;border:0;border-radius:0;background:#f0f7f2">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <path d="M35 140 L51 97 L105 86 L146 51 H263 L318 99 L346 114 L358 140 V173 H35Z" fill="#dcebe2" stroke="#527761" stroke-width="3"/>
+                        <path d="M119 89 L157 60 H254 L286 89Z" fill="white" stroke="#527761" stroke-width="2"/>
+                        <circle cx="99" cy="172" r="26" fill="#34453e"/>
+                        <circle cx="298" cy="172" r="26" fill="#34453e"/>
+                        <rect x="132" y="126" width="138" height="36" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="201" y="150.3" fill="#fff" text-anchor="middle" font-size="18" font-weight="bold">배터리</text>
+                        <path d="M358 132 L400 132" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="400,132 388,126 388,138" fill="#158249"/>
+                        <rect x="404" y="104" width="71" height="56" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="439.5" y="139" fill="#fff" text-anchor="middle" font-size="20" font-weight="bold">V2L</text>
+                        <path d="M478 132 L521 132" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="521,132 509,126 509,138" fill="#158249"/>
+                        <rect x="524" y="30" width="91" height="51" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="569.5" y="61.1" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">노트북</text>
+                        <rect x="524" y="107" width="91" height="51" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="569.5" y="138.8" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">조명</text>
+                        <rect x="524" y="184" width="91" height="51" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="569.5" y="215.1" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">전기제품</text>
+                        <path d="M511 55 V209 M511 55 H523 M511 132 H523 M511 209 H523" fill="none" stroke="#158249" stroke-width="3"/>
+                        <text x="205" y="232" fill="#607166" text-anchor="middle" font-size="20" font-weight="bold">차량에서 외부 전기제품으로</text>
+                    </g>
+                </svg>
+                <div class="info-card-body">
+                    <span class="info-tag">전력 활용</span>
+                    <h2>V2L, 움직이는 전원 공급 장치</h2>
+                    <p>전기차 배터리로 외부 전기제품을 사용할 수 있는 기술을 소개합니다.</p>
+                    <span class="info-link">자세히 보기 →</span>
+                </div>
+            </a>
+            <a class="info-card" href="#article-08">
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="전기차와 양방향 충전기, 전력망 사이에서 전력이 두 방향으로 이동하는 V2G 개념도" style="height:190px;width:100%;border:0;border-radius:0;background:#f0f7f2">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="23" y="84" width="163" height="79" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="104.5" y="132.25" fill="#fff" text-anchor="middle" font-size="25" font-weight="bold">전기차</text>
+                        <rect x="238" y="84" width="163" height="79" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="319.5" y="130.15" fill="#fff" text-anchor="middle" font-size="19" font-weight="bold">양방향 충전기</text>
+                        <rect x="454" y="84" width="163" height="79" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="535.5" y="132.25" fill="#fff" text-anchor="middle" font-size="25" font-weight="bold">전력망</text>
+                        <path d="M189 111 L234 111" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="234,111 222,105 222,117" fill="#158249"/>
+                        <path d="M404 111 L450 111" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="450,111 438,105 438,117" fill="#158249"/>
+                        <path d="M450 138 L404 138" stroke="#f39b39" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="404,138 416,144 416,132" fill="#f39b39"/>
+                        <path d="M234 138 L189 138" stroke="#f39b39" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="189,138 201,144 201,132" fill="#f39b39"/>
+                        <text x="320" y="51" fill="#0a4329" text-anchor="middle" font-size="23" font-weight="bold">전력망 → 차량: 충전</text>
+                        <text x="320" y="206" fill="#0a4329" text-anchor="middle" font-size="23" font-weight="bold">차량 → 전력망: 방전</text>
+                        <text x="320" y="243" fill="#607166" text-anchor="middle" font-size="16" font-weight="normal">차량·충전기·전력망의 연계가 필요</text>
+                    </g>
+                </svg>
+                <div class="info-card-body">
+                    <span class="info-tag">전력 활용</span>
+                    <h2>V2G, 전기차와 전력망 연결</h2>
+                    <p>전기차가 전기를 받는 것뿐 아니라 전력망으로 돌려보내는 기술을 알아봅니다.</p>
+                    <span class="info-link">자세히 보기 →</span>
+                </div>
+            </a>
+            <a class="info-card" href="#article-09">
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="사용 후 배터리를 전문 진단하고 적합하면 재사용 또는 용도 전환, 그렇지 않으면 재활용 및 원료 회수하는 흐름" style="height:190px;width:100%;border:0;border-radius:0;background:#f0f7f2">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="18" y="34" width="133" height="52" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="84.5" y="65.95" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">사용 후 배터리</text>
+                        <path d="M154 60 L185 60" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="185,60 173,54 173,66" fill="#158249"/>
+                        <rect x="189" y="34" width="110" height="52" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="244" y="66.3" fill="#fff" text-anchor="middle" font-size="18" font-weight="bold">성능 진단</text>
+                        <path d="M302 60 L341 60" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="341,60 329,54 329,66" fill="#158249"/>
+                        <rect x="345" y="34" width="125" height="52" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="407.5" y="65.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">재사용·전환</text>
+                        <path d="M473 60 L504 60" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="504,60 492,54 492,66" fill="#158249"/>
+                        <rect x="508" y="34" width="114" height="52" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="565" y="66.3" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">ESS 등</text>
+                        <path d="M244 90 V169 H339" stroke="#f39b39" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <path d="M319 169 L343 169" stroke="#f39b39" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="343,169 331,163 331,175" fill="#f39b39"/>
+                        <rect x="345" y="144" width="125" height="52" rx="10" fill="#f39b39" stroke="#f39b39" stroke-width="2"/>
+                        <text x="407.5" y="176.65" fill="#0a4329" text-anchor="middle" font-size="19" font-weight="bold">재활용</text>
+                        <path d="M473 170 L503 170" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="503,170 491,164 491,176" fill="#158249"/>
+                        <rect x="508" y="144" width="114" height="52" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="565" y="176.3" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">원료 회수</text>
+                        <path d="M565 88 V111 H418 V138" stroke="#527761" stroke-width="3" stroke-dasharray="8 5" fill="none"/>
+                        <text x="294" y="237" fill="#607166" text-anchor="middle" font-size="19" font-weight="normal">상태에 따라 재사용 또는 전문 재활용</text>
+                    </g>
+                </svg>
+                <div class="info-card-body">
+                    <span class="info-tag">자원 순환</span>
+                    <h2>사용 후 배터리의 재사용과 재활용</h2>
+                    <p>전기차에서 사용한 배터리가 새로운 에너지 저장장치나 원료가 되는 과정을 알아봅니다.</p>
+                    <span class="info-link">자세히 보기 →</span>
+                </div>
+            </a>
+            <a class="info-card" href="#article-10">
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="차량 제조, 운행, 수명 종료 전체 단계의 온실가스 배출을 종합하는 전과정 평가 범위" style="height:190px;width:100%;border:0;border-radius:0;background:#f0f7f2">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="30" y="23" width="580" height="42" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="320" y="51.7" fill="#fff" text-anchor="middle" font-size="22" font-weight="bold">전과정 평가의 범위</text>
+                        <rect x="24" y="104" width="180" height="65" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="114" y="144.55" fill="#fff" text-anchor="middle" font-size="23" font-weight="bold">제조</text>
+                        <path d="M208 137 L232 137" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="232,137 220,131 220,143" fill="#158249"/>
+                        <rect x="236" y="104" width="168" height="65" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="320" y="144.55" fill="#fff" text-anchor="middle" font-size="23" font-weight="bold">운행</text>
+                        <path d="M408 137 L432 137" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="432,137 420,131 420,143" fill="#158249"/>
+                        <rect x="436" y="104" width="180" height="65" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="526" y="144.55" fill="#fff" text-anchor="middle" font-size="23" font-weight="bold">수명 종료</text>
+                        <text x="114" y="199" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">원료·배터리 생산</text>
+                        <text x="320" y="199" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">발전·충전·주행</text>
+                        <text x="526" y="199" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">수거·재활용</text>
+                        <text x="320" y="242" fill="#607166" text-anchor="middle" font-size="19" font-weight="normal">각 단계의 온실가스 배출을 함께 비교</text>
+                    </g>
+                </svg>
+                <div class="info-card-body">
+                    <span class="info-tag">환경</span>
+                    <h2>전기차는 정말 친환경적일까?</h2>
+                    <p>전기차의 생산부터 운행과 재활용까지 전과정 환경 영향을 살펴봅니다.</p>
+                    <span class="info-link">자세히 보기 →</span>
+                </div>
+            </a>
         </div>
-        
     </section>
-    
-    
-
 
     <!-- 전기차는 어떤 원리로 움직일까? -->
     <article id="article-01" class="info-article" hidden>
-
         <a class="info-back" href="#list">← 전기차 정보 목록</a>
-
-        <div>
-            <span class="info-tag">기초 상식</span>
-        </div>
-
+        <div><span class="info-tag">기초 상식</span></div>
         <h1>전기차는 어떤 원리로 움직일까?</h1>
         <p class="info-sub">배터리부터 바퀴까지, 전기에너지가 움직임으로 바뀌는 과정</p>
-
         <figure>
             <img class="info-photo" th:src="@{/assets/hero.webp}" src="/assets/hero.webp" alt="외부 충전기에 연결된 전기차">
             <figcaption>전기차 충전 모습 · EVI-ON 기존 이미지</figcaption>
         </figure>
-
         <section class="info-section">
-
             <h2>01. 전기차의 기본 원리</h2>
-
-            <p>
-                배터리 전기차(BEV)는 연료를 태우는 엔진 대신 전기모터로 주행합니다.
-                외부에서 충전한 전기는 고전압 배터리에 저장되고,
-                인버터와 모터를 거쳐 바퀴를 움직이는 힘으로 바뀝니다.
-            </p>
-
+            <p>배터리 전기차(BEV)는 연료를 태우는 엔진 대신 전기모터로 주행합니다. 외부에서 충전한 전기는 고전압 배터리에 저장되고, 인버터와 모터를 거쳐 바퀴를 움직이는 힘으로 바뀝니다.</p>
             <figure>
-
                 <svg class="info-diagram" viewBox="0 0 640 260" role="img" aria-label="전기차 구조 개념도. 하부 배터리에서 인버터와 모터를 거쳐 바퀴에 힘을 전달합니다.">
                     <path d="M42 170 L55 118 137 104 216 43 410 43 487 104 575 125 600 170 600 193 42 193Z" fill="#dcebe2" stroke="#527761" stroke-width="3"/>
                     <path d="M161 105 L228 57 394 57 461 105Z" fill="#fff" stroke="#527761" stroke-width="2"/>
-                   
                     <circle cx="139" cy="190" r="36" fill="#34453e"/>
                     <circle cx="139" cy="190" r="16" fill="#b6c8bc"/>
                     <circle cx="513" cy="190" r="36" fill="#34453e"/>
                     <circle cx="513" cy="190" r="16" fill="#b6c8bc"/>
-
                     <rect x="188" y="153" width="232" height="39" rx="5" fill="#158249"/>
                     <rect x="428" y="111" width="68" height="33" rx="5" fill="#0a4329"/>
                     <rect x="503" y="131" width="62" height="30" rx="5" fill="#417a60"/>
-
                     <path d="M420 172 H449 V145 M496 127 H534 V131 M534 161 V170" fill="none" stroke="#f39b39" stroke-width="5"/>
-
                     <g font-size="15" font-weight="bold" text-anchor="middle" fill="white">
                         <text x="304" y="177">고전압 배터리</text>
                         <text x="462" y="132">인버터</text>
                         <text x="534" y="151">모터</text>
                     </g>
-
                 </svg>
-
-
-                <figcaption>
-                    주요 구동 부품의 위치를 단순화한 개념도 · 실제 배치는 차종별로 다릅니다.
-                </figcaption>
-
+                <figcaption>주요 구동 부품의 위치를 단순화한 개념도 · 실제 배치는 차종별로 다릅니다.</figcaption>
             </figure>
-
-
-            <div class="info-flow">
-                배터리 → 인버터 → 전기모터 → 감속기 → 바퀴
-            </div>
-
+            <div class="info-flow">배터리 → 인버터 → 전기모터 → 감속기 → 바퀴</div>
         </section>
-
-
-
         <section class="info-section">
             <h2>02. 주요 부품의 역할</h2>
             <div class="info-parts">
@@ -188,123 +433,60 @@
                     <strong>고전압 배터리</strong>
                     <p>주행에 필요한 전기에너지를 저장합니다.</p>
                 </div>
-
-
                 <div class="info-part">
                     <strong>인버터</strong>
                     <p>배터리의 직류 전력을 교류 모터용 전력으로 변환하고 제어합니다.</p>
                 </div>
-
                 <div class="info-part">
                     <strong>전기모터</strong>
                     <p>전기에너지를 회전력으로 바꿉니다.</p>
                 </div>
-
                 <div class="info-part">
                     <strong>감속기</strong>
                     <p>모터의 회전속도와 토크를 바퀴에 맞게 전달합니다.</p>
                 </div>
-
                 <div class="info-part">
                     <strong>온보드 충전기(OBC)</strong>
                     <p>교류 충전 시 외부 전력을 배터리 충전에 필요한 직류로 변환합니다.</p>
                 </div>
-
                 <div class="info-part">
                     <strong>열관리 시스템</strong>
                     <p>배터리와 구동 장치의 온도를 적절하게 유지합니다.</p>
                 </div>
-                
-                
-                
-                
-                
             </div>
         </section>
-
-
-
-
         <section class="info-section">
-
             <h2>03. 감속할 때 전기를 회수하는 회생제동</h2>
-
-            <p>
-                전기차는 감속할 때 모터를 발전기처럼 사용해
-                운동에너지 일부를 전기로 바꿀 수 있습니다.
-                회수된 전력은 배터리에 다시 저장되지만,
-                변환 손실과 배터리 상태 때문에
-                모든 에너지를 회수할 수 있는 것은 아닙니다.
-            </p>
-
-            <div class="info-flow">
-                바퀴의 운동에너지 → 모터의 발전 기능 → 배터리
-            </div>
-
+            <p>전기차는 감속할 때 모터를 발전기처럼 사용해 운동에너지 일부를 전기로 바꿀 수 있습니다. 회수된 전력은 배터리에 다시 저장되지만, 변환 손실과 배터리 상태 때문에 모든 에너지를 회수할 수 있는 것은 아닙니다.</p>
+            <div class="info-flow">바퀴의 운동에너지 → 모터의 발전 기능 → 배터리</div>
         </section>
-        
-        
-        
-
         <section class="info-section">
-
             <h2>04. 에너지 효율 비교</h2>
-            <p>
-                미국 에너지부가 2024년 발표한 대표적인 차량의 주행 효율 비교에서는
-                회생제동을 반영한 전기차가 87~91%,
-                가솔린 차량은 약 30%로 제시되었습니다.
-            </p>
-
-
+            <p>미국 에너지부가 2024년 발표한 대표적인 차량의 주행 효율 비교에서는 회생제동을 반영한 전기차가 87~91%, 가솔린 차량은 약 30%로 제시되었습니다.</p>
             <div class="info-chart">
                 <div class="info-chart-row">
                     <div class="info-chart-label">
                         <strong>전기차</strong>
                         <strong>87~91%</strong>
                     </div>
-
-
                     <div class="info-track">
                         <div class="info-fill" style="width:91%;background:linear-gradient(to right,#158249 95.6%,#8ac9a0 95.6%)"></div>
                     </div>
                 </div>
-
-
                 <div class="info-chart-row">
-
                     <div class="info-chart-label">
                         <strong>가솔린 차량</strong>
                         <strong>약 30%</strong>
                     </div>
-
-
-
                     <div class="info-track">
                         <div class="info-fill info-gas" style="width:30%"></div>
                     </div>
-
                 </div>
-                
-
-                <p class="info-sub">
-                    출처: 미국 에너지부 FOTW #1360 (2024.09.16).
-                    차량 내 에너지 이용 효율이며 발전 및 충전 과정 전체의 효율은 아닙니다.
-                    주행 조건에 따라 달라집니다.
-                </p>
-
-
-
+                <p class="info-sub">출처: 미국 에너지부 FOTW #1360 (2024.09.16). 차량 내 에너지 이용 효율이며 발전 및 충전 과정 전체의 효율은 아닙니다. 주행 조건에 따라 달라집니다.</p>
             </div>
         </section>
-
-
-
-
-
         <section class="info-section">
-
             <h2>05. 내연기관차와 무엇이 다를까?</h2>
-
             <table class="info-table">
                 <thead>
                     <tr>
@@ -313,129 +495,1079 @@
                         <th>가솔린 자동차</th>
                     </tr>
                 </thead>
-
-
-
                 <tbody>
                     <tr>
                         <td>에너지 공급</td>
                         <td>외부 충전</td>
                         <td>연료 주유</td>
                     </tr>
-
                     <tr>
                         <td>동력 장치</td>
                         <td>전기모터</td>
                         <td>내연기관</td>
                     </tr>
-
                     <tr>
                         <td>감속 에너지</td>
                         <td>일부 전력으로 회수</td>
                         <td>일반적으로 열로 소모</td>
                     </tr>
-
                     <tr>
                         <td>주행 중 배기관 배출</td>
                         <td>없음</td>
                         <td>있음</td>
                     </tr>
                 </tbody>
-
-
-
             </table>
         </section>
-        
-        
-        
-        
-
-        <p class="info-summary">
-            <strong>핵심 정리:</strong>
-            전기차는 배터리에 저장된 에너지를 전기모터의 회전력으로 바꾸어 움직이며,
-            감속 시 에너지 일부를 회수할 수 있습니다.
-        </p>
-
-
+        <p class="info-summary"><strong>핵심 정리:</strong> 전기차는 배터리에 저장된 에너지를 전기모터의 회전력으로 바꾸어 움직이며, 감속 시 에너지 일부를 회수할 수 있습니다.</p>
         <section class="info-sources">
-
-
+            <h2>참고 자료</h2>
+            <p><a href="https://afdc.energy.gov/vehicles/how-do-all-electric-cars-work" target="_blank" rel="noopener noreferrer">미국 에너지부 AFDC — 전기차 작동 원리</a></p>
+            <p><a href="https://ownersmanual.hyundai.com/full_webhelp/NE1/2024/en_US/id159fb8afb4f.html" target="_blank" rel="noopener noreferrer">현대자동차 사용설명서 — 주요 구성 요소</a></p>
+            <p><a href="https://www.energy.gov/cmei/vehicles/articles/fotw-1360-sept-16-2024-typical-ev-87-91-efficient-compared-30-conventional" target="_blank" rel="noopener noreferrer">미국 에너지부 — 전기차 에너지 효율 비교</a></p>
+        </section>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+    </article>
+    <!-- 02. BEV, HEV, PHEV, FCEV의 차이 -->
+    <article id="article-02" class="info-article" hidden>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+        <div>
+            <span class="info-tag">기초 상식</span>
+        </div>
+        <h1>BEV, HEV, PHEV, FCEV의 차이</h1>
+        <p class="info-sub">전기에너지를 쓰는 네 가지 차량, 무엇이 다를까요?</p>
+        <section class="info-section">
+            <h2>01. 전기모터를 쓰는 차량도 방식이 다릅니다</h2>
+            <p>전동화 차량은 전기를 이용해 바퀴를 움직이는 차량을 뜻합니다. 하지만 전기를 어떻게 얻는지, 내연기관을 사용하는지, 외부에서 충전할 수 있는지에 따라 종류가 달라집니다.</p>
+            <figure>
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="네 가지 전동화 차량의 에너지 공급원과 구동 방식 비교: BEV, HEV, PHEV, FCEV">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <text x="57" y="45" fill="#0a4329" text-anchor="middle" font-size="20" font-weight="bold">BEV</text>
+                        <rect x="112" y="16" width="126" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="175" y="42.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">외부 충전</text>
+                        <path d="M241 37 L270 37" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="270,37 258,31 258,43" fill="#158249"/>
+                        <rect x="275" y="16" width="151" height="42" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="350.5" y="42.95" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">배터리</text>
+                        <path d="M430 37 L457 37" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="457,37 445,31 445,43" fill="#158249"/>
+                        <rect x="461" y="16" width="157" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="539.5" y="42.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">모터</text>
+                        <text x="57" y="107" fill="#0a4329" text-anchor="middle" font-size="20" font-weight="bold">HEV</text>
+                        <rect x="112" y="78" width="126" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="175" y="104.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">연료 주유</text>
+                        <path d="M241 99 L270 99" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="270,99 258,93 258,105" fill="#158249"/>
+                        <rect x="275" y="78" width="151" height="42" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="350.5" y="104.95" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">엔진·배터리</text>
+                        <path d="M430 99 L457 99" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="457,99 445,93 445,105" fill="#158249"/>
+                        <rect x="461" y="78" width="157" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="539.5" y="104.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">구동계</text>
+                        <text x="57" y="169" fill="#0a4329" text-anchor="middle" font-size="20" font-weight="bold">PHEV</text>
+                        <rect x="112" y="140" width="126" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="175" y="166.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">충전·주유</text>
+                        <path d="M241 161 L270 161" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="270,161 258,155 258,167" fill="#158249"/>
+                        <rect x="275" y="140" width="151" height="42" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="350.5" y="166.95" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">엔진·배터리</text>
+                        <path d="M430 161 L457 161" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="457,161 445,155 445,167" fill="#158249"/>
+                        <rect x="461" y="140" width="157" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="539.5" y="166.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">구동계</text>
+                        <text x="57" y="231" fill="#0a4329" text-anchor="middle" font-size="20" font-weight="bold">FCEV</text>
+                        <rect x="112" y="202" width="126" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="175" y="228.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">수소 충전</text>
+                        <path d="M241 223 L270 223" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="270,223 258,217 258,229" fill="#158249"/>
+                        <rect x="275" y="202" width="151" height="42" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="350.5" y="228.95" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">연료전지</text>
+                        <path d="M430 223 L457 223" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="457,223 445,217 445,229" fill="#158249"/>
+                        <rect x="461" y="202" width="157" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="539.5" y="228.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">모터</text>
+                    </g>
+                </svg>
+                <figcaption>에너지 공급 방식과 주요 구동 장치를 단순화한 비교 개념도입니다.</figcaption>
+            </figure>
+        </section>
+        <section class="info-section">
+            <h2>02. 네 가지 차량의 특징</h2>
+            <div class="info-parts">
+                <div class="info-part">
+                    <strong>BEV · 배터리 전기차</strong>
+                    <p>외부에서 충전한 전기를 배터리에 저장하고 전기모터만으로 주행합니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>HEV · 하이브리드</strong>
+                    <p>내연기관과 전기모터를 함께 사용합니다. 일반적인 HEV는 플러그 충전을 하지 않으며 감속 에너지와 엔진을 이용해 배터리를 충전합니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>PHEV · 플러그인 하이브리드</strong>
+                    <p>외부 충전이 가능하며 전기모터와 내연기관을 모두 갖춥니다. 충전량과 주행 조건에 따라 전기 주행 또는 엔진을 활용합니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>FCEV · 수소전기차</strong>
+                    <p>수소와 산소의 반응으로 연료전지에서 전기를 만들고 모터로 주행합니다. 보조 배터리는 회생제동 등에도 사용됩니다.</p>
+                </div>
+            </div>
+        </section>
+        <section class="info-section">
+            <h2>03. 한눈에 비교하기</h2>
+            <div style="overflow-x:auto" tabindex="0" aria-label="전기차 유형 비교표. 작은 화면에서는 좌우로 스크롤하세요.">
+                <table class="info-table" style="min-width:510px">
+                    <thead>
+                        <tr>
+                            <th scope="col">구분</th>
+                            <th scope="col">BEV</th>
+                            <th scope="col">HEV</th>
+                            <th scope="col">PHEV</th>
+                            <th scope="col">FCEV</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <th scope="row">에너지 공급</th>
+                            <td>전기 충전</td>
+                            <td>연료 주유</td>
+                            <td>전기 충전·주유</td>
+                            <td>수소 충전</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">외부 플러그 충전</th>
+                            <td>가능</td>
+                            <td>일반적으로 불가</td>
+                            <td>가능</td>
+                            <td>일반적으로 불가</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">내연기관</th>
+                            <td>없음</td>
+                            <td>있음</td>
+                            <td>있음</td>
+                            <td>없음</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">주요 구동</th>
+                            <td>모터</td>
+                            <td>엔진·모터*</td>
+                            <td>엔진·모터*</td>
+                            <td>모터</td>
+                        </tr>
+                        <tr>
+                            <th scope="row">주행 중 배기관 배출</th>
+                            <td>없음</td>
+                            <td>있음</td>
+                            <td>엔진 작동 시 있음</td>
+                            <td>물 중심</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>* HEV와 PHEV는 직렬식, 병렬식 등 설계에 따라 구동 조합이 다릅니다.</p>
+        </section>
+        <section class="info-section">
+            <h2>04. 어떤 환경에 어울릴까?</h2>
+            <p>충전이 편리한 환경이라면 BEV가 유용할 수 있고, 주유와 전기 주행을 함께 고려한다면 HEV나 PHEV를 살펴볼 수 있습니다. FCEV는 수소 충전소의 접근성이 중요한 요소입니다. 주행거리, 충전·주유 인프라, 사용 목적을 함께 비교하는 것이 좋습니다.</p>
+        </section>
+        <p class="info-summary">
+            <strong>핵심 정리:</strong> BEV는 배터리 전기, HEV는 엔진과 모터, PHEV는 외부 충전 가능한 하이브리드, FCEV는 수소로 만든 전기로 주행하는 차량입니다.</p>
+        <section class="info-sources">
             <h2>참고 자료</h2>
             <p>
-                <a href="https://afdc.energy.gov/vehicles/how-do-all-electric-cars-work" target="_blank" rel="noopener noreferrer">
-                    미국 에너지부 AFDC — 전기차 작동 원리
-                </a>
+                <a href="https://afdc.energy.gov/vehicles/electric?fuel=electric" target="_blank" rel="noopener noreferrer">미국 에너지부 AFDC — 전기차 종류</a>
             </p>
-
             <p>
-                <a href="https://ownersmanual.hyundai.com/full_webhelp/NE1/2024/en_US/id159fb8afb4f.html" target="_blank" rel="noopener noreferrer">
-                    현대자동차 사용설명서 — 주요 구성 요소
-                </a>
-            </p>
-
-            <p>
-                <a href="https://www.energy.gov/cmei/vehicles/articles/fotw-1360-sept-16-2024-typical-ev-87-91-efficient-compared-30-conventional" target="_blank" rel="noopener noreferrer">
-                    미국 에너지부 — 전기차 에너지 효율 비교
-                </a>
-                
-                
-                
-                
+                <a href="https://afdc.energy.gov/vehicles/how-do-fuel-cell-electric-cars-work" target="_blank" rel="noopener noreferrer">미국 에너지부 AFDC — 수소전기차 작동 원리</a>
             </p>
         </section>
-        
-        
-
         <a class="info-back" href="#list">← 전기차 정보 목록</a>
-
+    </article>
+    <!-- 03. LFP와 NCM 배터리, 무엇이 다를까? -->
+    <article id="article-03" class="info-article" hidden>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+        <div>
+            <span class="info-tag">배터리</span>
+        </div>
+        <h1>LFP와 NCM 배터리, 무엇이 다를까?</h1>
+        <p class="info-sub">리튬이온 배터리의 서로 다른 양극재와 특성</p>
+        <section class="info-section">
+            <h2>01. 같은 리튬이온 배터리, 다른 양극재</h2>
+            <p>LFP는 리튬인산철(LiFePO₄) 계열, NCM은 니켈·코발트·망간을 포함하는 리튬 금속 산화물 계열의 양극재를 사용하는 배터리입니다. 같은 계열이라도 셀 구조, 소재 배합과 팩 설계에 따라 실제 성능이 달라집니다.</p>
+            <figure>
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="LFP의 철·인산 계열 양극재와 NCM의 니켈·코발트·망간 계열 양극재 비교">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="22" y="18" width="288" height="42" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="166" y="47.4" fill="#fff" text-anchor="middle" font-size="24" font-weight="bold">LFP</text>
+                        <rect x="330" y="18" width="288" height="42" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="474" y="47.4" fill="#fff" text-anchor="middle" font-size="24" font-weight="bold">NCM (NMC)</text>
+                        <circle cx="76" cy="123" r="37" fill="#d8eadf" stroke="#527761" stroke-width="2"/>
+                        <text x="76" y="130" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">Li</text>
+                        <circle cx="166" cy="123" r="37" fill="#a7cfb6" stroke="#527761" stroke-width="2"/>
+                        <text x="166" y="130" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">Fe</text>
+                        <circle cx="256" cy="123" r="37" fill="#bddfc8" stroke="#527761" stroke-width="2"/>
+                        <text x="256" y="130" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">P</text>
+                        <circle cx="385" cy="123" r="37" fill="#a8c6d6" stroke="#527761" stroke-width="2"/>
+                        <text x="385" y="130" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">Ni</text>
+                        <circle cx="474" cy="123" r="37" fill="#c0d3e0" stroke="#527761" stroke-width="2"/>
+                        <text x="474" y="130" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">Co</text>
+                        <circle cx="563" cy="123" r="37" fill="#b2c7bb" stroke="#527761" stroke-width="2"/>
+                        <text x="563" y="130" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">Mn</text>
+                        <text x="166" y="202" fill="#0a4329" text-anchor="middle" font-size="20" font-weight="bold">리튬·철·인산 계열</text>
+                        <text x="474" y="202" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">니켈·코발트·망간 계열</text>
+                        <text x="320" y="246" fill="#607166" text-anchor="middle" font-size="18" font-weight="normal">서로 다른 양극재를 쓰는 리튬이온 배터리</text>
+                    </g>
+                </svg>
+                <figcaption>주요 양극재 성분을 단순화한 그림입니다. 양쪽 모두 리튬을 포함하며 모든 원소나 화학식 비율을 표시한 것은 아닙니다.</figcaption>
+            </figure>
+        </section>
+        <section class="info-section">
+            <h2>02. 두 배터리의 대표적인 특성</h2>
+            <table class="info-table">
+                <thead>
+                    <tr>
+                        <th scope="col">특성</th>
+                        <th scope="col">LFP</th>
+                        <th scope="col">NCM</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">비용</th>
+                        <td>일반적으로 소재 비용이 낮은 편</td>
+                        <td>니켈·코발트 등 소재 가격 영향</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">에너지 밀도</th>
+                        <td>상대적으로 낮은 편</td>
+                        <td>상대적으로 높은 편</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">저온 성능</th>
+                        <td>저온에서 성능 저하가 더 크게 나타날 수 있음</td>
+                        <td>상대적 장점이 있는 경우가 많음</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">적용</th>
+                        <td>실용성·비용 중심 설계에 활용</td>
+                        <td>높은 에너지 밀도가 중요한 설계에 활용</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">수명·안전</th>
+                        <td>셀·팩 설계와 운용 조건에 따라 달라짐</td>
+                        <td>셀·팩 설계와 운용 조건에 따라 달라짐</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>어느 배터리든 충전·방전 관리와 냉각 시스템, 충돌 보호 설계가 중요합니다. 양극재 종류만으로 안전성이나 배터리 수명을 단정할 수 없습니다.</p>
+        </section>
+        <section class="info-section">
+            <h2>03. 에너지 밀도 비교 예시</h2>
+            <p>IEA의 2025년 보고서는 NMC 팩과 비교해 LFP 팩의 중량당 에너지 밀도가 약 20%, 부피당 에너지 밀도가 약 33% 낮다고 설명합니다. 이를 NMC를 100으로 놓은 상대값으로 표시하면 다음과 같습니다.</p>
+            <div class="info-chart">
+                <div class="info-chart-row">
+                    <div class="info-chart-label">
+                        <strong>NCM · 중량 기준</strong>
+                        <strong>100</strong>
+                    </div>
+                    <div class="info-track">
+                        <div class="info-fill" style="width:100%;background:#0a4329">
+                        </div>
+                    </div>
+                </div>
+                <div class="info-chart-row">
+                    <div class="info-chart-label">
+                        <strong>LFP · 중량 기준</strong>
+                        <strong>약 80</strong>
+                    </div>
+                    <div class="info-track">
+                        <div class="info-fill" style="width:80%;background:#158249">
+                        </div>
+                    </div>
+                </div>
+                <div class="info-chart-row">
+                    <div class="info-chart-label">
+                        <strong>NCM · 부피 기준</strong>
+                        <strong>100</strong>
+                    </div>
+                    <div class="info-track">
+                        <div class="info-fill" style="width:100%;background:#0a4329">
+                        </div>
+                    </div>
+                </div>
+                <div class="info-chart-row">
+                    <div class="info-chart-label">
+                        <strong>LFP · 부피 기준</strong>
+                        <strong>약 67</strong>
+                    </div>
+                    <div class="info-track">
+                        <div class="info-fill" style="width:67%;background:#158249">
+                        </div>
+                    </div>
+                </div>
+                <p class="info-sub">IEA Global EV Outlook 2025의 팩 단위 설명을 상대 지수로 표현한 예시입니다. Wh/kg, Wh/L 실측값 또는 모든 차종의 고정 비율은 아닙니다.</p>
+            </div>
+        </section>
+        <section class="info-section">
+            <h2>04. 사용할 때 알아둘 점</h2>
+            <p>배터리 종류에 따라 충전 권장 범위와 온도에 대한 관리 방식이 다를 수 있습니다. 다만 모든 차량에 동일한 충전 습관을 적용할 수는 없습니다. 제조사 사용설명서에 표시된 충전 안내를 우선하세요.</p>
+        </section>
+        <p class="info-summary">
+            <strong>핵심 정리:</strong> LFP는 비용 측면에서, NCM은 에너지 밀도 측면에서 대표적인 장점이 있으며 실제 차량의 성능은 배터리 설계와 사용 환경에 따라 달라집니다.</p>
+        <section class="info-sources">
+            <h2>참고 자료</h2>
+            <p>
+                <a href="https://www.iea.org/reports/global-ev-outlook-2025/electric-vehicle-batteries" target="_blank" rel="noopener noreferrer">IEA — Global EV Outlook 2025, Electric vehicle batteries</a>
+            </p>
+            <p>
+                <a href="https://afdc.energy.gov/vehicles/electric-batteries" target="_blank" rel="noopener noreferrer">미국 에너지부 AFDC — 전기차 배터리</a>
+            </p>
+        </section>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+    </article>
+    <!-- 04. BMS란 무엇일까? -->
+    <article id="article-04" class="info-article" hidden>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+        <div>
+            <span class="info-tag">배터리</span>
+        </div>
+        <h1>BMS란 무엇일까?</h1>
+        <p class="info-sub">배터리의 상태를 읽고, 적절하게 사용할 수 있도록 돕는 시스템</p>
+        <section class="info-section">
+            <h2>01. BMS의 기본 원리</h2>
+            <p>BMS(Battery Management System)는 배터리 관리 시스템입니다. 여러 개의 셀로 이루어진 배터리는 전압과 온도가 서로 다를 수 있습니다. BMS는 측정값을 활용해 상태를 추정하고 적절한 충전 및 방전 조건을 관리합니다.</p>
+            <figure>
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="배터리 셀과 센서의 정보가 BMS로 전달되고 충방전, 셀 밸런싱, 열관리 및 이상 상태에 활용되는 개념도">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="31" y="22" width="202" height="53" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="132" y="55.85" fill="#fff" text-anchor="middle" font-size="21" font-weight="bold">배터리 셀·모듈</text>
+                        <rect x="31" y="109" width="202" height="53" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="132" y="142.5" fill="#0a4329" text-anchor="middle" font-size="20" font-weight="bold">전압·전류·온도</text>
+                        <path d="M132 76 L132 104" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="132,104 138,92 126,92" fill="#158249"/>
+                        <path d="M237 135 L269 135" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="269,135 257,129 257,141" fill="#158249"/>
+                        <rect x="274" y="97" width="132" height="76" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="340" y="144.45" fill="#fff" text-anchor="middle" font-size="27" font-weight="bold">BMS</text>
+                        <path d="M409 135 L442 135" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="442,135 430,129 430,141" fill="#158249"/>
+                        <rect x="447" y="18" width="165" height="51" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="529.5" y="49.8" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">충·방전 관리</text>
+                        <rect x="447" y="83" width="165" height="51" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="529.5" y="114.8" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">셀 밸런싱</text>
+                        <rect x="447" y="148" width="165" height="51" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="529.5" y="179.8" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">열관리 연계</text>
+                        <rect x="447" y="213" width="165" height="42" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="529.5" y="239.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">이상 상태 알림</text>
+                        <path d="M433 43 V233 M433 43 H443 M433 108 H443 M433 173 H443 M433 233 H443" fill="none" stroke="#158249" stroke-width="3"/>
+                        <text x="340" y="205" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">SOC · SOH 추정</text>
+                    </g>
+                </svg>
+                <figcaption>BMS는 센서 정보와 배터리 상태를 바탕으로 제어 및 다른 차량 시스템과의 연계를 수행합니다.</figcaption>
+            </figure>
+        </section>
+        <section class="info-section">
+            <h2>02. BMS가 수행하는 주요 기능</h2>
+            <div class="info-parts">
+                <div class="info-part">
+                    <strong>전압과 전류 감시</strong>
+                    <p>셀과 배터리 팩의 전기적 상태를 측정합니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>온도 감시</strong>
+                    <p>배터리 온도를 확인하고 필요에 따라 열관리 시스템과 연계합니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>셀 밸런싱</strong>
+                    <p>셀 사이의 충전 상태 편차를 완화하도록 관리합니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>충전·방전 제한</strong>
+                    <p>배터리 상태에 따라 허용 전력이나 충전·방전 조건을 제한할 수 있습니다.</p>
+                </div>
+            </div>
+        </section>
+        <section class="info-section">
+            <h2>03. SOC와 SOH는 무엇일까?</h2>
+            <table class="info-table">
+                <thead>
+                    <tr>
+                        <th scope="col">구분</th>
+                        <th scope="col">의미</th>
+                        <th scope="col">쉽게 이해하면</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">SOC</th>
+                        <td>State of Charge · 현재 충전 상태</td>
+                        <td>지금 배터리의 남은 충전량을 나타내는 추정값</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">SOH</th>
+                        <td>State of Health · 배터리 건강 상태</td>
+                        <td>초기 또는 기준 상태 대비 배터리 성능 수준을 나타내는 지표</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>SOC는 주행 중 자주 변하지만 SOH는 사용 기간과 조건에 따른 성능 변화를 반영합니다. 두 값은 측정 데이터와 모델을 바탕으로 추정되며 표시 방식은 차종마다 다를 수 있습니다.</p>
+        </section>
+        <section class="info-section">
+            <h2>04. BMS만으로 모든 위험을 막을 수 있을까?</h2>
+            <p>BMS는 안전한 운용을 돕는 중요한 장치지만 배터리 자체의 물리적 손상이나 모든 고장을 방지하는 것은 아닙니다. 배터리 보호 구조, 열관리, 제조 품질과 사용 조건도 중요합니다.</p>
+        </section>
+        <p class="info-summary">
+            <strong>핵심 정리:</strong> BMS는 배터리의 전압, 전류, 온도와 충전 상태 등을 관리해 배터리를 적절하게 사용할 수 있도록 돕는 시스템입니다.</p>
+        <section class="info-sources">
+            <h2>참고 자료</h2>
+            <p>
+                <a href="https://publications.anl.gov/anlpubs/2022/07/176234.pdf#page=100" target="_blank" rel="noopener noreferrer">미국 아르곤 국립연구소 — BatPaC 보고서, 7장 Battery Management System</a>
+            </p>
+            <p>
+                <a href="https://afdc.energy.gov/vehicles/electric-batteries" target="_blank" rel="noopener noreferrer">미국 에너지부 AFDC — 전기차 배터리</a>
+            </p>
+        </section>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+    </article>
+    <!-- 05. 400V와 800V 충전 시스템 -->
+    <article id="article-05" class="info-article" hidden>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+        <div>
+            <span class="info-tag">충전 기술</span>
+        </div>
+        <h1>400V와 800V 충전 시스템</h1>
+        <p class="info-sub">전압, 전류, 전력으로 이해하는 전기차 충전 기술</p>
+        <section class="info-section">
+            <h2>01. 400V와 800V의 의미</h2>
+            <p>전기차의 400V, 800V 같은 표현은 고전압 시스템의 대략적인 전압 등급을 뜻합니다. 실제 배터리 전압은 충전량, 설계, 운용 상태에 따라 변합니다. 전력은 전압과 전류의 곱으로 계산할 수 있습니다.</p>
+            <div class="info-flow">전력(W) = 전압(V) × 전류(A)</div>
+        </section>
+        <section class="info-section">
+            <h2>02. 같은 전력에서 전류 비교</h2>
+            <p>이해를 위해 충전 전력이 200kW이고 전압이 정확히 400V 또는 800V라고 가정해 보겠습니다.</p>
+            <figure>
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="200킬로와트의 같은 전력일 때 400볼트는 500암페어, 800볼트는 250암페어의 전류가 필요한 계산 예시">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="26" y="16" width="284" height="46" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="168" y="47.4" fill="#fff" text-anchor="middle" font-size="24" font-weight="bold">400V 시스템</text>
+                        <rect x="330" y="16" width="284" height="46" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="472" y="47.4" fill="#fff" text-anchor="middle" font-size="24" font-weight="bold">800V 시스템</text>
+                        <text x="168" y="96" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">전류 500A</text>
+                        <text x="472" y="96" fill="#0a4329" text-anchor="middle" font-size="25" font-weight="bold">전류 250A</text>
+                        <rect x="50" y="111" width="236" height="38" rx="7" fill="#e0e9e2"/>
+                        <rect x="50" y="111" width="236" height="38" rx="7" fill="#0a4329"/>
+                        <rect x="354" y="111" width="236" height="38" rx="7" fill="#e0e9e2"/>
+                        <rect x="354" y="111" width="118" height="38" rx="7" fill="#158249"/>
+                        <rect x="51" y="174" width="234" height="50" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="168" y="207.4" fill="#0a4329" text-anchor="middle" font-size="24" font-weight="bold">200kW</text>
+                        <rect x="355" y="174" width="234" height="50" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="472" y="207.4" fill="#0a4329" text-anchor="middle" font-size="24" font-weight="bold">200kW</text>
+                        <text x="320" y="251" fill="#607166" text-anchor="middle" font-size="19" font-weight="normal">같은 전력일 때 필요한 전류의 예시</text>
+                    </g>
+                </svg>
+                <figcaption>200kW의 동일 전력 조건에서 계산한 예시이며 실제 충전기의 출력이나 충전 시간은 아닙니다.</figcaption>
+            </figure>
+            <table class="info-table">
+                <thead>
+                    <tr>
+                        <th scope="col">조건</th>
+                        <th scope="col">400V</th>
+                        <th scope="col">800V</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">가정한 전력</th>
+                        <td>200kW</td>
+                        <td>200kW</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">필요 전류</th>
+                        <td>500A</td>
+                        <td>250A</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">같은 저항에서 전류에 따른 손실</th>
+                        <td>기준 100%</td>
+                        <td>25%</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>전류가 절반이면 같은 저항의 도체에서 발생하는 I²R 손실은 1/4이 됩니다. 이는 특정 저항성 손실의 이론적 비교이며, 차량 전체의 손실이나 효율이 4배 개선된다는 의미는 아닙니다.</p>
+        </section>
+        <section class="info-section">
+            <h2>03. 충전 속도가 무조건 두 배가 될까?</h2>
+            <p>높은 전압 시스템은 큰 전력을 상대적으로 낮은 전류로 전달할 수 있어 고출력 충전 설계에 유리할 수 있습니다. 다만 충전기의 지원 범위, 차량의 허용 전력, 배터리 온도와 충전량에 따라 실제 충전 속도는 달라집니다.</p>
+            <div class="info-parts">
+                <div class="info-part">
+                    <strong>충전기</strong>
+                    <p>지원 전압과 최대 전류 및 출력을 확인해야 합니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>차량</strong>
+                    <p>최대 충전 능력과 배터리 상태가 충전 속도를 제한할 수 있습니다.</p>
+                </div>
+            </div>
+        </section>
+        <section class="info-section">
+            <h2>04. 400V 충전기와 800V 차량</h2>
+            <p>현대자동차그룹의 E-GMP는 400V 및 800V 충전을 지원하는 멀티 충전 시스템의 사례입니다. 모든 800V 차량이 동일한 방식으로 낮은 전압의 충전기와 호환되는 것은 아니므로 차량별 사양을 확인해야 합니다.</p>
+        </section>
+        <p class="info-summary">
+            <strong>핵심 정리:</strong> 800V 시스템은 동일 전력에서 전류를 줄일 수 있지만 실제 충전 시간은 차량, 충전기, 배터리 조건에 따라 결정됩니다.</p>
+        <section class="info-sources">
+            <h2>참고 자료</h2>
+            <p>
+                <a href="https://www.hyundaimotorgroup.com/ko/story/CONT0000000000089036" target="_blank" rel="noopener noreferrer">현대자동차그룹 — 전기차 전용 플랫폼 E-GMP의 5가지 핵심 장점</a>
+            </p>
+            <p>
+                <a href="https://www.hyundaimotorgroup.com/ko/story/CONT0000000000088945" target="_blank" rel="noopener noreferrer">현대자동차그룹 — E-GMP 기술 Q&amp;A</a>
+            </p>
+        </section>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+    </article>
+    <!-- 06. 전기차 인버터의 역할 -->
+    <article id="article-06" class="info-article" hidden>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+        <div>
+            <span class="info-tag">구동 기술</span>
+        </div>
+        <h1>전기차 인버터의 역할</h1>
+        <p class="info-sub">직류 전력을 모터가 사용할 수 있는 교류 전력으로</p>
+        <section class="info-section">
+            <h2>01. 직류와 교류</h2>
+            <p>배터리는 직류(DC) 전기를 저장하고 공급합니다. 전기차에 흔히 사용되는 교류 모터에는 제어된 교류(AC) 전력이 필요합니다. 인버터는 전력 반도체를 활용해 전기의 흐름을 변환하고 모터 구동을 제어합니다.</p>
+            <figure>
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="배터리 직류 전력을 인버터가 모터용 교류로 제어하고 감속 시 반대 방향으로 에너지를 회수하는 개념도">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="28" y="24" width="160" height="52" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="108" y="58.05" fill="#fff" text-anchor="middle" font-size="23" font-weight="bold">배터리</text>
+                        <rect x="240" y="24" width="160" height="52" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="320" y="58.05" fill="#fff" text-anchor="middle" font-size="23" font-weight="bold">인버터</text>
+                        <rect x="452" y="24" width="160" height="52" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="532" y="58.05" fill="#fff" text-anchor="middle" font-size="23" font-weight="bold">AC 모터</text>
+                        <path d="M192 50 L236 50" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="236,50 224,44 224,56" fill="#158249"/>
+                        <path d="M403 50 L448 50" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="448,50 436,44 436,56" fill="#158249"/>
+                        <text x="214" y="19" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">DC</text>
+                        <text x="425" y="19" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">AC</text>
+                        <path d="M55 151 H167 M55 174 H167" stroke="#158249" stroke-width="5" fill="none"/>
+                        <path d="M455 163 C466 110 485 110 503 163 S538 216 556 163 S590 110 607 163" stroke="#158249" stroke-width="5" fill="none"/>
+                        <text x="110" y="210" fill="#0a4329" text-anchor="middle" font-size="19" font-weight="bold">직류 (DC)</text>
+                        <text x="530" y="222" fill="#0a4329" text-anchor="middle" font-size="19" font-weight="bold">교류 (AC)</text>
+                        <path d="M449 235 L195 235" stroke="#f39b39" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="195,235 207,241 207,229" fill="#f39b39"/>
+                        <text x="320" y="258" fill="#607166" text-anchor="middle" font-size="17" font-weight="normal">회생제동 시 에너지 회수 방향</text>
+                    </g>
+                </svg>
+                <figcaption>직류와 교류의 파형 및 에너지 흐름을 단순화했습니다. 실제 모터 구동 전압은 제어 방식에 따라 달라집니다.</figcaption>
+            </figure>
+        </section>
+        <section class="info-section">
+            <h2>02. 가속과 회생제동</h2>
+            <div class="info-parts">
+                <div class="info-part">
+                    <strong>가속할 때</strong>
+                    <p>배터리에서 받은 전력을 모터가 사용할 수 있도록 변환하고 모터의 토크와 회전속도를 제어합니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>감속할 때</strong>
+                    <p>모터가 발전기 역할을 수행할 때 전력변환 장치가 에너지 일부를 배터리로 회수하도록 제어합니다.</p>
+                </div>
+            </div>
+            <div class="info-flow">주행: 배터리 → 인버터 → 모터 / 회생제동: 모터 → 전력변환 → 배터리</div>
+        </section>
+        <section class="info-section">
+            <h2>03. 인버터와 다른 전력변환 장치의 차이</h2>
+            <table class="info-table">
+                <thead>
+                    <tr>
+                        <th scope="col">장치</th>
+                        <th scope="col">주요 역할</th>
+                        <th scope="col">대표적인 상황</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">인버터</th>
+                        <td>DC와 모터용 AC 사이의 전력 변환 및 제어</td>
+                        <td>주행, 회생제동</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">OBC(온보드 충전기)</th>
+                        <td>외부 AC를 배터리 충전용 DC로 변환</td>
+                        <td>AC 충전</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">DC/DC 컨버터</th>
+                        <td>직류 전압을 다른 직류 전압으로 변환</td>
+                        <td>저전압 보조 시스템 전원 공급</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>차량 아키텍처에 따라 여러 기능이 통합되거나 다른 방식으로 구현될 수 있습니다.</p>
+        </section>
+        <section class="info-section">
+            <h2>04. 전기차 성능에 중요한 이유</h2>
+            <p>전력 변환 과정에서 발생하는 에너지 손실과 열을 줄이고 모터를 정밀하게 제어하는 기술은 전기차의 효율, 구동 특성, 열관리와 관련됩니다. 따라서 인버터는 단순한 전기 변환 장치 이상의 역할을 합니다.</p>
+        </section>
+        <p class="info-summary">
+            <strong>핵심 정리:</strong> 인버터는 배터리 전력을 모터에 맞게 변환하고 모터의 구동 및 회생제동을 제어하는 핵심 전력전자 장치입니다.</p>
+        <section class="info-sources">
+            <h2>참고 자료</h2>
+            <p>
+                <a href="https://www.energy.gov/cmei/vehicles/power-electronics-research-and-development" target="_blank" rel="noopener noreferrer">미국 에너지부 — Power Electronics Research and Development</a>
+            </p>
+            <p>
+                <a href="https://afdc.energy.gov/vehicles/how-do-all-electric-cars-work" target="_blank" rel="noopener noreferrer">미국 에너지부 AFDC — 배터리 전기차의 구성 요소</a>
+            </p>
+        </section>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+    </article>
+    <!-- 07. V2L, 움직이는 전원 공급 장치 -->
+    <article id="article-07" class="info-article" hidden>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+        <div>
+            <span class="info-tag">전력 활용</span>
+        </div>
+        <h1>V2L, 움직이는 전원 공급 장치</h1>
+        <p class="info-sub">Vehicle to Load — 자동차에서 전자기기로</p>
+        <section class="info-section">
+            <h2>01. V2L이란?</h2>
+            <p>V2L(Vehicle to Load)은 지원 차량의 배터리에 저장된 전력을 외부 전기제품에 공급하는 기능입니다. 차량의 전력을 이용해 캠핑, 야외 활동 등에서 전자기기를 사용할 수 있습니다.</p>
+            <figure>
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="전기차의 저장 전력이 V2L 기능을 통해 외부 전기제품에 공급되는 개념도">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <path d="M35 140 L51 97 L105 86 L146 51 H263 L318 99 L346 114 L358 140 V173 H35Z" fill="#dcebe2" stroke="#527761" stroke-width="3"/>
+                        <path d="M119 89 L157 60 H254 L286 89Z" fill="white" stroke="#527761" stroke-width="2"/>
+                        <circle cx="99" cy="172" r="26" fill="#34453e"/>
+                        <circle cx="298" cy="172" r="26" fill="#34453e"/>
+                        <rect x="132" y="126" width="138" height="36" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="201" y="150.3" fill="#fff" text-anchor="middle" font-size="18" font-weight="bold">배터리</text>
+                        <path d="M358 132 L400 132" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="400,132 388,126 388,138" fill="#158249"/>
+                        <rect x="404" y="104" width="71" height="56" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="439.5" y="139" fill="#fff" text-anchor="middle" font-size="20" font-weight="bold">V2L</text>
+                        <path d="M478 132 L521 132" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="521,132 509,126 509,138" fill="#158249"/>
+                        <rect x="524" y="30" width="91" height="51" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="569.5" y="61.1" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">노트북</text>
+                        <rect x="524" y="107" width="91" height="51" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="569.5" y="138.8" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">조명</text>
+                        <rect x="524" y="184" width="91" height="51" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="569.5" y="215.1" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">전기제품</text>
+                        <path d="M511 55 V209 M511 55 H523 M511 132 H523 M511 209 H523" fill="none" stroke="#158249" stroke-width="3"/>
+                        <text x="205" y="232" fill="#607166" text-anchor="middle" font-size="20" font-weight="bold">차량에서 외부 전기제품으로</text>
+                    </g>
+                </svg>
+                <figcaption>차량 배터리와 전력변환 장치, 콘센트 또는 전용 어댑터를 통한 공급을 단순화한 그림입니다.</figcaption>
+            </figure>
+        </section>
+        <section class="info-section">
+            <h2>02. 어떤 기기를 사용할 수 있을까?</h2>
+            <p>현대자동차그룹은 아이오닉 5의 V2L 최대 공급 전력을 3.6kW로 안내한 사례가 있습니다. 실제 사용할 수 있는 전자기기는 차량별 출력 한도, 기기의 정격 및 시작 전력에 따라 달라집니다.</p>
+            <table class="info-table">
+                <thead>
+                    <tr>
+                        <th scope="col">전자기기 예시</th>
+                        <th scope="col">소비전력의 가정값</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">노트북</th>
+                        <td>60W</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">LED 조명</th>
+                        <td>20W</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">소형 냉장고</th>
+                        <td>100W</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">예시 합계</th>
+                        <td>180W</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>표는 합산 방법을 설명하기 위한 가상 사례이며 실제 제품의 소비전력과 가동 여부를 보장하지 않습니다.</p>
+        </section>
+        <section class="info-section">
+            <h2>03. 사용시간은 어떻게 달라질까?</h2>
+            <p>예를 들어 사용 가능한 에너지가 10kWh이고 기기의 평균 소비전력이 1kW라면, 이상적인 계산에서 10시간을 사용할 수 있습니다. 실제 사용시간은 전력변환 손실, 차량 자체 소비량, 방전 제한량 및 기기의 소비전력 변화에 따라 더 짧아질 수 있습니다.</p>
+            <div class="info-flow">예상 시간(h) ≈ 사용 가능한 에너지(kWh) ÷ 평균 소비전력(kW)</div>
+        </section>
+        <section class="info-section">
+            <h2>04. 사용 전 확인할 사항</h2>
+            <p>V2L 지원 여부와 최대 출력, 필요한 전용 장치, 차량 배터리의 방전 제한을 사용설명서에서 확인해야 합니다. V2L은 전력망에 전기를 보내는 V2G와 다르며, 일반 가정의 배선이나 전력망에 임의로 연결하는 것은 피해야 합니다.</p>
+        </section>
+        <p class="info-summary">
+            <strong>핵심 정리:</strong> V2L은 지원 차량을 이동식 전원처럼 활용하는 기능으로, 차량과 기기의 출력·안전 조건을 확인해야 합니다.</p>
+        <section class="info-sources">
+            <h2>참고 자료</h2>
+            <p>
+                <a href="https://www.hyundaimotorgroup.com/ko/news/CONT0000000000167019" target="_blank" rel="noopener noreferrer">현대자동차그룹 — 아이오닉 5 V2L 활용법</a>
+            </p>
+            <p>
+                <a href="https://www.energy.gov/cmei/femp/bidirectional-charging-and-electric-vehicles-mobile-storage" target="_blank" rel="noopener noreferrer">미국 에너지부 — 양방향 충전 및 이동형 에너지 저장</a>
+            </p>
+        </section>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+    </article>
+    <!-- 08. V2G, 전기차와 전력망 연결 -->
+    <article id="article-08" class="info-article" hidden>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+        <div>
+            <span class="info-tag">전력 활용</span>
+        </div>
+        <h1>V2G, 전기차와 전력망 연결</h1>
+        <p class="info-sub">Vehicle to Grid — 이동식 에너지 저장장치와 전력망의 연결</p>
+        <section class="info-section">
+            <h2>01. 양방향 충전의 원리</h2>
+            <p>일반적인 단방향 충전에서는 전력망에서 차량으로 전기가 이동합니다. V2G(Vehicle to Grid)는 지원 차량과 양방향 충전 설비 등을 이용해 차량의 저장 전력을 전력망으로 돌려보낼 수 있는 기술입니다.</p>
+            <figure>
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="전기차와 양방향 충전기, 전력망 사이에서 전력이 두 방향으로 이동하는 V2G 개념도">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="23" y="84" width="163" height="79" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="104.5" y="132.25" fill="#fff" text-anchor="middle" font-size="25" font-weight="bold">전기차</text>
+                        <rect x="238" y="84" width="163" height="79" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="319.5" y="130.15" fill="#fff" text-anchor="middle" font-size="19" font-weight="bold">양방향 충전기</text>
+                        <rect x="454" y="84" width="163" height="79" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="535.5" y="132.25" fill="#fff" text-anchor="middle" font-size="25" font-weight="bold">전력망</text>
+                        <path d="M189 111 L234 111" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="234,111 222,105 222,117" fill="#158249"/>
+                        <path d="M404 111 L450 111" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="450,111 438,105 438,117" fill="#158249"/>
+                        <path d="M450 138 L404 138" stroke="#f39b39" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="404,138 416,144 416,132" fill="#f39b39"/>
+                        <path d="M234 138 L189 138" stroke="#f39b39" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="189,138 201,144 201,132" fill="#f39b39"/>
+                        <text x="320" y="51" fill="#0a4329" text-anchor="middle" font-size="23" font-weight="bold">전력망 → 차량: 충전</text>
+                        <text x="320" y="206" fill="#0a4329" text-anchor="middle" font-size="23" font-weight="bold">차량 → 전력망: 방전</text>
+                        <text x="320" y="243" fill="#607166" text-anchor="middle" font-size="16" font-weight="normal">차량·충전기·전력망의 연계가 필요</text>
+                    </g>
+                </svg>
+                <figcaption>시스템 개념도입니다. 실제 전력망 연결은 해당 설비 및 제도 조건을 충족해야 합니다.</figcaption>
+            </figure>
+        </section>
+        <section class="info-section">
+            <h2>02. 어떤 가능성이 있을까?</h2>
+            <div class="info-parts">
+                <div class="info-part">
+                    <strong>전력 수요 조절</strong>
+                    <p>수요가 높은 시간대에는 저장해 둔 전력을 일부 공급해 전력 수급을 지원할 수 있습니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>재생에너지 활용</strong>
+                    <p>전력이 충분한 시간에 충전하고 필요한 시간에 방전해 에너지 운영에 활용할 수 있습니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>분산형 에너지 저장</strong>
+                    <p>다수 차량의 배터리를 연계하면 분산 저장 자원으로 활용될 가능성이 있습니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>차량 이용과 균형</strong>
+                    <p>주행에 필요한 충전량을 확보하면서 배터리 상태, 충방전 횟수, 운영 조건을 관리해야 합니다.</p>
+                </div>
+            </div>
+        </section>
+        <section class="info-section">
+            <h2>03. V2L과 V2G의 차이</h2>
+            <table class="info-table">
+                <thead>
+                    <tr>
+                        <th scope="col">구분</th>
+                        <th scope="col">V2L</th>
+                        <th scope="col">V2G</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">전력 공급 대상</th>
+                        <td>외부 전기제품</td>
+                        <td>전력망</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">설비</th>
+                        <td>지원 차량의 콘센트·어댑터 등</td>
+                        <td>양방향 충전기 및 전력망 연계 설비</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">주요 목적</th>
+                        <td>전자기기 사용</td>
+                        <td>전력 수급·저장 자원 활용</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">이용 조건</th>
+                        <td>출력 한도 및 사용 조건</td>
+                        <td>차량·설비 호환 및 전력망 운영 조건</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>건물이나 주택에 전력을 공급하는 V2B/V2H도 양방향 전력 활용 기술에 포함될 수 있지만 V2G와 동일한 개념은 아닙니다.</p>
+        </section>
+        <section class="info-section">
+            <h2>04. 모든 전기차에서 가능할까?</h2>
+            <p>V2G는 모든 전기차에서 자동으로 제공되는 기능이 아닙니다. 차량과 충전기, 전력망 연계 기준, 사업자 프로그램 및 관련 제도 등이 갖추어져야 합니다. 실제 보급과 운영 방식, 이용 가능 여부는 지역에 따라 다릅니다.</p>
+        </section>
+        <p class="info-summary">
+            <strong>핵심 정리:</strong> V2G는 양방향 충전을 통해 전기차 배터리를 전력망의 에너지 자원으로 활용하는 기술입니다.</p>
+        <section class="info-sources">
+            <h2>참고 자료</h2>
+            <p>
+                <a href="https://www.energy.gov/cmei/femp/bidirectional-charging-and-electric-vehicles-mobile-storage" target="_blank" rel="noopener noreferrer">미국 에너지부 — Bidirectional Charging and Electric Vehicles for Mobile Storage</a>
+            </p>
+        </section>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+    </article>
+    <!-- 09. 사용 후 배터리의 재사용과 재활용 -->
+    <article id="article-09" class="info-article" hidden>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+        <div>
+            <span class="info-tag">자원 순환</span>
+        </div>
+        <h1>사용 후 배터리의 재사용과 재활용</h1>
+        <p class="info-sub">자동차에서의 사용이 끝나도 이어질 수 있는 배터리의 수명</p>
+        <section class="info-section">
+            <h2>01. 사용 후 배터리의 다음 단계</h2>
+            <p>전기차 배터리는 시간이 지나면서 충전 가능한 에너지와 출력 특성이 변화합니다. 자동차의 요구 성능을 만족하지 못하더라도 안전성과 성능이 확인된다면 다른 용도로 활용될 가능성이 있습니다. 모든 배터리가 재사용에 적합한 것은 아닙니다.</p>
+            <figure>
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="사용 후 배터리를 전문 진단하고 적합하면 재사용 또는 용도 전환, 그렇지 않으면 재활용 및 원료 회수하는 흐름">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="18" y="34" width="133" height="52" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="84.5" y="65.95" fill="#fff" text-anchor="middle" font-size="17" font-weight="bold">사용 후 배터리</text>
+                        <path d="M154 60 L185 60" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="185,60 173,54 173,66" fill="#158249"/>
+                        <rect x="189" y="34" width="110" height="52" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="244" y="66.3" fill="#fff" text-anchor="middle" font-size="18" font-weight="bold">성능 진단</text>
+                        <path d="M302 60 L341 60" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="341,60 329,54 329,66" fill="#158249"/>
+                        <rect x="345" y="34" width="125" height="52" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="407.5" y="65.95" fill="#0a4329" text-anchor="middle" font-size="17" font-weight="bold">재사용·전환</text>
+                        <path d="M473 60 L504 60" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="504,60 492,54 492,66" fill="#158249"/>
+                        <rect x="508" y="34" width="114" height="52" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="565" y="66.3" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">ESS 등</text>
+                        <path d="M244 90 V169 H339" stroke="#f39b39" stroke-width="4" fill="none" stroke-linecap="round"/>
+                        <path d="M319 169 L343 169" stroke="#f39b39" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="343,169 331,163 331,175" fill="#f39b39"/>
+                        <rect x="345" y="144" width="125" height="52" rx="10" fill="#f39b39" stroke="#f39b39" stroke-width="2"/>
+                        <text x="407.5" y="176.65" fill="#0a4329" text-anchor="middle" font-size="19" font-weight="bold">재활용</text>
+                        <path d="M473 170 L503 170" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="503,170 491,164 491,176" fill="#158249"/>
+                        <rect x="508" y="144" width="114" height="52" rx="10" fill="#eaf6ed" stroke="#c8dfcf" stroke-width="2"/>
+                        <text x="565" y="176.3" fill="#0a4329" text-anchor="middle" font-size="18" font-weight="bold">원료 회수</text>
+                        <path d="M565 88 V111 H418 V138" stroke="#527761" stroke-width="3" stroke-dasharray="8 5" fill="none"/>
+                        <text x="294" y="237" fill="#607166" text-anchor="middle" font-size="19" font-weight="normal">상태에 따라 재사용 또는 전문 재활용</text>
+                    </g>
+                </svg>
+                <figcaption>전문 업체의 진단과 적합성 판단을 거쳐 재사용 또는 재활용으로 이어지는 기본 개념도입니다.</figcaption>
+            </figure>
+        </section>
+        <section class="info-section">
+            <h2>02. 재사용과 재활용은 다릅니다</h2>
+            <table class="info-table">
+                <thead>
+                    <tr>
+                        <th scope="col">구분</th>
+                        <th scope="col">뜻</th>
+                        <th scope="col">대표적인 예</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">재사용</th>
+                        <td>배터리 또는 부품을 필요한 성능과 안전 조건에 맞게 다시 사용</td>
+                        <td>진단과 정비 후 적합한 용도에 활용</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">용도 전환</th>
+                        <td>기존 자동차와 다른 분야에서 배터리의 남은 기능 활용</td>
+                        <td>정치형 에너지 저장장치(ESS)</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">재활용</th>
+                        <td>배터리에서 유용한 소재를 회수해 다시 활용</td>
+                        <td>리튬, 니켈, 코발트 등 원료 회수</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>어떤 경로가 적합한지는 성능, 손상 여부, 잔존수명, 안전성, 처리 비용 등의 영향을 받습니다.</p>
+        </section>
+        <section class="info-section">
+            <h2>03. 배터리는 어떻게 재활용될까?</h2>
+            <div class="info-parts">
+                <div class="info-part">
+                    <strong>건식 처리</strong>
+                    <p>고온 처리 등을 통해 유용한 금속 성분을 회수하는 방식입니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>습식 처리</strong>
+                    <p>화학적 공정을 통해 특정 금속이나 화합물을 분리하고 회수하는 방식입니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>직접 재활용</strong>
+                    <p>양극재 구조를 가능한 보존하거나 복원해 다시 이용하는 방향의 기술입니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>자원 순환</strong>
+                    <p>회수한 재료의 품질과 처리 공정을 고려해 새로운 제품 생산에 활용할 수 있습니다.</p>
+                </div>
+            </div>
+            <p>공정 선택과 실제 회수율은 배터리의 화학 조성과 사용 기술에 따라 달라집니다.</p>
+        </section>
+        <section class="info-section">
+            <h2>04. 안전한 처리가 중요한 이유</h2>
+            <p>사용 후 배터리에도 전기에너지가 남아 있을 수 있습니다. 손상되거나 부적절하게 처리하면 화재 등의 위험이 발생할 수 있으므로, 임의로 분해하거나 일반 쓰레기로 폐기하지 말고 제조사 또는 전문 수거·처리 경로를 이용해야 합니다.</p>
+        </section>
+        <p class="info-summary">
+            <strong>핵심 정리:</strong> 사용 후 배터리는 상태에 따라 다시 사용하거나 에너지 저장용으로 전환하고, 적합하지 않으면 전문 재활용 공정으로 원료를 회수할 수 있습니다.</p>
+        <section class="info-sources">
+            <h2>참고 자료</h2>
+            <p>
+                <a href="https://www.epa.gov/hw/lithium-ion-battery-recycling" target="_blank" rel="noopener noreferrer">미국 환경보호청 — Lithium-Ion Battery Recycling</a>
+            </p>
+            <p>
+                <a href="https://afdc.energy.gov/vehicles/electric-batteries" target="_blank" rel="noopener noreferrer">미국 에너지부 AFDC — Batteries for Electric Vehicles</a>
+            </p>
+        </section>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+    </article>
+    <!-- 10. 전기차는 정말 친환경적일까? -->
+    <article id="article-10" class="info-article" hidden>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
+        <div>
+            <span class="info-tag">환경</span>
+        </div>
+        <h1>전기차는 정말 친환경적일까?</h1>
+        <p class="info-sub">배기관이 없다는 것과 전과정 배출이 없다는 것은 다릅니다</p>
+        <section class="info-section">
+            <h2>01. 운행 중 배출과 전과정 배출</h2>
+            <p>배터리 전기차는 주행 중 배기관을 통해 배기가스를 배출하지 않습니다. 다만 차량을 생산하고, 배터리 원료를 채굴하며, 충전에 쓰는 전력을 발전하고, 수명이 끝난 차량을 처리하는 과정에서 환경 영향이 발생할 수 있습니다.</p>
+            <figure>
+                <svg class="info-diagram" viewBox="0 0 640 270" role="img" aria-label="차량 제조, 운행, 수명 종료 전체 단계의 온실가스 배출을 종합하는 전과정 평가 범위">
+                    <g font-family="'Pretendard','Noto Sans KR','Malgun Gothic',sans-serif">
+                        <rect x="30" y="23" width="580" height="42" rx="10" fill="#0a4329" stroke="#0a4329" stroke-width="2"/>
+                        <text x="320" y="51.7" fill="#fff" text-anchor="middle" font-size="22" font-weight="bold">전과정 평가의 범위</text>
+                        <rect x="24" y="104" width="180" height="65" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="114" y="144.55" fill="#fff" text-anchor="middle" font-size="23" font-weight="bold">제조</text>
+                        <path d="M208 137 L232 137" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="232,137 220,131 220,143" fill="#158249"/>
+                        <rect x="236" y="104" width="168" height="65" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="320" y="144.55" fill="#fff" text-anchor="middle" font-size="23" font-weight="bold">운행</text>
+                        <path d="M408 137 L432 137" stroke="#158249" stroke-width="4" stroke-linecap="round" fill="none"/>
+                        <polygon points="432,137 420,131 420,143" fill="#158249"/>
+                        <rect x="436" y="104" width="180" height="65" rx="10" fill="#158249" stroke="#158249" stroke-width="2"/>
+                        <text x="526" y="144.55" fill="#fff" text-anchor="middle" font-size="23" font-weight="bold">수명 종료</text>
+                        <text x="114" y="199" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">원료·배터리 생산</text>
+                        <text x="320" y="199" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">발전·충전·주행</text>
+                        <text x="526" y="199" fill="#0a4329" text-anchor="middle" font-size="16" font-weight="bold">수거·재활용</text>
+                        <text x="320" y="242" fill="#607166" text-anchor="middle" font-size="19" font-weight="normal">각 단계의 온실가스 배출을 함께 비교</text>
+                    </g>
+                </svg>
+                <figcaption>제조부터 수명 종료까지의 환경 영향을 비교하는 전과정 평가(LCA)의 범위를 단순화했습니다.</figcaption>
+            </figure>
+        </section>
+        <section class="info-section">
+            <h2>02. 전기차와 내연기관차의 차이</h2>
+            <table class="info-table">
+                <thead>
+                    <tr>
+                        <th scope="col">단계</th>
+                        <th scope="col">배터리 전기차</th>
+                        <th scope="col">가솔린 차량</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">제조</th>
+                        <td>차량 생산 및 배터리 생산에서 배출 발생</td>
+                        <td>차량 및 엔진 등 생산에서 배출 발생</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">에너지 공급</th>
+                        <td>발전 및 충전 과정에서 배출 가능</td>
+                        <td>원유 채굴·정제·유통에서 배출 발생</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">운행</th>
+                        <td>배기관 배출 없음</td>
+                        <td>연료 연소에 따른 배기관 배출</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">수명 종료</th>
+                        <td>차량·배터리 처리와 소재 회수</td>
+                        <td>차량 및 부품 처리와 소재 회수</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>두 차량 모두 타이어 마모 등 배기관 이외의 환경 영향이 존재합니다. 배기관 배출만으로 전과정 환경 영향을 판단할 수는 없습니다.</p>
+        </section>
+        <section class="info-section">
+            <h2>03. 어떤 조건이 결과를 바꿀까?</h2>
+            <div class="info-parts">
+                <div class="info-part">
+                    <strong>전력 생산 방식</strong>
+                    <p>충전에 사용하는 발전원의 온실가스 배출 특성에 따라 결과가 달라집니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>배터리와 차량의 크기</strong>
+                    <p>배터리 생산에 필요한 원료, 에너지와 차량의 크기 및 효율이 영향을 줍니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>수명과 주행거리</strong>
+                    <p>사용 기간과 총 주행거리에 따라 제조 단계 배출의 상대적 중요성이 달라집니다.</p>
+                </div>
+                <div class="info-part">
+                    <strong>재사용과 재활용</strong>
+                    <p>적절한 회수 및 자원 순환은 새로운 원료에 대한 수요를 줄이는 데 도움이 될 수 있습니다.</p>
+                </div>
+            </div>
+        </section>
+        <section class="info-section">
+            <h2>04. 그래서 전기차는 더 친환경적일까?</h2>
+            <p>미국 환경보호청(EPA)은 배터리 생산 및 충전에 쓰는 전력까지 포함하더라도 일반적으로 전기차의 전과정 온실가스 배출이 가솔린 차량보다 낮다고 설명합니다. 다만 특정 차량의 우열과 배출량은 비교 차종, 발전 방식, 주행거리와 생산 조건에 따라 달라집니다.</p>
+            <p>따라서 ‘완전히 무공해’라는 표현보다는 ‘주행 중 배기관 배출이 없고, 일반적인 비교 조건에서 전과정 온실가스 배출을 줄일 가능성이 높다’는 설명이 더 정확합니다.</p>
+        </section>
+        <p class="info-summary">
+            <strong>핵심 정리:</strong> 전기차의 친환경성은 제조·발전·운행·수명 종료까지 고려해야 하며, 비교 결과는 차량과 전력 생산 및 사용 조건에 따라 달라집니다.</p>
+        <section class="info-sources">
+            <h2>참고 자료</h2>
+            <p>
+                <a href="https://www.epa.gov/greenvehicles/electric-vehicle-myths" target="_blank" rel="noopener noreferrer">미국 환경보호청 — Electric Vehicle Myths</a>
+            </p>
+            <p>
+                <a href="https://www.epa.gov/hw/lithium-ion-battery-recycling" target="_blank" rel="noopener noreferrer">미국 환경보호청 — Lithium-Ion Battery Recycling</a>
+            </p>
+        </section>
+        <a class="info-back" href="#list">← 전기차 정보 목록</a>
     </article>
 </main>
 
 
-
-
-
 <script>
-
-function showPage() {
+    function showPage() {
         var list = document.getElementById('infoList');
         var articles = document.querySelectorAll('.info-article');
         var page = location.hash.substring(1);
-
         list.hidden = false;
 
         for (var i = 0; i < articles.length; i++) {
-
             if (articles[i].id === page) {
                 articles[i].hidden = false;
                 list.hidden = true;
             } else {
                 articles[i].hidden = true;
             }
-
         }
-
         window.scrollTo(0, 0);
     }
 
     window.addEventListener('hashchange', showPage);
-
     showPage();
-
-    
-    
-    
 </script>
-
-
-
-
-
-
-
-
-
-
 </body>
 </html>
