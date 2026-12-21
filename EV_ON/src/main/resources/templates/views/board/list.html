@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
@@ -7,994 +8,1191 @@
     <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
     <style>
 
-        /* 공통 스타일 */
-        * { box-sizing: border-box; }
+    /* 공통 스타일 */
+    * { box-sizing: border-box; }
 
-        body {margin: 0; background: #fbfdfb; color: #17271c; font: 15px/1.6 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column;}
-        button, input, select, textarea { font: inherit; }
-        button { cursor: pointer; }
-        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #158249; outline-offset: 3px; }
-        a { color: inherit; text-decoration: none; }
-        .container {width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 30px;}
-        .panel {background: white; border: 1px solid #dfe9e2; border-radius: 16px;}
-        .btn { border: 1px solid transparent; border-radius: 9px; padding: 10px 16px; min-height: 44px; background: #158249; color: white; font-weight: 700; white-space: nowrap; }
-        .btn:hover { background: #075b35; }
-        .btn-outline { background: white; border-color: #bbd9c4; color: #158249; }
-        .btn-outline:hover { background: #eaf6ed; }
+    body {margin: 0; background: #fbfdfb; color: #17271c; font: 15px/1.6 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column;}
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 2px solid #158249; outline-offset: 3px; }
+    a { color: inherit; text-decoration: none; }
+    .container {width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 30px;}
+    .panel {background: white; border: 1px solid #dfe9e2; border-radius: 16px;}
+    .board-btn { border: 1px solid transparent; border-radius: 9px; padding: 10px 16px; min-height: 44px; background: #158249; color: white; font-weight: 700; white-space: nowrap; }
+    .board-btn:hover { background: #075b35; }
+    .btn-outline { background: white; border-color: #bbd9c4; color: #158249; }
+    .btn-outline:hover { background: #eaf6ed; }
 
-        /* 커뮤니티 상단 배너 */
-        .hero {background: linear-gradient(110deg, #eef8ef, #d9efdf); border-bottom: 1px solid #dce9de;}
-        .hero .container {min-height: 160px; padding-top: 20px; padding-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 28px; letter-spacing: -.35px; word-break: keep-all;}
-        .board-hero-art {width: 280px; height: 120px; flex-shrink: 0;}
-        .hero-label {font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #158249;}
-        .hero h1 {margin: 6px 0 10px; font-size: 36px; letter-spacing: -2px; color: #204735; line-height: 1.3;}
-        .hero p {margin: 0; color: #53695d;}
-        .breadcrumb {padding: 20px 0; color: #53695d; font-size: 12px;}
-        .breadcrumb a:hover { color: #158249; text-decoration: underline; }
+    /* 커뮤니티 상단 배너 */
+    .hero {background: linear-gradient(110deg, #eef8ef, #d9efdf); border-bottom: 1px solid #dce9de;}
+    .hero .container {min-height: 160px; padding-top: 20px; padding-bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 28px; letter-spacing: -.35px; word-break: keep-all;}
+    .board-hero-art {width: 280px; height: 120px; flex-shrink: 0;}
+    .hero-label {font-size: 12px; font-weight: 800; letter-spacing: 2px; color: #158249;}
+    .hero h1 {margin: 6px 0 10px; font-size: 36px; letter-spacing: -2px; color: #204735; line-height: 1.3;}
+    .hero p {margin: 0; color: #53695d;}
+    .breadcrumb {padding: 20px 0; color: #53695d; font-size: 12px;}
+    .breadcrumb a:hover { color: #158249; text-decoration: underline; }
 
-        /* 전체 레이아웃 */
-        main.container {flex: 1; padding-bottom: 68px; letter-spacing: -.35px;}
-        .community-layout {display: flex; align-items: flex-start; gap: 20px;}
-        .community-main { flex: 1; min-width: 0; }
-        .right-sidebar {width: 210px; flex-shrink: 0;}
+    /* 전체 레이아웃 */
+    main.container {flex: 1; padding-bottom: 68px; letter-spacing: -.35px;}
+    .community-layout {display: flex; align-items: flex-start; gap: 20px;}
+    .community-main { flex: 1; min-width: 0; }
+    .right-sidebar {width: 210px; flex-shrink: 0;}
 
-        /* 좌측 게시판 메뉴 */
-        .sidebar {width: 175px; flex-shrink: 0; padding: 16px;}
-        .sidebar-label { margin: 5px 10px 12px; color: #53695d; font-size: 11px; font-weight: 800; letter-spacing: 1px; }
-        .category-button { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: #53695d; text-align: left; font-weight: 600; }
-        .category-button:hover, .category-button.active {background: #e7f3eb; color: #107640; font-weight: 800;}
+    /* 좌측 게시판 메뉴 */
+    .sidebar {width: 175px; flex-shrink: 0; padding: 16px;}
+    .sidebar-label { margin: 5px 10px 12px; color: #53695d; font-size: 11px; font-weight: 800; letter-spacing: 1px; }
+    .category-button { display: block; width: 100%; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 8px; background: transparent; color: #53695d; text-align: left; font-weight: 600; }
+    .category-button:hover, .category-button.active {background: #e7f3eb; color: #107640; font-weight: 800;}
 
-        /* 검색 및 글쓰기 */
-        .board-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 15px; }
-        .board-header h2 {margin: 0; font-size: 25px; line-height: 1.4; letter-spacing: -1.2px;}
-        .board-count { font-size: 12px; color: #53695d; font-weight: 400; }
-        .board-tools { display: flex; align-items: center; gap: 8px; }
-        .search-form {display: flex; align-items: center; border: 1px solid #cedfd4; border-radius: 9px; background: white; min-width: 0;}
-        .search-form input { width: 160px; min-width: 0; padding: 10px; border: 0; border-radius: 9px; background: transparent; }
-        .search-form button { padding: 10px; border: 0; background: white; color: #158249; border-radius: 9px; white-space: nowrap; }
-        .board-info { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; font-size: 12px; color: #53695d; }
-        .sort-select {border: 1px solid #cedfd4; border-radius: 9px; padding: 6px 8px; background: white;}
+    /* 검색 및 글쓰기 */
+    .board-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 15px; }
+    .board-header h2 {margin: 0; font-size: 25px; line-height: 1.4; letter-spacing: -1.2px;}
+    .board-count { font-size: 12px; color: #53695d; font-weight: 400; }
+    .board-tools { display: flex; align-items: center; gap: 8px; }
+    .search-form {display: flex; align-items: center; border: 1px solid #cedfd4; border-radius: 9px; background: white; min-width: 0;}
+    .search-form input { width: 160px; min-width: 0; padding: 10px; border: 0; border-radius: 9px; background: transparent; }
+    .search-form button { padding: 10px; border: 0; background: white; color: #158249; border-radius: 9px; white-space: nowrap; }
+    .board-info { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; font-size: 12px; color: #53695d; }
+    .sort-select {border: 1px solid #cedfd4; border-radius: 9px; padding: 6px 8px; background: white;}
 
-        /* 공지사항 */
-        .notice {display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #dfe9e2; border-radius: 16px; background: #edf7ef; color: #075b35; text-align: left; font-weight: 700;}
-        .notice-date { margin-left: auto; font-size: 11px; font-weight: 400; }
+    /* 공지사항 */
+    .notice {display: flex; align-items: center; gap: 8px; width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #dfe9e2; border-radius: 16px; background: #edf7ef; color: #075b35; text-align: left; font-weight: 700;}
+    .notice-date { margin-left: auto; font-size: 11px; font-weight: 400; }
 
-        /* 게시글 목록 */
-        .post { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; padding: 11px 13px; border: 0; border-bottom: 1px solid #edf1ed; background: white; color: #17271c; text-align: left; }
-        .post:first-child {border-radius: 16px 16px 0 0;}
-        .post:last-child {border-bottom: 0; border-radius: 0 0 16px 16px;}
-        .post:only-child {border-radius: 16px;}
-        .post:hover { background: #f5faf6; }
-        .post-content { min-width: 0; flex: 1; }
-        .post-title {display: flex; align-items: baseline; gap: 7px; font-size: 15px; font-weight: 750;}
-        .post-title-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
-        .category-tag { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #e8f4e8; color: #237143; font-size: 11px; font-weight: 750; white-space: nowrap; }
-        .tag-question { background: #e6f1fc; color: #326899; }
-        .tag-free { background: #f0eef9; color: #605086; }
-        .tag-tip { background: #f1f5de; color: #536719; }
-        .post-preview { display: block; margin: 3px 0; font-size: 12px; color: #53695d; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-        .post-meta { display: block; color: #53695d; font-size: 11px; }
-        .post-stats { display: flex; align-items: center; gap: 10px; color: #53695d; font-size: 11px; white-space: nowrap; }
-        .empty { padding: 45px 15px; text-align: center; color: #53695d; }
+    /* 게시글 목록 */
+    .post { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 70px; padding: 11px 13px; border: 0; border-bottom: 1px solid #edf1ed; background: white; color: #17271c; text-align: left; }
+    .post:first-child {border-radius: 16px 16px 0 0;}
+    .post:last-child {border-bottom: 0; border-radius: 0 0 16px 16px;}
+    .post:only-child {border-radius: 16px;}
+    .post:hover { background: #f5faf6; }
+    .post-content { min-width: 0; flex: 1; }
+    .post-title {display: flex; align-items: baseline; gap: 7px; font-size: 15px; font-weight: 750;}
+    .post-title-text { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+    .category-tag { display: inline-block; padding: 3px 8px; border-radius: 6px; background: #e8f4e8; color: #237143; font-size: 11px; font-weight: 750; white-space: nowrap; }
+    .tag-question { background: #e6f1fc; color: #326899; }
+    .tag-free { background: #f0eef9; color: #605086; }
+    .tag-tip { background: #f1f5de; color: #536719; }
+    .post-preview { display: block; margin: 3px 0; font-size: 12px; color: #53695d; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .post-meta { display: block; color: #53695d; font-size: 11px; }
+    .post-stats { display: flex; align-items: center; gap: 10px; color: #53695d; font-size: 11px; white-space: nowrap; }
+    .empty { padding: 45px 15px; text-align: center; color: #53695d; }
 
-        /* 인기 게시글 */
-        .popular {padding: 18px;}
-        .popular h3 {margin: 0 0 5px; font-size: 19px; letter-spacing: -.7px; color: #204735;}
-        .popular-description { margin: 0 0 10px; color: #53695d; font-size: 11px; }
-        .popular-post { display: flex; align-items: center; gap: 9px; width: 100%; padding: 11px 0; border: 0; border-bottom: 1px solid #dfe9e2; background: transparent; color: #17271c; text-align: left; font-size: 12px; }
-        .popular-post:last-child { border-bottom: 0; }
-        .popular-post:hover { color: #158249; }
-        .rank-number { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: 6px; background: #eaf6ed; color: #158249; font-weight: 800; }
-        .popular-post:first-child .rank-number { background: #158249; color: white; }
+    /* 인기 게시글 */
+    .popular {padding: 18px;}
+    .popular h3 {margin: 0 0 5px; font-size: 19px; letter-spacing: -.7px; color: #204735;}
+    .popular-description { margin: 0 0 10px; color: #53695d; font-size: 11px; }
+    .popular-post { display: flex; align-items: center; gap: 9px; width: 100%; padding: 11px 0; border: 0; border-bottom: 1px solid #dfe9e2; background: transparent; color: #17271c; text-align: left; font-size: 12px; }
+    .popular-post:last-child { border-bottom: 0; }
+    .popular-post:hover { color: #158249; }
+    .rank-number { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; flex-shrink: 0; border-radius: 6px; background: #eaf6ed; color: #158249; font-weight: 800; }
+    .popular-post:first-child .rank-number { background: #158249; color: white; }
 
-        /* 페이지 */
-        .pagination { display: flex; justify-content: center; gap: 7px; margin: 22px 0; }
-        .pagination button { min-width: 40px; height: 40px; border: 1px solid #dfe9e2; border-radius: 8px; background: white; color: #53695d; }
-        .pagination button.active { background: #158249; border-color: #158249; color: white; }
+    /* 페이지 */
+    .pagination { display: flex; justify-content: center; gap: 7px; margin: 22px 0; }
+    .pagination button { min-width: 40px; height: 40px; border: 1px solid #dfe9e2; border-radius: 8px; background: white; color: #53695d; }
+    .pagination button.active { background: #158249; border-color: #158249; color: white; }
 
-        /* 게시글 상세 페이지 */
-        .detail { scroll-margin-top: 90px; }
-        .detail-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-        .detail-card {padding: 24px 26px; overflow-wrap: anywhere;}
-        .detail-title {margin: 12px 0 20px; font-size: 25px; line-height: 1.4; letter-spacing: -1.2px;}
-        .detail-author { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #dfe9e2; }
-        .author-avatar { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: #eaf6ed; color: #158249; font-weight: 800; }
-        .author-info { flex: 1; }
-        .author-info small { display: block; color: #53695d; }
-        .detail-body {padding: 30px 0; min-height: 140px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.85;}
-        .detail-bottom { display: flex; justify-content: flex-end; margin: 18px 0; }
+    /* 게시글 상세 페이지 */
+    .detail { scroll-margin-top: 90px; }
+    .detail-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .detail-card {padding: 24px 26px; overflow-wrap: anywhere;}
+    .detail-title {margin: 12px 0 20px; font-size: 25px; line-height: 1.4; letter-spacing: -1.2px;}
+    .detail-author { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 18px; border-bottom: 1px solid #dfe9e2; }
+    .author-avatar { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: #eaf6ed; color: #158249; font-weight: 800; }
+    .author-info { flex: 1; }
+    .author-info small { display: block; color: #53695d; }
+    .detail-body {padding: 30px 0; min-height: 140px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.85;}
+    .detail-bottom { display: flex; justify-content: flex-end; margin: 18px 0; }
 
-        /* 글쓰기 팝업 */
-        dialog {width: min(600px, calc(100% - 32px)); padding: 25px; border: 1px solid #dfe9e2; border-radius: 16px; color: #17271c;}
-        dialog::backdrop { background: rgba(10, 67, 41, 0.4); }
-        dialog h2 {margin: 0 0 20px; font-size: 25px; line-height: 1.4; letter-spacing: -1.2px;}
-        #loginConfirmDialog { width: min(420px, calc(100% - 32px)); }
-        #loginConfirmDialog h2 {margin: 0 0 10px; color: #204735; font-size: 25px;}
-        #loginConfirmDialog p { margin: 0 0 24px; color: #53695d; }
-        .login-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
-        .login-confirm-actions button { min-width: 88px; }
-        .form-field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 15px; font-weight: 700; }
-        .form-field input, .form-field select, .form-field textarea {width: 100%; padding: 10px; border: 1px solid #cedfd4; border-radius: 9px; background: white;}
-        .form-field textarea { min-height: 160px; resize: vertical; }
-        .form-actions { display: flex; justify-content: flex-end; gap: 8px; }
-        .detail-label { font-size: 12px; color: #53695d; }
+    /* 댓글 */
+    .comments-panel {margin-top: 16px; padding: 24px 26px;}
+    .comments-panel[hidden] {display: none;}
+    .comments-title {font-size: 20px; color: #204735; margin: 0 0 16px;}
+    .comment-count {font-size: 14px; color: #158249; font-weight: 800;}
+    .comment-form {display: flex; flex-direction: column; gap: 8px; padding: 14px; background: #f5faf6; border: 1px solid #dfe9e2; border-radius: 12px;}
+    .comment-form textarea {width: 100%; min-height: 84px; padding: 12px; resize: vertical; border: 1px solid #cedfd4; border-radius: 8px; color: #17271c; background: white; line-height: 1.65;}
+    .comment-controls {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;}
+    .comment-length {font-size: 12px; color: #53695d;}
+    .comment-status {color: #53695d; font-size: 13px; margin: 9px 0; overflow-wrap: anywhere;}
+    .comment-item {border-bottom: 1px solid #edf1ed; padding: 15px 0;}
+    .comment-item:last-child {border-bottom: 0;}
+    .comment-meta {display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: #53695d;}
+    .comment-meta strong {font-size: 14px; color: #17271c;}
+    .comment-delete {margin-left: auto; padding: 5px 9px; background: white; color: #a12727; border: 1px solid #e0c9c9; border-radius: 6px; font-size: 12px;}
+    .comment-delete:hover {background: #fff0f0;}
+    .comment-body {margin: 8px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14px; line-height: 1.75;}
+    .comment-empty {padding: 22px 0; color: #53695d; font-size: 13px; text-align: center;}
+    .board-btn:disabled {opacity: .55; cursor: not-allowed;}
 
-        /* 하단 */
-        footer { margin-top: 30px; padding: 25px 0; border-top: 1px solid #dfe9e2; background: white; color: #53695d; font-size: 12px; }
+    /* 글쓰기 팝업 */
+    dialog {width: min(600px, calc(100% - 32px)); padding: 25px; border: 1px solid #dfe9e2; border-radius: 16px; color: #17271c;}
+    dialog::backdrop { background: rgba(10, 67, 41, 0.4); }
+    dialog h2 {margin: 0 0 20px; font-size: 25px; line-height: 1.4; letter-spacing: -1.2px;}
+    #loginConfirmDialog { width: min(420px, calc(100% - 32px)); }
+    #loginConfirmDialog h2 {margin: 0 0 10px; color: #204735; font-size: 25px;}
+    #loginConfirmDialog p { margin: 0 0 24px; color: #53695d; }
+    .login-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .login-confirm-actions button { min-width: 88px; }
+    .form-field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 15px; font-weight: 700; }
+    .form-field input, .form-field select, .form-field textarea {width: 100%; padding: 10px; border: 1px solid #cedfd4; border-radius: 9px; background: white;}
+    .form-field textarea { min-height: 160px; resize: vertical; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .detail-label { font-size: 12px; color: #53695d; }
 
-        /* 게시글 작성 영역 */
-        #writeDialog { background: #ffffff; color: #17271c; color-scheme: light; width: 980px; max-width: calc(100% - 40px); max-height: 94vh; overflow-y: auto; }
-        #writeDialog .form-field input, #writeDialog .form-field select, #writeDialog textarea { background: #ffffff; color: #17271c; }
-        #writeDialog h2 { margin-bottom: 12px; }
-        #writeDialog .form-field { margin-bottom: 10px; gap: 5px; }
-        #writeDialog input::placeholder, #writeDialog textarea::placeholder { color: #68766c; opacity: 1; }
-        #writeContent { width: 100%; min-height: 260px; height: 44vh; max-height: 460px; padding: 12px; font-size: 16px; font-weight: normal; line-height: 1.7; resize: vertical; }
+    /* 하단 */
+    footer { margin-top: 30px; padding: 25px 0; border-top: 1px solid #dfe9e2; background: white; color: #53695d; font-size: 12px; }
 
-        .edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-        .btn-delete { background: white; border-color: #d9b9b9; color: #a12727; }
-        .btn-delete:hover { background: #fff0f0; }
-        #writeDialog .form-actions { position: sticky; bottom: 0; padding: 8px 0 2px; background: white; }
-        #editorError { color: #a12727; min-height: 20px; font-size: 13px; }
+    /* 게시글 작성 영역 */
+    #writeDialog { background: #ffffff; color: #17271c; color-scheme: light; width: 980px; max-width: calc(100% - 40px); max-height: 94vh; overflow-y: auto; }
+    #writeDialog .form-field input, #writeDialog .form-field select, #writeDialog textarea { background: #ffffff; color: #17271c; }
+    #writeDialog h2 { margin-bottom: 12px; }
+    #writeDialog .form-field { margin-bottom: 10px; gap: 5px; }
+    #writeDialog input::placeholder, #writeDialog textarea::placeholder { color: #68766c; opacity: 1; }
+    #writeContent { width: 100%; min-height: 260px; height: 44vh; max-height: 460px; padding: 12px; font-size: 16px; font-weight: normal; line-height: 1.7; resize: vertical; }
 
-        /* 화면이 좁아질 때 공통 상단바 줄바꿈 */
-        @media (max-width: 1050px) {
-            .header {height: auto; position: static;}
-            .header .header-in, .header .header-right {width: 100%; height: auto; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 5px;}
-            .header .header-right .nav {height: auto; flex-wrap: wrap; justify-content: center;}
-            .header .header-right .nav > a.nav-link {padding: 8px; font-size: 13px;}
-        }
-        @media (max-width: 1050px) {
-            .community-layout {flex-wrap: wrap;}
-            .community-main {flex: 1 1 60%;}
-            .right-sidebar {width: 100%;}
-        }
+    .edit-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+    .btn-delete { background: white; border-color: #d9b9b9; color: #a12727; }
+    .btn-delete:hover { background: #fff0f0; }
+    #writeDialog .form-actions { position: sticky; bottom: 0; padding: 8px 0 2px; background: white; }
+    #editorError { color: #a12727; min-height: 20px; font-size: 13px; }
 
-        /* 모바일 화면 */
-        @media (max-width: 760px) {
-            .container {padding-left: 17px; padding-right: 17px;}
-            .hero .container {gap: 14px;}
-            .hero h1 {font-size: 29px;}
-            .hero p {font-size: 13px;}
-            .board-hero-art {width: 26%; height: auto;}
-            .community-layout {flex-direction: column; gap: 12px; align-items: stretch;}
-            .sidebar, .right-sidebar, .community-main {width: 100%; flex: auto; min-width: 0;}
-            #categoryMenu {display: flex; flex-wrap: wrap; gap: 4px;}
-            .category-button {width: auto; flex: 1 1 auto;}
-            .board-header h2, .detail-title {font-size: 22px;}
-            .board-tools {width: 100%; flex-wrap: wrap;}
-            .search-form {flex: 1; min-width: 0;}
-            .search-form input {width: 100%;}
-            .post {flex-wrap: wrap;}
-            .post-stats {margin-left: auto;}
-            .detail-card {padding: 20px;}
-            .detail-toolbar, .detail-bottom {flex-wrap: wrap; gap: 8px;}
-            .notice {flex-wrap: wrap;}
-            .pagination {flex-wrap: wrap;}
-        }
-    </style>
+    /* 화면이 좁아질 때 공통 상단바 줄바꿈 */
+    @media (max-width: 1050px) {
+        .header {height: auto; position: static;}
+        .header .header-in, .header .header-right {width: 100%; height: auto; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 5px;}
+        .header .header-right .nav {height: auto; flex-wrap: wrap; justify-content: center;}
+        .header .header-right .nav > a.nav-link {padding: 8px; font-size: 13px;}
+    }
+    @media (max-width: 1050px) {
+        .community-layout {flex-wrap: wrap;}
+        .community-main {flex: 1 1 60%;}
+        .right-sidebar {width: 100%;}
+    }
+
+    /* 모바일 화면 */
+    @media (max-width: 760px) {
+        .container {padding-left: 17px; padding-right: 17px;}
+        .hero .container {gap: 14px;}
+        .hero h1 {font-size: 29px;}
+        .hero p {font-size: 13px;}
+        .board-hero-art {width: 26%; height: auto;}
+        .community-layout {flex-direction: column; gap: 12px; align-items: stretch;}
+        .sidebar, .right-sidebar, .community-main {width: 100%; flex: auto; min-width: 0;}
+        #categoryMenu {display: flex; flex-wrap: wrap; gap: 4px;}
+        .category-button {width: auto; flex: 1 1 auto;}
+        .board-header h2, .detail-title {font-size: 22px;}
+        .board-tools {width: 100%; flex-wrap: wrap;}
+        .search-form {flex: 1; min-width: 0;}
+        .search-form input {width: 100%;}
+        .post {flex-wrap: wrap;}
+        .post-stats {margin-left: auto;}
+        .detail-card, .comments-panel {padding: 20px;}
+        .detail-toolbar, .detail-bottom {flex-wrap: wrap; gap: 8px;}
+        .notice {flex-wrap: wrap;}
+        .pagination {flex-wrap: wrap;}
+    }
+</style>
+
 </head>
 <body>
 
+<!-- 공용 상단바 -->
+<header th:replace="~{views/common/navbar :: navbar}"></header>
 
-    <!-- 공용 상단바 -->
-    <header th:replace="~{views/common/navbar :: navbar}"></header>
+
+<!-- 커뮤니티 배너 -->
+<section class="hero">
+    <div class="container">
+        <div>
+            <span class="hero-label">EVI-ON COMMUNITY</span>
+            <h1>자유 게시판</h1>
+            <p>전기차와 충전에 대한 정보, 경험, 질문을 함께 나누는 공간이에요.</p>
+        </div>
+
+        <!-- 전기차 정보를 공유하는 사람과 말풍선 그림 -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="board-hero-art" viewBox="0 0 340 146" fill="none" stroke="#28694e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="전기차 경험과 정보를 공유하는 회원들과 말풍선">
+            <!-- 말풍선 -->
+            <path d="M43 15h92q11 0 11 11v29q0 11-11 11h-37L79 81V66H43Q32 66 32 55V26q0-11 11-11Z" fill="#fff"/>
+            <circle cx="57" cy="40" r="4" fill="#ccebdc"/>
+            <circle cx="80" cy="40" r="4" fill="#ccebdc"/>
+            <circle cx="103" cy="40" r="4" fill="#ccebdc"/>
+            <path d="M199 10h95q11 0 11 11v32q0 11-11 11h-24v14l-17-14h-54q-11 0-11-11V21q0-11 11-11Z" fill="#b9e1fa"/>
+            <!-- 말풍선 안의 자동차 -->
+            <path d="M212 43l12-14h35l12 14 11 4v8h-79v-8Z" fill="#fff"/>
+            <path d="M226 33h30l7 10h-44Z" fill="#ccebdc"/>
+            <circle cx="218" cy="54" r="5" fill="#fff"/>
+            <circle cx="267" cy="54" r="5" fill="#fff"/>
+            <!-- 정보 교환 화살표 -->
+            <circle cx="168" cy="40" r="18" fill="#fff" stroke="#7756bc"/>
+            <path d="M157 35h20m-6-6 6 6-6 6m8 4h-20m6-6-6 6 6 6" stroke="#7756bc" stroke-width="3.5"/>
+            <!-- 커뮤니티 이용자 -->
+            <circle cx="77" cy="89" r="15" fill="#fff"/>
+            <path d="M45 126v-8q0-15 19-16h26q19 1 19 16v8" fill="#ccebdc"/>
+            <circle cx="171" cy="83" r="19" fill="#fff"/>
+            <path d="M131 126v-9q0-18 23-18h34q23 0 23 18v9" fill="#e3daf8" stroke="#7756bc"/>
+            <circle cx="265" cy="89" r="15" fill="#fff"/>
+            <path d="M233 126v-8q0-15 19-16h26q19 1 19 16v8" fill="#b9e1fa"/>
+            <path d="M112 112h12m94 0h12" stroke="#7756bc" stroke-width="3" stroke-dasharray="3 5"/>
+            <path d="M8 127H330"/>
+        </svg>
+    </div>
+</section>
 
 
-    <!-- 커뮤니티 배너 -->
-    <section class="hero">
-        <div class="container">
-            <div>
-                <span class="hero-label">EVI-ON COMMUNITY</span>
-                <h1>자유 게시판</h1>
-                <p>전기차와 충전에 대한 정보, 경험, 질문을 함께 나누는 공간이에요.</p>
+<main class="container">
+    <div class="breadcrumb">
+        <a href="/" th:href="@{/}">홈</a> ›
+        <a href="/community" th:href="@{/community}">자유 게시판</a> ›
+        <span id="breadcrumbCategory">전체 게시글</span>
+    </div>
+
+
+    <div class="community-layout">
+
+        <!-- 좌측 카테고리 -->
+        <aside class="sidebar panel">
+            <div class="sidebar-label">COMMUNITY</div>
+            <div id="categoryMenu">
+                <button type="button" class="category-button" data-category="전체" onclick="changeCategory('전체')">전체 게시글</button>
+                <button type="button" class="category-button" data-category="공지" onclick="changeCategory('공지')">공지사항</button>
+                <button type="button" class="category-button" data-category="자유" onclick="changeCategory('자유')">자유 게시판</button>
+                <button type="button" class="category-button" data-category="질문" onclick="changeCategory('질문')">질문 &amp; 답변</button>
+                <button type="button" class="category-button" data-category="후기" onclick="changeCategory('후기')">충전소 후기</button>
+                <button type="button" class="category-button" data-category="사진" onclick="changeCategory('사진')">사진 &amp; 여행</button>
+                <button type="button" class="category-button" data-category="꿀팁" onclick="changeCategory('꿀팁')">이용 꿀팁</button>
+            </div>
+        </aside>
+
+
+        <!-- 중앙 커뮤니티 -->
+        <section class="community-main">
+
+            <!-- 게시글 목록 화면 -->
+            <div id="listView">
+                <div class="board-header">
+                    <h2 id="boardTitle" tabindex="-1">
+                        <span id="categoryTitle">전체 게시글</span> <span id="boardCount" class="board-count"></span>
+                    </h2>
+
+
+                    <div class="board-tools">
+                        <form class="search-form" id="searchForm" onsubmit="searchPosts(event)">
+                            <input type="search" id="searchInput" oninput="updateSearchButton()" aria-label="게시글 검색" placeholder="제목, 내용, 작성자">
+                            <button type="button" id="clearSearch" onclick="resetSearch()" aria-label="검색어 지우기" style="display: none;">×</button>
+                            <button type="submit">검색</button>
+                        </form>
+                        <button class="board-btn" id="writeButton" onclick="openWriteDialog()">글쓰기</button>
+                    </div>
+                </div>
+
+
+                <div class="board-info">
+                    <span id="searchStatus" role="status" aria-live="polite">게시글 목록</span>
+                    <select id="sortSelect" onchange="changeSort()" class="sort-select" aria-label="게시글 정렬">
+                        <option value="latest">최신순</option>
+                        <option value="views">조회순</option>
+
+                    </select>
+                </div>
+
+
+                <!-- 공지사항 -->
+                <button class="notice" id="noticeButton" onclick="openPost(0, this)">
+                    <span class="category-tag">공지</span>
+                    EVI-ON을 소개합니다.
+                    <span class="notice-date">운영팀 · 2026.11.17</span>
+                </button>
+
+
+                <!-- 게시글 출력 영역 -->
+                <div class="panel" id="postList"></div>
+
+                <!-- 페이지 번호 -->
+                <div class="pagination" id="pagination" aria-label="게시글 페이지"></div>
             </div>
 
-            <!-- 전기차 정보를 공유하는 사람과 말풍선 그림 -->
-            <svg xmlns="http://www.w3.org/2000/svg" class="board-hero-art" viewBox="0 0 340 146" fill="none" stroke="#28694e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="전기차 경험과 정보를 공유하는 회원들과 말풍선">
-                <!-- 말풍선 -->
-                <path d="M43 15h92q11 0 11 11v29q0 11-11 11h-37L79 81V66H43Q32 66 32 55V26q0-11 11-11Z" fill="#fff"/>
-                <circle cx="57" cy="40" r="4" fill="#ccebdc"/>
-                <circle cx="80" cy="40" r="4" fill="#ccebdc"/>
-                <circle cx="103" cy="40" r="4" fill="#ccebdc"/>
-                <path d="M199 10h95q11 0 11 11v32q0 11-11 11h-24v14l-17-14h-54q-11 0-11-11V21q0-11 11-11Z" fill="#b9e1fa"/>
-                <!-- 말풍선 안의 자동차 -->
-                <path d="M212 43l12-14h35l12 14 11 4v8h-79v-8Z" fill="#fff"/>
-                <path d="M226 33h30l7 10h-44Z" fill="#ccebdc"/>
-                <circle cx="218" cy="54" r="5" fill="#fff"/>
-                <circle cx="267" cy="54" r="5" fill="#fff"/>
-                <!-- 정보 교환 화살표 -->
-                <circle cx="168" cy="40" r="18" fill="#fff" stroke="#7756bc"/>
-                <path d="M157 35h20m-6-6 6 6-6 6m8 4h-20m6-6-6 6 6 6" stroke="#7756bc" stroke-width="3.5"/>
-                <!-- 커뮤니티 이용자 -->
-                <circle cx="77" cy="89" r="15" fill="#fff"/>
-                <path d="M45 126v-8q0-15 19-16h26q19 1 19 16v8" fill="#ccebdc"/>
-                <circle cx="171" cy="83" r="19" fill="#fff"/>
-                <path d="M131 126v-9q0-18 23-18h34q23 0 23 18v9" fill="#e3daf8" stroke="#7756bc"/>
-                <circle cx="265" cy="89" r="15" fill="#fff"/>
-                <path d="M233 126v-8q0-15 19-16h26q19 1 19 16v8" fill="#b9e1fa"/>
-                <path d="M112 112h12m94 0h12" stroke="#7756bc" stroke-width="3" stroke-dasharray="3 5"/>
-                <path d="M8 127H330"/>
-            </svg>
-        </div>
-    </section>
 
-
-    <main class="container">
-        <div class="breadcrumb">
-            <a href="/" th:href="@{/}">홈</a> ›
-            <a href="/community" th:href="@{/community}">자유 게시판</a> ›
-            <span id="breadcrumbCategory">전체 게시글</span>
-        </div>
-
-
-        <div class="community-layout">
-
-            <!-- 좌측 카테고리 -->
-            <aside class="sidebar panel">
-                <div class="sidebar-label">COMMUNITY</div>
-                <div id="categoryMenu">
-                    <button type="button" class="category-button" data-category="전체" onclick="changeCategory('전체')">전체 게시글</button>
-                    <button type="button" class="category-button" data-category="공지" onclick="changeCategory('공지')">공지사항</button>
-                    <button type="button" class="category-button" data-category="자유" onclick="changeCategory('자유')">자유 게시판</button>
-                    <button type="button" class="category-button" data-category="질문" onclick="changeCategory('질문')">질문 &amp; 답변</button>
-                    <button type="button" class="category-button" data-category="후기" onclick="changeCategory('후기')">충전소 후기</button>
-                    <button type="button" class="category-button" data-category="사진" onclick="changeCategory('사진')">사진 &amp; 여행</button>
-                    <button type="button" class="category-button" data-category="꿀팁" onclick="changeCategory('꿀팁')">이용 꿀팁</button>
-                </div>
-            </aside>
-
-
-            <!-- 중앙 커뮤니티 -->
-            <section class="community-main">
-
-                <!-- 게시글 목록 화면 -->
-                <div id="listView">
-                    <div class="board-header">
-                        <h2 id="boardTitle" tabindex="-1">
-                            <span id="categoryTitle">전체 게시글</span> <span id="boardCount" class="board-count"></span>
-                        </h2>
-
-
-                        <div class="board-tools">
-                            <form class="search-form" id="searchForm" onsubmit="searchPosts(event)">
-                                <input type="search" id="searchInput" oninput="updateSearchButton()" aria-label="게시글 검색" placeholder="제목, 내용, 작성자">
-                                <button type="button" id="clearSearch" onclick="resetSearch()" aria-label="검색어 지우기" style="display: none;">×</button>
-                                <button type="submit">검색</button>
-                            </form>
-                            <button class="btn" id="writeButton" onclick="openWriteDialog()">글쓰기</button>
-                        </div>
-                    </div>
-
-
-                    <div class="board-info">
-                        <span id="searchStatus" role="status" aria-live="polite">게시글 목록</span>
-                        <select id="sortSelect" onchange="changeSort()" class="sort-select" aria-label="게시글 정렬">
-                            <option value="latest">최신순</option>
-                            <option value="views">조회순</option>
-
-                        </select>
-                    </div>
-
-
-                    <!-- 공지사항 -->
-                    <button class="notice" id="noticeButton" onclick="openPost(0, this)">
-                        <span class="category-tag">공지</span>
-                        EVI-ON을 소개합니다.
-                        <span class="notice-date">운영팀 · 2026.11.17</span>
-                    </button>
-
-
-                    <!-- 게시글 출력 영역 -->
-                    <div class="panel" id="postList"></div>
-
-                    <!-- 페이지 번호 -->
-                    <div class="pagination" id="pagination" aria-label="게시글 페이지"></div>
+            <!-- 게시글 상세 화면 -->
+            <section id="detailView" class="detail" style="display: none;">
+                <div class="detail-toolbar">
+                    <button class="board-btn btn-outline" onclick="closePost()">← 목록으로</button>
+                    <span class="detail-label">게시글 상세</span>
                 </div>
 
-
-                <!-- 게시글 상세 화면 -->
-                <section id="detailView" class="detail" style="display: none;">
-                    <div class="detail-toolbar">
-                        <button class="btn btn-outline" onclick="closePost()">← 목록으로</button>
-                        <span class="detail-label">게시글 상세</span>
-                    </div>
-
-                    <article class="panel detail-card">
-                        <span id="detailCategory" class="category-tag"></span>
-                        <h2 id="detailTitle" class="detail-title" tabindex="-1"></h2>
-                        <div class="detail-author">
-                            <div class="author-avatar">EV</div>
-                            <div class="author-info">
-                                <strong id="detailAuthor"></strong>
-                                <small id="detailDate"></small>
-                            </div>
-
-                            <small id="detailViews"></small>
-
+                <article class="panel detail-card">
+                    <span id="detailCategory" class="category-tag"></span>
+                    <h2 id="detailTitle" class="detail-title" tabindex="-1"></h2>
+                    <div class="detail-author">
+                        <div class="author-avatar">EV</div>
+                        <div class="author-info">
+                            <strong id="detailAuthor"></strong>
+                            <small id="detailDate"></small>
                         </div>
-                        <div id="detailBody" class="detail-body"></div>
-                        <div id="editActions" class="edit-actions" style="display: none;">
-                            <button type="button" class="btn btn-outline" onclick="editPost()">수정</button>
-                            <button type="button" class="btn btn-delete" onclick="deletePost()">삭제</button>
-                        </div>
-                    </article>
-                    <div class="detail-bottom">
-                        <button class="btn btn-outline" onclick="closePost()">목록으로 돌아가기</button>
+
+                        <small id="detailViews"></small>
+
                     </div>
+                    <div id="detailBody" class="detail-body"></div>
+                    <div id="editActions" class="edit-actions" style="display: none;">
+                        <button type="button" class="board-btn btn-outline" onclick="editPost()">수정</button>
+                        <button type="button" class="board-btn btn-delete" onclick="deletePost()">삭제</button>
+                    </div>
+                </article>
+                <section class="panel comments-panel" id="commentsPanel" aria-labelledby="commentsTitle" hidden>
+                    <h3 class="comments-title" id="commentsTitle">댓글 <span class="comment-count" id="commentCount">0</span></h3>
+                    <form class="comment-form" id="commentForm" onsubmit="submitComment(event)">
+                        <label for="commentInput">댓글 작성</label>
+                        <textarea id="commentInput" placeholder="의견을 남겨주세요." rows="3" oninput="updateCommentLength()"></textarea>
+                        <div class="comment-controls">
+                            <span class="comment-length" id="commentLength">0 / 2,000바이트</span>
+                            <button type="submit" id="commentSubmit" class="board-btn">댓글 등록</button>
+                        </div>
+                    </form>
+                    <p class="comment-status" id="commentStatus" role="status" aria-live="polite"></p>
+                    <div id="commentList"></div>
                 </section>
-            </section>
-
-
-            <!-- 우측 인기 게시글 -->
-            <aside class="right-sidebar">
-                <div class="panel popular">
-                    <h3>인기 게시글 TOP 5</h3>
-                    <p class="popular-description">게시글 조회수 기준</p>
-                    <div id="popularList"></div>
+                <div class="detail-bottom">
+                    <button class="board-btn btn-outline" onclick="closePost()">목록으로 돌아가기</button>
                 </div>
-            </aside>
-        </div>
-    </main>
+            </section>
+        </section>
 
 
-    <!-- 글쓰기 팝업 -->
-    <!-- 비로그인 상태에서 표시되는 로그인 확인창 -->
-    <dialog id="loginConfirmDialog" aria-labelledby="loginConfirmTitle" aria-describedby="loginConfirmText">
-        <h2 id="loginConfirmTitle">로그인하시겠습니까?</h2>
-        <p id="loginConfirmText">게시글을 작성하려면 로그인이 필요합니다.</p>
-        <div class="login-confirm-actions">
-            <button type="button" class="btn btn-outline" onclick="closeLoginConfirm()" autofocus>취소</button>
-            <button type="button" class="btn" onclick="goToLogin()">확인</button>
-        </div>
-    </dialog>
-
-    <dialog id="writeDialog">
-        <h2 id="editorTitle">게시글 작성</h2>
-        <form id="writeForm" onsubmit="createPost(event)" novalidate>
-            <label class="form-field">
-                게시판
-                <select id="writeCategory" required>
-                    <option value="자유">자유 게시판</option>
-                    <option value="질문">질문 &amp; 답변</option>
-                    <option value="후기">충전소 후기</option>
-                    <option value="사진">사진 &amp; 여행</option>
-                    <option value="꿀팁">이용 꿀팁</option>
-                </select>
-            </label>
-
-
-            <label class="form-field">
-                제목
-                <input type="text" id="writeTitle" maxlength="100" placeholder="제목을 입력해 주세요." required>
-            </label>
-            <label class="form-field">
-                내용
-                <textarea id="writeContent" rows="12" placeholder="내용을 입력해주세요." required></textarea>
-            </label>
-            <div id="editorError" role="status" aria-live="polite"></div>
-            <div class="form-actions">
-                <button type="button" class="btn btn-outline" id="cancelWrite" onclick="closeWriteDialog()">취소</button>
-                <button type="submit" class="btn" id="savePostButton">등록</button>
+        <!-- 우측 인기 게시글 -->
+        <aside class="right-sidebar">
+            <div class="panel popular">
+                <h3>인기 게시글 TOP 5</h3>
+                <p class="popular-description">게시글 조회수 기준</p>
+                <div id="popularList"></div>
             </div>
-        </form>
-    </dialog>
+        </aside>
+    </div>
+</main>
 
 
-    <!-- 하단 -->
-    <footer>
-        <div class="container">© EVI-ON. 함께 만드는 편리한 전기차 충전 생활.</div>
-    </footer>
+<!-- 글쓰기 팝업 -->
+<!-- 비로그인 상태에서 표시되는 로그인 확인창 -->
+<dialog id="loginConfirmDialog" aria-labelledby="loginConfirmTitle" aria-describedby="loginConfirmText">
+    <h2 id="loginConfirmTitle">로그인하시겠습니까?</h2>
+    <p id="loginConfirmText">게시글이나 댓글을 작성하려면 로그인이 필요합니다.</p>
+    <div class="login-confirm-actions">
+        <button type="button" class="board-btn btn-outline" onclick="closeLoginConfirm()" autofocus>취소</button>
+        <button type="button" class="board-btn" onclick="goToLogin()">확인</button>
+    </div>
+</dialog>
+
+<dialog id="writeDialog">
+    <h2 id="editorTitle">게시글 작성</h2>
+    <form id="writeForm" onsubmit="createPost(event)" novalidate>
+        <label class="form-field">
+            게시판
+            <select id="writeCategory" required>
+                <option value="자유">자유 게시판</option>
+                <option value="질문">질문 &amp; 답변</option>
+                <option value="후기">충전소 후기</option>
+                <option value="사진">사진 &amp; 여행</option>
+                <option value="꿀팁">이용 꿀팁</option>
+            </select>
+        </label>
 
 
-    <div id="boardApi"
-         th:data-url="@{/board/data}" data-url="/board/data"
-         th:data-login="@{/member/login}" data-login="/member/login"
-         th:data-logged-in="${session.loginUser != null and session.loginUser.id != null}"
-         data-logged-in="false" hidden></div>
-    <script th:inline="none">
-        /* 게시판 카테고리 */
-        const categories = [
-            ["전체", "전체 게시글"],
-            ["공지", "공지사항"],
-            ["자유", "자유 게시판"],
-            ["질문", "질문 & 답변"],
-            ["후기", "충전소 후기"],
-            ["사진", "사진 & 여행"],
-            ["꿀팁", "이용 꿀팁"]
-        ];
+        <label class="form-field">
+            제목
+            <input type="text" id="writeTitle" maxlength="100" placeholder="제목을 입력해 주세요." required>
+        </label>
+        <label class="form-field">
+            내용
+            <textarea id="writeContent" rows="12" placeholder="내용을 입력해주세요." required></textarea>
+        </label>
+        <div id="editorError" role="status" aria-live="polite"></div>
+        <div class="form-actions">
+            <button type="button" class="board-btn btn-outline" id="cancelWrite" onclick="closeWriteDialog()">취소</button>
+            <button type="submit" class="board-btn" id="savePostButton">등록</button>
+        </div>
+    </form>
+</dialog>
 
 
-        /* 공지사항 데이터 */
-        const notice = { id: 0, category: "공지", title: "EVI-ON을 소개합니다.", author: "EVI-ON 운영팀", date: "2026.11.17", content: "EVI-ON은 전국의 전기차 충전소 정보를 " + "쉽고 빠르게 확인하고, 이용자 간 경험과 " + "정보를 공유할 수 있는 전기차 통합 정보 서비스입니다.\n\n" + "서로의 경험을 존중하며 유익한 이야기를 나누어 주세요.", views: null };
+<!-- 하단 -->
+<footer>
+    <div class="container">© EVI-ON. 함께 만드는 편리한 전기차 충전 생활.</div>
+</footer>
 
-        const posts = [];
-        var boardApi = document.getElementById("boardApi");
-        // 게시글 조회 성공 여부와 별개로 서버 세션에서 로그인 상태를 확인합니다.
-        var loggedIn = boardApi.dataset.loggedIn === "true";
-        var loadingError = "";
-        var boardUrl = boardApi.dataset.url;
 
-        async function loadPosts() {
-            try {
-                var response = await fetch(boardUrl, {cache: "no-store", credentials: "same-origin"});
-                if (!response.ok) {
-                    throw new Error("조회 실패");
-                }
-                var data = await response.json();
-                posts.length = 0;
-                if (typeof data.loggedIn === "boolean") {
-                    loggedIn = data.loggedIn;
-                }
-                for (var i = 0; i < data.posts.length; i++) {
-                    var post = data.posts[i];
-                    post.id = Number(post.id);
-                    post.views = Number(post.views || 0);
-                    var text = post.content || "";
-                    var demo = "[EVI-ON 시연용] ";
-                    var isDemo = text.indexOf(demo) === 0;
-                    if (isDemo) text = text.substring(demo.length);
-                    post.category = "자유";
-                    for (var j = 2; j < categories.length; j++) {
-                        var prefix = "[" + categories[j][0] + "] ";
-                        if (text.indexOf(prefix) === 0) {
-                            post.category = categories[j][0];
-                            text = text.substring(prefix.length);
-                            break;
-                        }
+<div id="boardApi"
+     th:data-url="@{/board/data}" data-url="/board/data"
+     th:data-login="@{/member/login}" data-login="/member/login"
+     th:data-logged-in="${session.loginUser != null and session.loginUser.id != null}"
+     data-logged-in="false" hidden></div>
+<script th:inline="none">
+    /* 게시판 카테고리 */
+    const categories = [
+        ["전체", "전체 게시글"],
+        ["공지", "공지사항"],
+        ["자유", "자유 게시판"],
+        ["질문", "질문 & 답변"],
+        ["후기", "충전소 후기"],
+        ["사진", "사진 & 여행"],
+        ["꿀팁", "이용 꿀팁"]
+    ];
+
+
+    /* 공지사항 데이터 */
+    const notice = { id: 0, category: "공지", title: "EVI-ON을 소개합니다.", author: "EVI-ON 운영팀", date: "2026.11.17", content: "EVI-ON은 전국의 전기차 충전소 정보를 " + "쉽고 빠르게 확인하고, 이용자 간 경험과 " + "정보를 공유할 수 있는 전기차 통합 정보 서비스입니다.\n\n" + "서로의 경험을 존중하며 유익한 이야기를 나누어 주세요.", views: null };
+
+    const posts = [];
+    var boardApi = document.getElementById("boardApi");
+    // 게시글 조회 성공 여부와 별개로 서버 세션에서 로그인 상태를 확인합니다.
+    var loggedIn = boardApi.dataset.loggedIn === "true";
+    var loadingError = "";
+    var boardUrl = boardApi.dataset.url;
+
+    async function loadPosts() {
+        try {
+            var response = await fetch(boardUrl, {cache: "no-store", credentials: "same-origin"});
+            if (!response.ok) {
+                throw new Error("조회 실패");
+            }
+            var data = await response.json();
+            posts.length = 0;
+            if (typeof data.loggedIn === "boolean") {
+                loggedIn = data.loggedIn;
+            }
+            for (var i = 0; i < data.posts.length; i++) {
+                var post = data.posts[i];
+                post.id = Number(post.id);
+                post.views = Number(post.views || 0);
+                var text = post.content || "";
+                var demo = "[EVI-ON 시연용] ";
+                var isDemo = text.indexOf(demo) === 0;
+                if (isDemo) text = text.substring(demo.length);
+                post.category = "자유";
+                for (var j = 2; j < categories.length; j++) {
+                    var prefix = "[" + categories[j][0] + "] ";
+                    if (text.indexOf(prefix) === 0) {
+                        post.category = categories[j][0];
+                        text = text.substring(prefix.length);
+                        break;
                     }
-                    if (isDemo) {
-                        post.content = demo + text;
-                    } else {
-                        post.content = text;
-                    }
-                    post.date = post.date || "";
-                    posts.push(post);
                 }
-                loadingError = "";
-                renderPosts();
-                return true;
-            } catch (error) {
-                loadingError = "게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
-                renderPosts();
-                return false;
+                if (isDemo) {
+                    post.content = demo + text;
+                } else {
+                    post.content = text;
+                }
+                post.date = post.date || "";
+                posts.push(post);
+            }
+            loadingError = "";
+            renderPosts();
+            return true;
+        } catch (error) {
+            loadingError = "게시글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+            renderPosts();
+            return false;
+        }
+    }
+
+    /* 게시판 상태 */
+    let selectedCategory = "전체";
+    let searchKeyword = "";
+    let selectedSort = "latest";
+    let currentPage = 1;
+    const pageSize = 20;
+    let previousScroll = 0;
+    let previousFocus = null;
+
+
+    /* 카테고리 */
+    function getCategoryName() {
+        for (let i = 0; i < categories.length; i++) {
+            if (categories[i][0] === selectedCategory) return categories[i][1];
+        }
+        return "전체 게시글";
+    }
+
+
+    function changeCategory(category) {
+        closePost(false);
+        selectedCategory = category;
+        currentPage = 1;
+        renderPosts();
+    }
+
+
+    function categoryClass(category) {
+        if (category === "질문") return "category-tag tag-question";
+        if (category === "자유") return "category-tag tag-free";
+        if (category === "꿀팁") return "category-tag tag-tip";
+        return "category-tag";
+    }
+
+
+    /* 검색 및 정렬 */
+    function searchPosts(event) {
+        event.preventDefault();
+        searchKeyword = document.getElementById("searchInput").value.trim();
+        currentPage = 1;
+        renderPosts();
+    }
+
+
+    function resetSearch() {
+        searchKeyword = "";
+        currentPage = 1;
+        document.getElementById("searchInput").value = "";
+        renderPosts();
+        document.getElementById("searchInput").focus();
+    }
+
+
+    function updateSearchButton() {
+        const button = document.getElementById("clearSearch");
+        if (document.getElementById("searchInput").value !== "" || searchKeyword !== "") {
+            button.style.display = "";
+        } else {
+            button.style.display = "none";
+        }
+    }
+
+
+    function changeSort() {
+        selectedSort = document.getElementById("sortSelect").value;
+        currentPage = 1;
+        renderPosts();
+    }
+
+
+    function getFilteredPosts() {
+
+
+        const result = [];
+        let source = posts;
+
+
+        if (selectedCategory === "공지") source = [notice];
+        for (let i = 0; i < source.length; i++) {
+
+            const post = source[i];
+            const text = (post.title + " " + post.content + " " + post.author).toLowerCase();
+
+            if (selectedCategory !== "전체" && post.category !== selectedCategory) continue;
+            if (!text.includes(searchKeyword.toLowerCase())) continue;
+            result.push(post);
+        }
+        if (selectedSort === "views") {
+            result.sort(function(a, b) { return b.views - a.views; });
+        } else {
+            result.sort(function(a, b) {
+
+                if (a.date !== b.date) return b.date.localeCompare(a.date);
+                return b.id - a.id;
+            });
+        }
+
+        return result;
+    }
+
+
+    /* 게시글 목록 */
+    function makePostButton(post) {
+
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.className = "post";
+        button.setAttribute("data-post-id", post.id);
+        button.innerHTML = '<span class="post-content"><span class="post-title"><span class="category-tag"></span><span class="post-title-text"></span></span><span class="post-preview"></span><span class="post-meta"></span></span><span class="post-stats"><span class="views"></span></span>';
+        button.querySelector(".category-tag").className = categoryClass(post.category);
+        button.querySelector(".category-tag").textContent = post.category;
+        button.querySelector(".post-title-text").textContent = post.title;
+        button.querySelector(".post-preview").textContent = post.content;
+        button.querySelector(".post-meta").textContent = post.author + " · " + post.date;
+        button.querySelector(".views").textContent = post.id === 0 ? "조회 집계 없음" : "조회 " + post.views;
+
+
+        button.onclick = function() { openPost(post.id, button); };
+        return button;
+    }
+
+
+    function renderPosts() {
+
+
+        const list = document.getElementById("postList");
+        const filteredPosts = getFilteredPosts();
+        const totalPages = Math.max(1, Math.ceil(filteredPosts.length / pageSize));
+
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const start = (currentPage - 1) * pageSize;
+        const end = Math.min(start + pageSize, filteredPosts.length);
+        document.getElementById("categoryTitle").textContent = getCategoryName();
+        document.getElementById("boardCount").textContent = filteredPosts.length + "개";
+        document.getElementById("breadcrumbCategory").textContent = getCategoryName();
+        document.getElementById("sortSelect").value = selectedSort;
+        updateSearchButton();
+
+        const noticeButton = document.getElementById("noticeButton");
+
+        if (selectedCategory === "전체" && searchKeyword === "") {
+            noticeButton.style.display = "flex";
+        } else {
+            noticeButton.style.display = "none";
+        }
+
+        let status = "게시글 목록";
+
+        if (searchKeyword !== "") {
+            status = '"' + searchKeyword + '" 검색 결과';
+        }
+
+        document.getElementById("searchStatus").textContent = status + " · " + filteredPosts.length + "개 · " + currentPage + "/" + totalPages;
+        const buttons = document.querySelectorAll(".category-button");
+
+
+        for (let i = 0; i < buttons.length; i++) {
+            if (buttons[i].getAttribute("data-category") === selectedCategory) {
+                buttons[i].className = "category-button active";
+                buttons[i].setAttribute("aria-pressed", "true");
+            } else {
+                buttons[i].className = "category-button";
+                buttons[i].setAttribute("aria-pressed", "false");
             }
         }
 
-        /* 게시판 상태 */
-        let selectedCategory = "전체";
-        let searchKeyword = "";
-        let selectedSort = "latest";
-        let currentPage = 1;
-        const pageSize = 20;
-        let previousScroll = 0;
-        let previousFocus = null;
+        list.innerHTML = "";
+
+        for (let i = start; i < end; i++) list.appendChild(makePostButton(filteredPosts[i]));
+        if (filteredPosts.length === 0) {
+            list.innerHTML = '<div class="empty">조건에 맞는 게시글이 없습니다.</div>';
+            if (searchKeyword !== "") list.querySelector(".empty").innerHTML += '<p><button class="board-btn btn-outline" onclick="resetSearch()">검색어 초기화</button></p>';
+        }
+
+        renderPagination(totalPages);
+        renderPopularPosts();
+        if (loadingError !== "") document.getElementById("searchStatus").textContent = loadingError;
+
+    }
 
 
-        /* 카테고리 */
-        function getCategoryName() {
-            for (let i = 0; i < categories.length; i++) {
-                if (categories[i][0] === selectedCategory) return categories[i][1];
-            }
-            return "전체 게시글";
+    /* 페이지 이동 */
+    function renderPagination(totalPages) {
+
+    	const pagination = document.getElementById("pagination");
+
+    	pagination.innerHTML = "";
+        if (totalPages <= 1) {
+
+            pagination.style.display = "none";
+
+            return;
         }
 
 
-        function changeCategory(category) {
+        pagination.style.display = "flex";
+        for (let page = 1; page <= totalPages; page++) {
+
+
+        	const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = page;
+            button.setAttribute("data-page", page);
+
+            if (currentPage === page) {
+                button.className = "active";
+                button.setAttribute("aria-current", "page");
+
+            }
+
+            button.onclick = function() { changePage(page); };
+            pagination.appendChild(button);
+
+        }
+    }
+
+
+    function changePage(page) {
+        currentPage = page;
+        renderPosts();
+        document.getElementById("boardTitle").focus();
+        document.getElementById("boardTitle").scrollIntoView({ block: "center" });
+
+    }
+
+
+    /* 인기 게시글 */
+    function renderPopularPosts() {
+
+
+    	const popular = posts.slice();
+        popular.sort(function(a, b) { return b.views - a.views; });
+
+        const popularList = document.getElementById("popularList");
+
+        popularList.innerHTML = "";
+
+        for (let i = 0; i < 5 && i < popular.length; i++) {
+            popularList.appendChild(makePopularButton(popular[i], i + 1));
+
+        }
+    }
+
+
+    function makePopularButton(post, rank) {
+
+    	const button = document.createElement("button");
+
+    	button.type = "button";
+        button.className = "popular-post";
+        button.setAttribute("data-post-id", post.id);
+        button.innerHTML = '<span class="rank-number"></span><span class="popular-title"></span>';
+        button.querySelector(".rank-number").textContent = rank;
+        button.querySelector(".popular-title").textContent = post.title;
+        button.onclick = function() { openPost(post.id, button); };
+
+        return button;
+    }
+
+    /* 상세보기 */
+    function openPost(id, button) {
+        let post = null;
+        if (id === 0) post = notice;
+        else {
+            for (let i = 0; i < posts.length; i++) {
+                if (posts[i].id === id) post = posts[i];
+            }
+        }
+
+        if (post === null) return;
+        // 이미 열린 글을 다시 클릭한 경우 중복 집계하지 않음
+        if (document.getElementById("detailView").style.display !== "none" && currentPostId === id) return;
+        if (document.getElementById("detailView").style.display === "none") {
+            previousScroll = window.scrollY;
+            previousFocus = button;
+
+        }
+
+
+        document.getElementById("detailCategory").className = categoryClass(post.category);
+        document.getElementById("detailCategory").textContent = post.category;
+        document.getElementById("detailTitle").textContent = post.title;
+        document.getElementById("detailAuthor").textContent = post.author;
+        document.getElementById("detailDate").textContent = post.date;
+        currentPostId = id;
+        const body = document.getElementById("detailBody");
+        body.textContent = post.content;
+        if (post.owned === true) {
+            document.getElementById("editActions").style.display = "flex";
+        } else {
+            document.getElementById("editActions").style.display = "none";
+        }
+        document.getElementById("detailViews").textContent = id === 0 ? "조회 집계 없음" : "조회 " + post.views.toLocaleString();
+        document.getElementById("listView").style.display = "none";
+        document.getElementById("detailView").style.display = "block";
+        document.getElementById("breadcrumbCategory").textContent = "게시글 상세";
+        document.getElementById("detailTitle").focus();
+        document.getElementById("detailView").scrollIntoView({ block: "start" });
+        resetCommentPanel(id);
+        if (id > 0) {
+            recordView(id);
+            loadComments(id);
+        }
+    }
+
+    // 숫자는 브라우저가 임의로 올리지 않고 서버 응답을 반영
+    async function recordView(id) {
+        try {
+            var response = await fetch(boardUrl + "/" + id + "/view", {method: "POST", credentials: "same-origin", cache: "no-store"});
+            if (!response.ok) return;
+            var data = await response.json();
+            if (!Number.isSafeInteger(data.views) || data.views < 0) return;
+            var post = findPost(id);
+            if (post === null) return;
+            // 연속 조회의 응답 순서가 바뀌어도 숫자가 감소하지 않도록 함
+            post.views = Math.max(post.views, data.views);
+            var isDetail = document.getElementById("detailView").style.display !== "none";
+            renderPosts();
+            if (isDetail) {
+                document.getElementById("breadcrumbCategory").textContent = "게시글 상세";
+                if (currentPostId === id) {
+                    document.getElementById("detailViews").textContent = "조회 " + post.views.toLocaleString();
+                }
+            }
+        } catch (error) {
+            // 조회 집계 실패는 게시글 열람을 막지 않음
+        }
+    }
+
+
+    function closePost(restore) {
+        if (document.getElementById("detailView").style.display === "none") return;
+        document.getElementById("detailView").style.display = "none";
+        document.getElementById("listView").style.display = "block";
+        document.getElementById("breadcrumbCategory").textContent = getCategoryName();
+        if (restore !== false) {
+            if (previousFocus !== null && previousFocus.isConnected) previousFocus.focus();
+            else {
+                var previousId = previousFocus ? previousFocus.getAttribute("data-post-id") : null;
+                var replacement = previousId === null ? null : document.querySelector('[data-post-id="' + previousId + '"]');
+                if (replacement) replacement.focus();
+                else document.getElementById("boardTitle").focus();
+            }
+            window.scrollTo(0, previousScroll);
+        }
+        previousFocus = null;
+        currentPostId = 0;
+        resetCommentPanel(0);
+        document.getElementById("detailBody").textContent = "";
+    }
+
+
+    /* 댓글 */
+    let commentPanelVersion = 0;
+    let commentLoadVersion = 0;
+
+    function resetCommentPanel(id) {
+        commentPanelVersion++;
+        commentLoadVersion++;
+        document.getElementById("commentsPanel").hidden = id <= 0;
+        document.getElementById("commentInput").value = "";
+        document.getElementById("commentSubmit").disabled = false;
+        document.getElementById("commentCount").textContent = "—";
+        document.getElementById("commentList").textContent = "";
+        document.getElementById("commentStatus").textContent = "";
+        updateCommentLength();
+        updateCommentLogin();
+    }
+
+    function updateCommentLogin() {
+        const input = document.getElementById("commentInput");
+        input.readOnly = !loggedIn;
+        input.placeholder = loggedIn ? "의견을 남겨주세요." : "로그인 후 댓글을 작성할 수 있습니다.";
+    }
+
+    function updateCommentLength() {
+        const length = new TextEncoder().encode(document.getElementById("commentInput").value).length;
+        document.getElementById("commentLength").textContent = length.toLocaleString() + " / 2,000바이트";
+    }
+
+    function commentPageOpen(id, version) {
+        return currentPostId === id && commentPanelVersion === version && !document.getElementById("commentsPanel").hidden;
+    }
+
+    async function loadComments(id) {
+        const version = commentPanelVersion;
+        const request = ++commentLoadVersion;
+        const status = document.getElementById("commentStatus");
+        status.textContent = "댓글을 불러오는 중입니다.";
+        try {
+            const response = await fetch(boardUrl + "/" + id + "/comments", {cache:"no-store", credentials:"same-origin"});
+            if (!response.ok) throw new Error("조회 실패");
+            const data = await response.json();
+            if (!commentPageOpen(id, version) || request !== commentLoadVersion) return;
+            if (typeof data.loggedIn === "boolean") loggedIn = data.loggedIn;
+            updateCommentLogin();
+            renderComments(data.comments);
+            status.textContent = "";
+        } catch (error) {
+            if (commentPageOpen(id, version) && request === commentLoadVersion) {
+                status.textContent = "댓글을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.";
+            }
+        }
+    }
+
+    function renderComments(comments) {
+        const list = document.getElementById("commentList");
+        list.textContent = "";
+        document.getElementById("commentCount").textContent = comments.length;
+        if (comments.length === 0) {
+            const empty = document.createElement("p");
+            empty.className = "comment-empty";
+            empty.textContent = "아직 댓글이 없습니다. 첫 댓글을 남겨보세요.";
+            list.appendChild(empty);
+            return;
+        }
+        for (let i = 0; i < comments.length; i++) {
+            const comment = comments[i];
+            const item = document.createElement("div");
+            item.className = "comment-item";
+            const meta = document.createElement("div");
+            meta.className = "comment-meta";
+            const author = document.createElement("strong");
+            author.textContent = comment.author || "탈퇴 회원";
+            const date = document.createElement("span");
+            date.textContent = comment.date || "";
+            meta.appendChild(author);
+            meta.appendChild(date);
+            if (comment.owned === true) {
+                const del = document.createElement("button");
+                del.type = "button";
+                del.className = "comment-delete";
+                del.textContent = "삭제";
+                del.onclick = function() { deleteComment(Number(comment.id), del); };
+                meta.appendChild(del);
+            }
+            const body = document.createElement("p");
+            body.className = "comment-body";
+            body.textContent = comment.content;
+            item.appendChild(meta);
+            item.appendChild(body);
+            list.appendChild(item);
+        }
+    }
+
+    async function submitComment(event) {
+        event.preventDefault();
+        if (!loggedIn) {
+            openLoginConfirm();
+            return;
+        }
+        const id = currentPostId;
+        const version = commentPanelVersion;
+        if (id <= 0) return;
+        const input = document.getElementById("commentInput");
+        const button = document.getElementById("commentSubmit");
+        const status = document.getElementById("commentStatus");
+        const content = input.value.trim();
+        if (button.disabled) return;
+        if (!content || new TextEncoder().encode(content).length > 2000) {
+            status.textContent = !content ? "댓글을 입력해주세요." : "댓글은 2,000바이트까지 작성할 수 있습니다.";
+            input.focus();
+            return;
+        }
+        button.disabled = true;
+        status.textContent = "댓글 등록 중입니다.";
+        try {
+            const response = await fetch(boardUrl + "/" + id + "/comments", {
+                method:"POST", credentials:"same-origin",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({content:content})
+            });
+            if (!commentPageOpen(id, version)) return;
+            if (response.status === 401 || response.status === 403) {
+                loggedIn = false;
+                updateCommentLogin();
+                status.textContent = "로그인 상태를 다시 확인해주세요.";
+                openLoginConfirm();
+                return;
+            }
+            if (!response.ok) throw new Error("등록 실패");
+            if (input.value.trim() === content) input.value = "";
+            updateCommentLength();
+            await loadComments(id);
+        } catch (error) {
+            if (commentPageOpen(id, version)) status.textContent = "댓글 등록에 실패했습니다.";
+        } finally {
+            if (commentPageOpen(id, version)) button.disabled = false;
+        }
+    }
+
+    async function deleteComment(commentId, button) {
+        const id = currentPostId;
+        const version = commentPanelVersion;
+        if (id <= 0 || !loggedIn || button.disabled || !confirm("댓글을 삭제하시겠습니까?")) return;
+        button.disabled = true;
+        try {
+            const response = await fetch(boardUrl + "/" + id + "/comments/" + commentId + "/delete", {
+                method:"POST", credentials:"same-origin",
+                headers:{"Content-Type":"application/json"}, body:"{}"
+            });
+            if (!commentPageOpen(id, version)) return;
+            if (!response.ok) throw new Error("삭제 실패");
+            await loadComments(id);
+        } catch (error) {
+            if (commentPageOpen(id, version)) document.getElementById("commentStatus").textContent = "댓글 삭제에 실패했습니다.";
+        } finally {
+            if (commentPageOpen(id, version)) button.disabled = false;
+        }
+    }
+
+    /* 글쓰기 */
+    let currentPostId = 0;
+    let editingPost = null;
+
+    function findPost(id) {
+        for (let i = 0; i < posts.length; i++) {
+            if (posts[i].id === id) return posts[i];
+        }
+        return null;
+    }
+
+    function openLoginConfirm() {
+        var dialog = document.getElementById("loginConfirmDialog");
+        if (!dialog.open) dialog.showModal();
+    }
+
+    function closeLoginConfirm() {
+        document.getElementById("loginConfirmDialog").close();
+    }
+
+    function goToLogin() {
+        closeLoginConfirm();
+        window.location.href = boardApi.dataset.login;
+    }
+
+    function openWriteDialog() {
+        if (!loggedIn) {
+            openLoginConfirm();
+            return false;
+        }
+        editingPost = null;
+        document.getElementById("writeForm").reset();
+        document.getElementById("editorTitle").textContent = "게시글 작성";
+        document.getElementById("savePostButton").textContent = "등록";
+        document.getElementById("editorError").textContent = "";
+        if (selectedCategory !== "전체" && selectedCategory !== "공지") {
+            document.getElementById("writeCategory").value = selectedCategory;
+        }
+        document.getElementById("writeDialog").showModal();
+        document.getElementById("writeTitle").focus();
+        return true;
+    }
+
+    function editPost() {
+        const post = findPost(currentPostId);
+        if (post === null || post.owned !== true) return;
+        if (!openWriteDialog()) return;
+        editingPost = post;
+        document.getElementById("editorTitle").textContent = "게시글 수정";
+        document.getElementById("savePostButton").textContent = "수정 저장";
+        document.getElementById("writeTitle").value = post.title;
+        document.getElementById("writeCategory").value = post.category;
+        document.getElementById("writeContent").value = post.content;
+    }
+
+    function closeWriteDialog() {
+        editingPost = null;
+        document.getElementById("writeForm").reset();
+        document.getElementById("editorError").textContent = "";
+        document.getElementById("writeDialog").close();
+    }
+
+    function clearEditorError() {
+        document.getElementById("editorError").textContent = "";
+    }
+
+    function showInputAlert(message, inputId) {
+        document.getElementById("editorError").textContent = message;
+        alert(message);
+        document.getElementById(inputId).focus();
+    }
+
+    /* 게시글 등록, 수정, 삭제 */
+    async function createPost(event) {
+        event.preventDefault();
+        var title = document.getElementById("writeTitle").value.trim();
+        var content = document.getElementById("writeContent").value.trim();
+        var category = document.getElementById("writeCategory").value;
+        var error = document.getElementById("editorError");
+        var encoder = new TextEncoder();
+        if (title === "") {
+            showInputAlert("제목을 입력해주세요.", "writeTitle");
+            return;
+        }
+        if (content === "") {
+            showInputAlert("내용을 입력해주세요.", "writeContent");
+            return;
+        }
+        if (encoder.encode(title).length > 100) {
+            showInputAlert("제목이 너무 깁니다. 조금 더 짧게 작성해주세요.", "writeTitle");
+            return;
+        }
+        if (encoder.encode("[" + category + "] " + content).length > 4000) {
+            showInputAlert("내용이 너무 깁니다. 조금 더 짧게 작성해주세요.", "writeContent");
+            return;
+        }
+        var url = boardUrl;
+        if (editingPost !== null) url += "/" + editingPost.id + "/edit";
+        var button = document.getElementById("savePostButton");
+        if (button.disabled) return;
+        error.textContent = "";
+        button.disabled = true;
+        try {
+            var response = await fetch(url, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({title: title, content: content, category: category})
+            });
+            if (response.status === 401) {
+                loggedIn = false;
+                error.textContent = "로그인이 필요합니다. 다시 로그인해주세요.";
+                return;
+            }
+            if (response.status === 403) {
+                error.textContent = "이 게시글을 수정할 권한이 없습니다.";
+                return;
+            }
+            if (!response.ok) throw new Error("게시글 저장 실패");
+            closeWriteDialog();
             closePost(false);
-            selectedCategory = category;
-            currentPage = 1;
-            renderPosts();
-        }
-
-
-        function categoryClass(category) {
-            if (category === "질문") return "category-tag tag-question";
-            if (category === "자유") return "category-tag tag-free";
-            if (category === "꿀팁") return "category-tag tag-tip";
-            return "category-tag";
-        }
-
-
-        /* 검색 및 정렬 */
-        function searchPosts(event) {
-            event.preventDefault();
-            searchKeyword = document.getElementById("searchInput").value.trim();
-            currentPage = 1;
-            renderPosts();
-        }
-
-
-        function resetSearch() {
+            selectedCategory = "전체";
+            selectedSort = "latest";
             searchKeyword = "";
             currentPage = 1;
             document.getElementById("searchInput").value = "";
-            renderPosts();
-            document.getElementById("searchInput").focus();
+            if (!await loadPosts()) alert("게시글은 저장되었습니다. 목록을 새로고침해주세요.");
+        } catch (e) {
+            error.textContent = "게시글을 저장하지 못했습니다. 잠시 후 다시 시도해주세요.";
+            console.error(e);
+        } finally {
+            button.disabled = false;
         }
-
-
-        function updateSearchButton() {
-            const button = document.getElementById("clearSearch");
-            if (document.getElementById("searchInput").value !== "" || searchKeyword !== "") {
-                button.style.display = "";
-            } else {
-                button.style.display = "none";
-            }
-        }
-
-
-        function changeSort() {
-            selectedSort = document.getElementById("sortSelect").value;
-            currentPage = 1;
-            renderPosts();
-        }
-
-
-        function getFilteredPosts() {
-
-
-            const result = [];
-            let source = posts;
-
-
-            if (selectedCategory === "공지") source = [notice];
-            for (let i = 0; i < source.length; i++) {
-
-                const post = source[i];
-                const text = (post.title + " " + post.content + " " + post.author).toLowerCase();
-
-                if (selectedCategory !== "전체" && post.category !== selectedCategory) continue;
-                if (!text.includes(searchKeyword.toLowerCase())) continue;
-                result.push(post);
-            }
-            if (selectedSort === "views") {
-                result.sort(function(a, b) { return b.views - a.views; });
-            } else {
-                result.sort(function(a, b) {
-
-                    if (a.date !== b.date) return b.date.localeCompare(a.date);
-                    return b.id - a.id;
-                });
-            }
-
-            return result;
-        }
-
-
-        /* 게시글 목록 */
-        function makePostButton(post) {
-
-
-            const button = document.createElement("button");
-
-            button.type = "button";
-            button.className = "post";
-            button.setAttribute("data-post-id", post.id);
-            button.innerHTML = '<span class="post-content"><span class="post-title"><span class="category-tag"></span><span class="post-title-text"></span></span><span class="post-preview"></span><span class="post-meta"></span></span><span class="post-stats"><span class="views"></span></span>';
-            button.querySelector(".category-tag").className = categoryClass(post.category);
-            button.querySelector(".category-tag").textContent = post.category;
-            button.querySelector(".post-title-text").textContent = post.title;
-            button.querySelector(".post-preview").textContent = post.content;
-            button.querySelector(".post-meta").textContent = post.author + " · " + post.date;
-            button.querySelector(".views").textContent = post.id === 0 ? "조회 집계 없음" : "조회 " + post.views;
-
-
-            button.onclick = function() { openPost(post.id, button); };
-            return button;
-        }
-
-
-        function renderPosts() {
-
-
-            const list = document.getElementById("postList");
-            const filteredPosts = getFilteredPosts();
-            const totalPages = Math.max(1, Math.ceil(filteredPosts.length / pageSize));
-
-            if (currentPage > totalPages) currentPage = totalPages;
-
-            const start = (currentPage - 1) * pageSize;
-            const end = Math.min(start + pageSize, filteredPosts.length);
-            document.getElementById("categoryTitle").textContent = getCategoryName();
-            document.getElementById("boardCount").textContent = filteredPosts.length + "개";
-            document.getElementById("breadcrumbCategory").textContent = getCategoryName();
-            document.getElementById("sortSelect").value = selectedSort;
-            updateSearchButton();
-
-            const noticeButton = document.getElementById("noticeButton");
-
-            if (selectedCategory === "전체" && searchKeyword === "") {
-                noticeButton.style.display = "flex";
-            } else {
-                noticeButton.style.display = "none";
-            }
-
-            let status = "게시글 목록";
-
-            if (searchKeyword !== "") {
-                status = '"' + searchKeyword + '" 검색 결과';
-            }
-
-            document.getElementById("searchStatus").textContent = status + " · " + filteredPosts.length + "개 · " + currentPage + "/" + totalPages;
-            const buttons = document.querySelectorAll(".category-button");
-
-
-            for (let i = 0; i < buttons.length; i++) {
-                if (buttons[i].getAttribute("data-category") === selectedCategory) {
-                    buttons[i].className = "category-button active";
-                    buttons[i].setAttribute("aria-pressed", "true");
-                } else {
-                    buttons[i].className = "category-button";
-                    buttons[i].setAttribute("aria-pressed", "false");
-                }
-            }
-
-            list.innerHTML = "";
-
-            for (let i = start; i < end; i++) list.appendChild(makePostButton(filteredPosts[i]));
-            if (filteredPosts.length === 0) {
-                list.innerHTML = '<div class="empty">조건에 맞는 게시글이 없습니다.</div>';
-                if (searchKeyword !== "") list.querySelector(".empty").innerHTML += '<p><button class="btn btn-outline" onclick="resetSearch()">검색어 초기화</button></p>';
-            }
-
-            renderPagination(totalPages);
-            renderPopularPosts();
-            if (loadingError !== "") document.getElementById("searchStatus").textContent = loadingError;
-
-        }
-
-
-        /* 페이지 이동 */
-        function renderPagination(totalPages) {
-
-        	const pagination = document.getElementById("pagination");
-
-        	pagination.innerHTML = "";
-            if (totalPages <= 1) {
-
-                pagination.style.display = "none";
-
-                return;
-            }
-
-
-            pagination.style.display = "flex";
-            for (let page = 1; page <= totalPages; page++) {
-
-
-            	const button = document.createElement("button");
-                button.type = "button";
-                button.textContent = page;
-                button.setAttribute("data-page", page);
-
-                if (currentPage === page) {
-                    button.className = "active";
-                    button.setAttribute("aria-current", "page");
-
-                }
-
-                button.onclick = function() { changePage(page); };
-                pagination.appendChild(button);
-
-            }
-        }
-
-
-        function changePage(page) {
-            currentPage = page;
-            renderPosts();
-            document.getElementById("boardTitle").focus();
-            document.getElementById("boardTitle").scrollIntoView({ block: "center" });
-
-        }
-
-
-        /* 인기 게시글 */
-        function renderPopularPosts() {
-
-
-        	const popular = posts.slice();
-            popular.sort(function(a, b) { return b.views - a.views; });
-
-            const popularList = document.getElementById("popularList");
-
-            popularList.innerHTML = "";
-
-            for (let i = 0; i < 5 && i < popular.length; i++) {
-                popularList.appendChild(makePopularButton(popular[i], i + 1));
-
-            }
-        }
-
-
-        function makePopularButton(post, rank) {
-
-        	const button = document.createElement("button");
-
-        	button.type = "button";
-            button.className = "popular-post";
-            button.setAttribute("data-post-id", post.id);
-            button.innerHTML = '<span class="rank-number"></span><span class="popular-title"></span>';
-            button.querySelector(".rank-number").textContent = rank;
-            button.querySelector(".popular-title").textContent = post.title;
-            button.onclick = function() { openPost(post.id, button); };
-
-            return button;
-        }
-
-        /* 상세보기 */
-        function openPost(id, button) {
-            let post = null;
-            if (id === 0) post = notice;
-            else {
-                for (let i = 0; i < posts.length; i++) {
-                    if (posts[i].id === id) post = posts[i];
-                }
-            }
-
-            if (post === null) return;
-            // 이미 열린 글을 다시 클릭한 경우 중복 집계하지 않음
-            if (document.getElementById("detailView").style.display !== "none" && currentPostId === id) return;
-            if (document.getElementById("detailView").style.display === "none") {
-                previousScroll = window.scrollY;
-                previousFocus = button;
-
-            }
-
-
-            document.getElementById("detailCategory").className = categoryClass(post.category);
-            document.getElementById("detailCategory").textContent = post.category;
-            document.getElementById("detailTitle").textContent = post.title;
-            document.getElementById("detailAuthor").textContent = post.author;
-            document.getElementById("detailDate").textContent = post.date;
-            currentPostId = id;
-            const body = document.getElementById("detailBody");
-            body.textContent = post.content;
-            if (post.owned === true) {
-                document.getElementById("editActions").style.display = "flex";
-            } else {
-                document.getElementById("editActions").style.display = "none";
-            }
-            document.getElementById("detailViews").textContent = id === 0 ? "조회 집계 없음" : "조회 " + post.views.toLocaleString();
-            document.getElementById("listView").style.display = "none";
-            document.getElementById("detailView").style.display = "block";
-            document.getElementById("breadcrumbCategory").textContent = "게시글 상세";
-            document.getElementById("detailTitle").focus();
-            document.getElementById("detailView").scrollIntoView({ block: "start" });
-            if (id > 0) recordView(id);
-        }
-
-        // 숫자는 브라우저가 임의로 올리지 않고 서버 응답을 반영
-        async function recordView(id) {
-            try {
-                var response = await fetch(boardUrl + "/" + id + "/view", {method: "POST", credentials: "same-origin", cache: "no-store"});
-                if (!response.ok) return;
-                var data = await response.json();
-                if (!Number.isSafeInteger(data.views) || data.views < 0) return;
-                var post = findPost(id);
-                if (post === null) return;
-                // 연속 조회의 응답 순서가 바뀌어도 숫자가 감소하지 않도록 함
-                post.views = Math.max(post.views, data.views);
-                var isDetail = document.getElementById("detailView").style.display !== "none";
-                renderPosts();
-                if (isDetail) {
-                    document.getElementById("breadcrumbCategory").textContent = "게시글 상세";
-                    if (currentPostId === id) {
-                        document.getElementById("detailViews").textContent = "조회 " + post.views.toLocaleString();
-                    }
-                }
-            } catch (error) {
-                // 조회 집계 실패는 게시글 열람을 막지 않음
-            }
-        }
-
-
-        function closePost(restore) {
-            if (document.getElementById("detailView").style.display === "none") return;
-            document.getElementById("detailView").style.display = "none";
-            document.getElementById("listView").style.display = "block";
-            document.getElementById("breadcrumbCategory").textContent = getCategoryName();
-            if (restore !== false) {
-                if (previousFocus !== null && previousFocus.isConnected) previousFocus.focus();
-                else {
-                    var previousId = previousFocus ? previousFocus.getAttribute("data-post-id") : null;
-                    var replacement = previousId === null ? null : document.querySelector('[data-post-id="' + previousId + '"]');
-                    if (replacement) replacement.focus();
-                    else document.getElementById("boardTitle").focus();
-                }
-                window.scrollTo(0, previousScroll);
-            }
-            previousFocus = null;
-            currentPostId = 0;
-            document.getElementById("detailBody").textContent = "";
-        }
-
-
-        /* 글쓰기 */
-        let currentPostId = 0;
-        let editingPost = null;
-
-        function findPost(id) {
-            for (let i = 0; i < posts.length; i++) {
-                if (posts[i].id === id) return posts[i];
-            }
-            return null;
-        }
-
-        function openLoginConfirm() {
-            var dialog = document.getElementById("loginConfirmDialog");
-            if (!dialog.open) dialog.showModal();
-        }
-
-        function closeLoginConfirm() {
-            document.getElementById("loginConfirmDialog").close();
-        }
-
-        function goToLogin() {
-            closeLoginConfirm();
-            window.location.href = boardApi.dataset.login;
-        }
-
-        function openWriteDialog() {
-            if (!loggedIn) {
+    }
+
+
+    async function deletePost() {
+        var post = findPost(currentPostId);
+        if (post === null || !post.owned) return;
+        if (!confirm("게시글을 삭제하시겠습니까?")) return;
+        try {
+            var response = await fetch(boardUrl + "/" + post.id + "/delete", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: "{}"
+            });
+            if (response.status === 401) {
+                loggedIn = false;
                 openLoginConfirm();
-                return false;
-            }
-            editingPost = null;
-            document.getElementById("writeForm").reset();
-            document.getElementById("editorTitle").textContent = "게시글 작성";
-            document.getElementById("savePostButton").textContent = "등록";
-            document.getElementById("editorError").textContent = "";
-            if (selectedCategory !== "전체" && selectedCategory !== "공지") {
-                document.getElementById("writeCategory").value = selectedCategory;
-            }
-            document.getElementById("writeDialog").showModal();
-            document.getElementById("writeTitle").focus();
-            return true;
-        }
-
-        function editPost() {
-            const post = findPost(currentPostId);
-            if (post === null || post.owned !== true) return;
-            if (!openWriteDialog()) return;
-            editingPost = post;
-            document.getElementById("editorTitle").textContent = "게시글 수정";
-            document.getElementById("savePostButton").textContent = "수정 저장";
-            document.getElementById("writeTitle").value = post.title;
-            document.getElementById("writeCategory").value = post.category;
-            document.getElementById("writeContent").value = post.content;
-        }
-
-        function closeWriteDialog() {
-            editingPost = null;
-            document.getElementById("writeForm").reset();
-            document.getElementById("editorError").textContent = "";
-            document.getElementById("writeDialog").close();
-        }
-
-        function clearEditorError() {
-            document.getElementById("editorError").textContent = "";
-        }
-
-        function showInputAlert(message, inputId) {
-            document.getElementById("editorError").textContent = message;
-            alert(message);
-            document.getElementById(inputId).focus();
-        }
-
-        /* 게시글 등록, 수정, 삭제 */
-        async function createPost(event) {
-            event.preventDefault();
-            var title = document.getElementById("writeTitle").value.trim();
-            var content = document.getElementById("writeContent").value.trim();
-            var category = document.getElementById("writeCategory").value;
-            var error = document.getElementById("editorError");
-            var encoder = new TextEncoder();
-            if (title === "") {
-                showInputAlert("제목을 입력해주세요.", "writeTitle");
                 return;
             }
-            if (content === "") {
-                showInputAlert("내용을 입력해주세요.", "writeContent");
+            if (response.status === 403) {
+                alert("이 게시글을 삭제할 권한이 없습니다.");
                 return;
             }
-            if (encoder.encode(title).length > 100) {
-                showInputAlert("제목이 너무 깁니다. 조금 더 짧게 작성해주세요.", "writeTitle");
-                return;
-            }
-            if (encoder.encode("[" + category + "] " + content).length > 4000) {
-                showInputAlert("내용이 너무 깁니다. 조금 더 짧게 작성해주세요.", "writeContent");
-                return;
-            }
-            var url = boardUrl;
-            if (editingPost !== null) url += "/" + editingPost.id + "/edit";
-            var button = document.getElementById("savePostButton");
-            if (button.disabled) return;
-            error.textContent = "";
-            button.disabled = true;
-            try {
-                var response = await fetch(url, {
-                    method: "POST",
-                    headers: {"Content-Type": "application/json"},
-                    body: JSON.stringify({title: title, content: content, category: category})
-                });
-                if (response.status === 401) {
-                    loggedIn = false;
-                    error.textContent = "로그인이 필요합니다. 다시 로그인해주세요.";
-                    return;
-                }
-                if (response.status === 403) {
-                    error.textContent = "이 게시글을 수정할 권한이 없습니다.";
-                    return;
-                }
-                if (!response.ok) throw new Error("게시글 저장 실패");
-                closeWriteDialog();
-                closePost(false);
-                selectedCategory = "전체";
-                selectedSort = "latest";
-                searchKeyword = "";
-                currentPage = 1;
-                document.getElementById("searchInput").value = "";
-                if (!await loadPosts()) alert("게시글은 저장되었습니다. 목록을 새로고침해주세요.");
-            } catch (e) {
-                error.textContent = "게시글을 저장하지 못했습니다. 잠시 후 다시 시도해주세요.";
-                console.error(e);
-            } finally {
-                button.disabled = false;
-            }
+            if (!response.ok) throw new Error("게시글 삭제 실패");
+            closePost(false);
+            await loadPosts();
+        } catch (e) {
+            alert("게시글을 삭제하지 못했습니다. 잠시 후 다시 시도해주세요.");
+            console.error(e);
         }
+    }
 
 
-        async function deletePost() {
-            var post = findPost(currentPostId);
-            if (post === null || !post.owned) return;
-            if (!confirm("게시글을 삭제하시겠습니까?")) return;
-            try {
-                var response = await fetch(boardUrl + "/" + post.id + "/delete", {
-                    method: "POST",
-                    headers: {"Content-Type": "application/json"},
-                    body: "{}"
-                });
-                if (response.status === 401) {
-                    loggedIn = false;
-                    openLoginConfirm();
-                    return;
-                }
-                if (response.status === 403) {
-                    alert("이 게시글을 삭제할 권한이 없습니다.");
-                    return;
-                }
-                if (!response.ok) throw new Error("게시글 삭제 실패");
-                closePost(false);
-                await loadPosts();
-            } catch (e) {
-                alert("게시글을 삭제하지 못했습니다. 잠시 후 다시 시도해주세요.");
-                console.error(e);
-            }
+    /* 최초 실행 */
+    document.getElementById("writeTitle").addEventListener("input", clearEditorError);
+    document.getElementById("writeContent").addEventListener("input", clearEditorError);
+    document.getElementById("writeDialog").addEventListener("cancel", function(event) {
+        event.preventDefault();
+        closeWriteDialog();
+    });
+    document.addEventListener("keydown", function(event) {
+
+    	if (event.key === "Escape" && !document.getElementById("writeDialog").open && !document.getElementById("loginConfirmDialog").open) closePost();
+
+    });
+    async function startBoard() {
+        document.getElementById("searchStatus").textContent = "게시글 불러오는 중...";
+        if (await loadPosts()) {
+            var id = Number(new URLSearchParams(location.search).get("id"));
+            if (id > 0) openPost(id, document.getElementById("boardTitle"));
         }
-
-
-        /* 최초 실행 */
-        document.getElementById("writeTitle").addEventListener("input", clearEditorError);
-        document.getElementById("writeContent").addEventListener("input", clearEditorError);
-        document.getElementById("writeDialog").addEventListener("cancel", function(event) {
-            event.preventDefault();
-            closeWriteDialog();
-        });
-        document.addEventListener("keydown", function(event) {
-
-        	if (event.key === "Escape" && !document.getElementById("writeDialog").open && !document.getElementById("loginConfirmDialog").open) closePost();
-
-        });
-        async function startBoard() {
-            document.getElementById("searchStatus").textContent = "게시글 불러오는 중...";
-            if (await loadPosts()) {
-                var id = Number(new URLSearchParams(location.search).get("id"));
-                if (id > 0) openPost(id, document.getElementById("boardTitle"));
-            }
-        }
-        startBoard();
-    </script>
+    }
+    startBoard();
+</script>
 
 </body>
 

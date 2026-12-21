@@ -1,112 +1,156 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="kh.evion.board.model.mapper.BoardMapper">
 
 
 
-    <!-- 게시글 목록 -->
-    <select id="list" resultType="map">
-        SELECT B.BOARD_ID AS "id",
-               B.BOARD_TITLE AS "title",
-               B.BOARD_WRITER AS "writer",
-               NVL(M.NICKNAME, '탈퇴 회원') AS "author",
-               B.BOARD_CONTENT AS "content",
-               NVL(B.BOARD_COUNT, 0) AS "views",
-               TO_CHAR(B.BOARD_CREATE_DATE, 'YYYY.MM.DD HH24:MI:SS') AS "date"
-        FROM BOARD B
-        LEFT JOIN MEMBER M ON B.BOARD_WRITER = M.ID
-        WHERE B.BOARD_STATUS = 'Y'
-        AND B.BOARD_TYPE = 1
-        ORDER BY B.BOARD_CREATE_DATE DESC NULLS LAST, B.BOARD_ID DESC
-    </select>
+<!-- 게시글 목록 -->
+<select id="list" resultType="map">
+    SELECT B.BOARD_ID AS "id",
+           B.BOARD_TITLE AS "title",
+           B.BOARD_WRITER AS "writer",
+           NVL(M.NICKNAME, '탈퇴 회원') AS "author",
+           B.BOARD_CONTENT AS "content",
+           NVL(B.BOARD_COUNT, 0) AS "views",
+           TO_CHAR(B.BOARD_CREATE_DATE, 'YYYY.MM.DD HH24:MI:SS') AS "date"
+    FROM BOARD B
+    LEFT JOIN MEMBER M ON B.BOARD_WRITER = M.ID
+    WHERE B.BOARD_STATUS = 'Y'
+    AND B.BOARD_TYPE = 1
+    ORDER BY B.BOARD_CREATE_DATE DESC NULLS LAST, B.BOARD_ID DESC
+</select>
 
 
 
-    <!-- 최신 게시글 -->
-    <select id="latest" resultType="map">
-        SELECT BOARD_ID AS "id",
-               BOARD_TITLE AS "title",
-               TO_CHAR(BOARD_CREATE_DATE, 'YYYY.MM.DD') AS "date"
-        FROM BOARD
-        WHERE BOARD_STATUS = 'Y'
-        AND BOARD_TYPE = 1
-        ORDER BY BOARD_CREATE_DATE DESC NULLS LAST, BOARD_ID DESC
-        FETCH FIRST 5 ROWS ONLY
-    </select>
+<!-- 최신 게시글 -->
+<select id="latest" resultType="map">
+    SELECT BOARD_ID AS "id",
+           BOARD_TITLE AS "title",
+           TO_CHAR(BOARD_CREATE_DATE, 'YYYY.MM.DD') AS "date"
+    FROM BOARD
+    WHERE BOARD_STATUS = 'Y'
+    AND BOARD_TYPE = 1
+    ORDER BY BOARD_CREATE_DATE DESC NULLS LAST, BOARD_ID DESC
+    FETCH FIRST 5 ROWS ONLY
+</select>
 
 
 
-    <!-- 조회수 증가: 기존 조회수에 1만 더함 -->
-    <update id="increaseViews">
-        UPDATE BOARD
-        SET BOARD_COUNT = NVL(BOARD_COUNT, 0) + 1
-        WHERE BOARD_ID = #{id}
-        AND BOARD_STATUS = 'Y'
-        AND BOARD_TYPE = 1
-    </update>
+<!-- 조회수 증가: 기존 조회수에 1만 더함 -->
+<update id="increaseViews">
+    UPDATE BOARD
+    SET BOARD_COUNT = NVL(BOARD_COUNT, 0) + 1
+    WHERE BOARD_ID = #{id}
+    AND BOARD_STATUS = 'Y'
+    AND BOARD_TYPE = 1
+</update>
 
-    <!-- 증가 후 서버에 저장된 조회수 -->
-    <select id="getViews" resultType="java.lang.Long">
-        SELECT NVL(BOARD_COUNT, 0)
-        FROM BOARD
-        WHERE BOARD_ID = #{id}
-        AND BOARD_STATUS = 'Y'
-        AND BOARD_TYPE = 1
-    </select>
+<!-- 증가 후 서버에 저장된 조회수 -->
+<select id="getViews" resultType="java.lang.Long">
+    SELECT NVL(BOARD_COUNT, 0)
+    FROM BOARD
+    WHERE BOARD_ID = #{id}
+    AND BOARD_STATUS = 'Y'
+    AND BOARD_TYPE = 1
+</select>
 
-    <!-- 게시글 등록 -->
-    <insert id="insert">
-        INSERT INTO BOARD (
-            BOARD_ID,
-            BOARD_TITLE,
-            BOARD_WRITER,
-            BOARD_CONTENT,
-            BOARD_COUNT,
-            BOARD_CREATE_DATE,
-            BOARD_MODIFY_DATE,
-            BOARD_STATUS,
-            BOARD_TYPE
-        )
-        VALUES (
-            SEQ_BID.NEXTVAL,
-            #{title},
-            #{writer},
-            #{content},
-            0,
-            SYSDATE,
-            SYSDATE,
-            'Y',
-            1
-        )
-    </insert>
-
-
-
-    <!-- 게시글 수정 -->
-    <update id="update">
-        UPDATE BOARD
-        SET BOARD_TITLE = #{title},
-            BOARD_CONTENT = #{content},
-            BOARD_MODIFY_DATE = SYSDATE
-        WHERE BOARD_ID = #{id}
-        AND BOARD_WRITER = #{writer}
-        AND BOARD_STATUS = 'Y'
-        AND BOARD_TYPE = 1
-    </update>
+<!-- 게시글 등록 -->
+<insert id="insert">
+    INSERT INTO BOARD (
+        BOARD_ID,
+        BOARD_TITLE,
+        BOARD_WRITER,
+        BOARD_CONTENT,
+        BOARD_COUNT,
+        BOARD_CREATE_DATE,
+        BOARD_MODIFY_DATE,
+        BOARD_STATUS,
+        BOARD_TYPE
+    )
+    VALUES (
+        SEQ_BID.NEXTVAL,
+        #{title},
+        #{writer},
+        #{content},
+        0,
+        SYSDATE,
+        SYSDATE,
+        'Y',
+        1
+    )
+</insert>
 
 
 
-    <!-- 게시글 삭제 -->
-    <update id="delete">
-        UPDATE BOARD
-        SET BOARD_STATUS = 'N',
-            BOARD_MODIFY_DATE = SYSDATE
-        WHERE BOARD_ID = #{id}
-        AND BOARD_WRITER = #{writer}
-        AND BOARD_STATUS = 'Y'
-        AND BOARD_TYPE = 1
-    </update>
+<!-- 게시글 수정 -->
+<update id="update">
+    UPDATE BOARD
+    SET BOARD_TITLE = #{title},
+        BOARD_CONTENT = #{content},
+        BOARD_MODIFY_DATE = SYSDATE
+    WHERE BOARD_ID = #{id}
+    AND BOARD_WRITER = #{writer}
+    AND BOARD_STATUS = 'Y'
+    AND BOARD_TYPE = 1
+</update>
 
+
+
+<!-- 게시글 삭제 -->
+<update id="delete">
+    UPDATE BOARD
+    SET BOARD_STATUS = 'N',
+        BOARD_MODIFY_DATE = SYSDATE
+    WHERE BOARD_ID = #{id}
+    AND BOARD_WRITER = #{writer}
+    AND BOARD_STATUS = 'Y'
+    AND BOARD_TYPE = 1
+</update>
+
+
+<!-- 활성 자유게시판 글의 댓글만 표시 -->
+<select id="comments" resultType="map">
+    SELECT C.COMMENT_ID AS "id",
+           C.COMMENT_WRITER AS "writer",
+           NVL(M.NICKNAME, '탈퇴 회원') AS "author",
+           C.COMMENT_CONTENT AS "content",
+           TO_CHAR(C.CREATED_AT, 'YYYY.MM.DD HH24:MI:SS') AS "date"
+    FROM BOARD_COMMENT C
+    JOIN BOARD B ON B.BOARD_ID = C.BOARD_ID
+    LEFT JOIN MEMBER M ON M.ID = C.COMMENT_WRITER AND M.STATUS = 'Y'
+    WHERE C.BOARD_ID = #{id}
+    AND C.COMMENT_STATUS = 'Y'
+    AND B.BOARD_STATUS = 'Y'
+    AND B.BOARD_TYPE = 1
+    ORDER BY C.CREATED_AT ASC, C.COMMENT_ID ASC
+</select>
+
+<!-- 활성 게시글과 활성 회원인지 DB에서 다시 확인하고 등록 -->
+<insert id="insertComment">
+    INSERT INTO BOARD_COMMENT (
+        COMMENT_ID, BOARD_ID, COMMENT_WRITER, COMMENT_CONTENT, CREATED_AT, COMMENT_STATUS
+    )
+    SELECT SEQ_BCID.NEXTVAL, B.BOARD_ID, #{writer}, #{content}, SYSDATE, 'Y'
+    FROM BOARD B
+    WHERE B.BOARD_ID = #{id}
+    AND B.BOARD_STATUS = 'Y'
+    AND B.BOARD_TYPE = 1
+    AND EXISTS (SELECT 1 FROM MEMBER M WHERE M.ID = #{writer} AND M.STATUS = 'Y')
+</insert>
+
+<!-- 원글 및 댓글 번호와 세션 작성자가 일치하는 경우만 삭제 -->
+<update id="deleteComment">
+    UPDATE BOARD_COMMENT C
+    SET COMMENT_STATUS = 'N'
+    WHERE C.BOARD_ID = #{id}
+    AND C.COMMENT_ID = #{commentId}
+    AND C.COMMENT_WRITER = #{writer}
+    AND C.COMMENT_STATUS = 'Y'
+    AND EXISTS (SELECT 1 FROM BOARD B WHERE B.BOARD_ID = C.BOARD_ID
+                AND B.BOARD_STATUS = 'Y' AND B.BOARD_TYPE = 1)
+    AND EXISTS (SELECT 1 FROM MEMBER M WHERE M.ID = #{writer} AND M.STATUS = 'Y')
+</update>
 
 </mapper>
