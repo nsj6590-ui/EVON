@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>자유 게시판</title>
+    <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
     <style>
 
         /* 공통 스타일 */
@@ -20,15 +21,6 @@
         .btn:hover { background: #075b35; }
         .btn-outline { background: white; border-color: #bbd9c4; color: #158249; }
         .btn-outline:hover { background: #eaf6ed; }
-
-        /* 팀 공용 상단바 */
-        #teamHeader { position: sticky; top: 0; z-index: 100; height: 76px; background: white; }
-        #teamHeaderFrame { position: absolute; top: 0; left: 0; display: block; width: 100%; height: 76px; border: 0; background: transparent; }
-        #teamHeader.team-page { position: fixed; inset: 0; height: 100%; z-index: 1000; }
-        #teamHeader.team-page #teamHeaderFrame { height: 100%; }
-        #teamHeaderError { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: white; color: #075b35; }
-        #teamHeaderError[hidden] { display: none; }
-        #teamHeaderFrame[hidden] { display: none; }
 
         /* 커뮤니티 상단 배너 */
         .hero { padding: 16px 0; background: linear-gradient(110deg, #eef8ef, #d9efdf); border-bottom: 1px solid #dce9de; }
@@ -117,6 +109,11 @@
         dialog { width: min(600px, calc(100% - 32px)); padding: 25px; border: 1px solid #e3ede6; border-radius: 15px; color: #17271c; }
         dialog::backdrop { background: rgba(10, 67, 41, 0.4); }
         dialog h2 { margin: 0 0 20px; }
+        #loginConfirmDialog { width: min(420px, calc(100% - 32px)); }
+        #loginConfirmDialog h2 { margin: 0 0 10px; color: #0a4329; font-size: 23px; }
+        #loginConfirmDialog p { margin: 0 0 24px; color: #52665a; }
+        .login-confirm-actions { display: flex; justify-content: flex-end; gap: 8px; }
+        .login-confirm-actions button { min-width: 88px; }
         .form-field { display: flex; flex-direction: column; gap: 7px; margin-bottom: 15px; font-weight: 700; }
         .form-field input, .form-field select, .form-field textarea { width: 100%; padding: 10px; border: 1px solid #cadbd0; border-radius: 8px; background: white; }
         .form-field textarea { min-height: 160px; resize: vertical; }
@@ -189,179 +186,8 @@
 
 
 
-    <!-- 팀 공용 상단바 -->
-    <div id="teamHeader">
-        <iframe id="teamHeaderFrame" src="/" title="EVI-ON 팀 공용 상단바"></iframe>
-        <a id="teamHeaderError" href="/" hidden>상단바를 불러오지 못했습니다. EVI-ON 홈으로 이동</a>
-    </div>
-    <script th:inline="none">
-        /* 팀 상단바 연결 */
-        const teamHeader = document.getElementById("teamHeader");
-        const teamFrame = document.getElementById("teamHeaderFrame");
-        const teamError = document.getElementById("teamHeaderError");
-        let teamHeaderOnly = true;
-        let teamHeaderStyle = null;
-        let teamHeaderDocument = null;
-        let teamPreviousOverflow = "";
-        let teamHiddenElements = [];
-        let restoringTeamPage = false;
-
-        function resizeTeamHeader() {
-            if (!teamHeaderOnly || teamHeaderDocument === null) {
-                return;
-            }
-            const header = teamHeaderDocument.querySelector("header.header");
-            const menu = teamHeaderDocument.getElementById("nav");
-            let height = Math.ceil(header.getBoundingClientRect().height);
-            teamHeader.style.height = height + "px";
-            if (menu !== null && menu.classList.contains("open")) {
-                height = Math.max(height, Math.ceil(menu.getBoundingClientRect().bottom) + 24);
-            }
-            teamFrame.style.height = height + "px";
-        }
-
-        function showTeamPage(page) {
-            if (!teamHeaderOnly) {
-                if (!restoringTeamPage) {
-                    history.pushState({ teamPage: page }, "", "#team-" + page);
-                }
-                return;
-            }
-            teamHeaderOnly = false;
-            teamHeaderStyle.disabled = true;
-            teamHeader.classList.add("team-page");
-            teamHeader.style.height = "100%";
-            teamFrame.style.height = "100%";
-            teamFrame.title = "EVI-ON 메인페이지";
-            teamPreviousOverflow = document.body.style.overflow;
-            document.body.style.overflow = "hidden";
-            const elements = document.body.children;
-            teamHiddenElements = [];
-            for (let i = 0; i < elements.length; i++) {
-                const element = elements[i];
-                if (element !== teamHeader && element.tagName !== "SCRIPT" && !element.inert) {
-                    element.inert = true;
-                    teamHiddenElements.push(element);
-                }
-            }
-            if (!restoringTeamPage) {
-                history.pushState({ teamPage: page }, "", "#team-" + page);
-            }
-        }
-
-        function showTeamHeader() {
-            if (teamHeaderOnly || teamHeaderDocument === null) {
-                return;
-            }
-            const home = teamHeaderDocument.querySelector("header [data-page='home']");
-            if (home !== null) {
-                restoringTeamPage = true;
-                home.click();
-                restoringTeamPage = false;
-            }
-            teamHeaderOnly = true;
-            teamHeaderStyle.disabled = false;
-            teamHeader.classList.remove("team-page");
-            teamFrame.title = "EVI-ON 팀 공용 상단바";
-            document.body.style.overflow = teamPreviousOverflow;
-            for (let i = 0; i < teamHiddenElements.length; i++) {
-                teamHiddenElements[i].inert = false;
-            }
-            teamHiddenElements = [];
-            teamFrame.contentWindow.scrollTo(0, 0);
-            resizeTeamHeader();
-        }
-
-        function returnToCommunity(event) {
-            event.preventDefault();
-            event.stopPropagation();
-            if (!teamHeaderOnly) {
-                history.pushState(null, "", window.location.href.split("#")[0]);
-                showTeamHeader();
-            }
-        }
-
-        function findTeamPageButton(page) {
-            if (teamHeaderDocument === null) {
-                return null;
-            }
-            const buttons = teamHeaderDocument.querySelectorAll("header [data-page]");
-            for (let i = 0; i < buttons.length; i++) {
-                if (buttons[i].getAttribute("data-page") === page) {
-                    return buttons[i];
-                }
-            }
-            return null;
-        }
-
-        function connectTeamHeader() {
-            try {
-                const frameDocument = teamFrame.contentDocument;
-                const header = frameDocument.querySelector("header.header");
-                const menu = frameDocument.getElementById("nav");
-                if (header === null || menu === null) {
-                    throw new Error("팀 상단바 없음");
-                }
-                teamHeaderDocument = frameDocument;
-                teamHeaderStyle = frameDocument.createElement("style");
-                teamHeaderStyle.textContent = "html, body { overflow: hidden !important; background: transparent !important; } body > :not(header):not(style):not(script):not(svg) { display: none !important; }";
-                frameDocument.head.appendChild(teamHeaderStyle);
-                teamFrame.hidden = false;
-                teamError.hidden = true;
-                frameDocument.addEventListener("click", function(event) {
-                    const link = event.target.closest("a[href]");
-                    if (link !== null && link.getAttribute("href").charAt(0) !== "#" && !link.hasAttribute("download")) {
-                        if (link.getAttribute("href") === "/board/list") {
-                            if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
-                                returnToCommunity(event);
-                                return;
-                            }
-                            event.preventDefault();
-                            window.open("/board/list", "_blank", "noopener");
-                            return;
-                        }
-                        link.target = "_top";
-                    }
-                    const button = event.target.closest("header [data-page]");
-                    if (button !== null) {
-                        const page = button.getAttribute("data-page");
-                        if (teamHeaderOnly || (page === "home" && !restoringTeamPage)) {
-                            showTeamPage(page);
-                        }
-                    }
-                    requestAnimationFrame(resizeTeamHeader);
-                }, true);
-                resizeTeamHeader();
-                if (history.state !== null && history.state.teamPage) {
-                    const button = findTeamPageButton(history.state.teamPage);
-                    if (button !== null) {
-                        restoringTeamPage = true;
-                        button.click();
-                        restoringTeamPage = false;
-                    }
-                }
-            } catch (error) {
-                console.error(error);
-                teamFrame.hidden = true;
-                teamError.hidden = false;
-            }
-        }
-
-        teamFrame.addEventListener("load", connectTeamHeader);
-        window.addEventListener("resize", resizeTeamHeader);
-        window.addEventListener("popstate", function(event) {
-            if (event.state === null || !event.state.teamPage) {
-                showTeamHeader();
-            } else if (teamHeaderDocument !== null) {
-                const button = findTeamPageButton(event.state.teamPage);
-                if (button !== null) {
-                    restoringTeamPage = true;
-                    button.click();
-                    restoringTeamPage = false;
-                }
-            }
-        });
-    </script>
+    <!-- 팀 공용 상단바: iframe 대신 공통 Thymeleaf fragment 사용 -->
+    <header th:replace="~{views/common/navbar :: navbar}"></header>
 
 
     <!-- 커뮤니티 배너 -->
@@ -504,6 +330,16 @@
 
 
     <!-- 글쓰기 팝업 -->
+    <!-- 비로그인 상태에서 표시되는 로그인 확인창 -->
+    <dialog id="loginConfirmDialog" aria-labelledby="loginConfirmTitle" aria-describedby="loginConfirmText">
+        <h2 id="loginConfirmTitle">로그인하시겠습니까?</h2>
+        <p id="loginConfirmText">게시글을 작성하려면 로그인이 필요합니다.</p>
+        <div class="login-confirm-actions">
+            <button type="button" class="btn btn-outline" onclick="closeLoginConfirm()" autofocus>취소</button>
+            <button type="button" class="btn" onclick="goToLogin()">로그인</button>
+        </div>
+    </dialog>
+
     <dialog id="writeDialog">
         <h2 id="editorTitle">게시글 작성</h2>
         <form id="writeForm" onsubmit="createPost(event)">
@@ -590,7 +426,11 @@
     </footer>
 
 
-    <div id="boardApi" th:data-url="@{/board/data}" data-url="/board/data" th:data-login="@{/member/login}" data-login="/member/login" hidden></div>
+    <div id="boardApi"
+         th:data-url="@{/board/data}" data-url="/board/data"
+         th:data-login="@{/member/login}" data-login="/member/login"
+         th:data-logged-in="${session.loginUser != null and session.loginUser.id != null}"
+         data-logged-in="false" hidden></div>
     <script th:inline="none">
         /* 게시판 카테고리 */
         const categories = [
@@ -609,19 +449,23 @@
         const notice = { id: 0, category: "공지", title: "EVI-ON을 소개합니다.", author: "EVI-ON 운영팀", date: "2026.11.17", content: "EVI-ON은 전국의 전기차 충전소 정보를 " + "쉽고 빠르게 확인하고, 이용자 간 경험과 " + "정보를 공유할 수 있는 전기차 통합 정보 서비스입니다.\n\n" + "서로의 경험을 존중하며 유익한 이야기를 나누어 주세요.", views: 3842, likes: 0, comments: 0 };
 
         const posts = [];
-        var loggedIn = false;
+        var boardApi = document.getElementById("boardApi");
+        // 게시글 조회 성공 여부와 별개로 서버 세션에서 로그인 상태를 확인합니다.
+        var loggedIn = boardApi.dataset.loggedIn === "true";
         var loadingError = "";
-        var boardUrl = document.getElementById("boardApi").dataset.url;
+        var boardUrl = boardApi.dataset.url;
 
         async function loadPosts() {
             try {
-                var response = await fetch(boardUrl, {cache: "no-store"});
+                var response = await fetch(boardUrl, {cache: "no-store", credentials: "same-origin"});
                 if (!response.ok) {
                     throw new Error("조회 실패");
                 }
                 var data = await response.json();
                 posts.length = 0;
-                loggedIn = data.loggedIn;
+                if (typeof data.loggedIn === "boolean") {
+                    loggedIn = data.loggedIn;
+                }
                 for (var i = 0; i < data.posts.length; i++) {
                     var post = data.posts[i];
                     post.id = Number(post.id);
@@ -1052,11 +896,23 @@
         
         
         
+        function openLoginConfirm() {
+            var dialog = document.getElementById("loginConfirmDialog");
+            if (!dialog.open) dialog.showModal();
+        }
+
+        function closeLoginConfirm() {
+            document.getElementById("loginConfirmDialog").close();
+        }
+
+        function goToLogin() {
+            closeLoginConfirm();
+            window.location.href = boardApi.dataset.login;
+        }
+
         function openWriteDialog() {
             if (!loggedIn) {
-                if (confirm("로그인 후 글을 작성할 수 있습니다. 로그인할까요?")) {
-                    window.location.href = document.getElementById("boardApi").dataset.login;
-                }
+                openLoginConfirm();
                 return false;
             }
             editingPost = null;
@@ -1962,7 +1818,7 @@
         });
         document.addEventListener("keydown", function(event) {
 
-        	if (event.key === "Escape" && !document.getElementById("writeDialog").open) closePost();
+        	if (event.key === "Escape" && !document.getElementById("writeDialog").open && !document.getElementById("loginConfirmDialog").open) closePost();
 
         });
         async function startBoard() {
