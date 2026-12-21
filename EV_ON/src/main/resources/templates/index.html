@@ -136,10 +136,49 @@ align-items:end;margin-bottom:17px;gap:20px}
 #nearby-status { font-size: 13px; color: var(--sub); text-align: center; margin: 35px 0 15px; }
 #nearby-consent { padding: 9px; border: 0; border-radius: 8px; background: var(--green); color: white; font-size: 13px; font-weight: 700; }
 #nearby-consent:hover { background: var(--deep); }
-#nearby-list a { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
-#nearby-list a:hover { color: var(--green); }
-#nearby-list a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#nearby-list a small { color: var(--sub); white-space: nowrap; flex-shrink: 0; }
+/* 가까운 충전소 및 자유게시판 공통 목록 */
+#nearby-list a,
+#latestFreeBoards a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    color: inherit;
+    text-decoration: none;
+    min-width: 0;
+}
+
+/* 마우스 접근 시 */
+#nearby-list a:hover,
+#latestFreeBoards a:hover {
+    color: var(--green);
+}
+
+/* 충전소명 및 게시글 제목 */
+#nearby-list a span,
+#latestFreeBoards a span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+/* 거리 및 작성일 */
+#nearby-list a small,
+#latestFreeBoards a small {
+    color: var(--sub);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+/* 긴 게시글 제목으로 인한 영역 확장 방지 */
+#latestFreeBoards {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+}
 #nearby-guide { margin-top: 8px; font-size: 11px; color: var(--sub); text-align: right; }
 .nearby-placeholder{margin:0 20px 13px;background:linear-gradient(110deg,#ecf8ee,#f8fcf8);
 	padding:11px 13px;border-radius:12px;display:flex;
@@ -591,11 +630,84 @@ async function initNearbyStations() {
 		button.hidden = false;
 	}
 }
+//자유게시판 최신 게시글 5개 조회
+async function loadLatestFreeBoards() {
+
+    const list = document.getElementById('latestFreeBoards');
+
+    if (!list) return;
+
+    try {
+
+        // 서버에 최신 게시글 요청
+        const response = await fetch('/board/latest');
+
+        // 서버 응답 상태 확인
+        if (!response.ok) {
+            throw new Error('게시글 조회 실패');
+        }
+
+        // JSON 데이터를 JavaScript 배열로 변환
+        const boards = await response.json();
+
+        if (!Array.isArray(boards)) {
+            throw new Error('잘못된 게시글 응답');
+        }
+
+        // 기존 로딩 문구 제거
+        list.replaceChildren();
+
+        // 게시글이 없는 경우
+        if (boards.length === 0) {
+            list.textContent = '등록된 게시글이 없습니다.';
+            return;
+        }
+
+        // 게시글 목록 생성
+        boards.forEach(board => {
+
+            // 게시글 링크 생성
+            const link = document.createElement('a');
+
+            link.href = '/community?id='
+                      + encodeURIComponent(board.id);
+
+            // 게시글 제목 생성
+            const title = document.createElement('span');
+            title.textContent = board.title;
+
+            // 게시글 작성일 생성
+            const date = document.createElement('small');
+            date.textContent = board.date ?? '';
+
+            // 링크 내부에 제목과 작성일 추가
+            link.append(title, date);
+
+            // 자유게시판 영역에 추가
+            list.appendChild(link);
+
+        });
+
+    } catch (error) {
+
+        console.error('자유게시판 조회 오류:', error);
+
+        list.textContent = '게시글을 불러오지 못했습니다.';
+
+    }
+}
 function render() {
-	const app = $('#app');
-	if (!app) return;
-	app.innerHTML = home();
-	initNearbyStations();
+    const app = $('#app');
+
+    if (!app) return;
+
+    app.innerHTML = home();
+
+    // 가까운 충전소 조회
+    initNearbyStations();
+
+    // 자유게시판 최신 게시글 5개 조회
+    loadLatestFreeBoards();
 }
 function go(page){
 	state.page=page;
