@@ -459,14 +459,13 @@ align-items:end;margin-bottom:17px;gap:20px}
     z-index: -1;
 }
 </style>
-<th:block th:replace="~{views/common/footer :: footerStyles}">
-</th:block>
+<th:block th:replace="~{views/common/footer :: footerStyles}"></th:block>
+<th:block th:replace="~{views/common/navbar :: navbarStyles}"></th:block>
+<th:block th:replace="~{views/common/adminSymbol}"></th:block>
 </head>
 <body>
 	<!-- 상단바 관련 css파일 가져오기 -->
 	<header th:replace="~{views/common/navbar :: navbar}"></header>
-	<th:block th:replace="~{views/common/navbar :: navbarStyles}"></th:block>
-	<th:block th:replace="~{views/common/adminSymbol}"></th:block>
 
 <div id="transition-line" aria-hidden="true"></div>
 <main id="app" class="main" th:data-map-url="@{/map/mapview}"></main>
