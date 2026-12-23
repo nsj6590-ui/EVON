@@ -179,6 +179,9 @@
 		        <a class="nav-link" th:href="@{/info}">
 		            전기차 정보
 		        </a>
+		        <a class="nav-link" th:href="@{/map/mapview}">
+		            충전소 검색
+		        </a>
 				<a class="nav-link" th:href="@{/community}">
 		            자유 게시판
 		        </a>
@@ -203,8 +206,7 @@
 			   <th:block th:if="${session.loginUser != null}">
 			
 				<div class="admin-menu"
-				     th:if="${session.loginUser != null
-				              and session.loginUser.isAdmin == 'Y'}">
+				     th:if="${session.loginUser.isAdmin == 'Y'}">
 				
 				    <a class="admin-btn" th:href="@{/berry}">
 				       ⚙  관리자 시스템
