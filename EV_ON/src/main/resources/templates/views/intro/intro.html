@@ -111,6 +111,16 @@
     .feature-star {--feature-color: #a77a13; --feature-bg: #fff8df; --feature-border: #e7d39b;}
     .feature-chat {--feature-color: #8270be; --feature-bg: #f1edfa; --feature-border: #d2c6e9;}
     .feature-book {--feature-color: #278587; --feature-bg: #e6f5f5; --feature-border: #b4dddd;}
+    .feature-dr {--feature-color: #c16b35; --feature-bg: #fff0e5; --feature-border: #ebc7ab;}
+    .feature-calculator {--feature-color: #5574a5; --feature-bg: #edf1fa; --feature-border: #c5d2e7;}
+	#intro .card-grid {grid-template-columns: repeat(2, minmax(0, 1fr));}
+	#guide .step.feature-dr h3 {color: var(--feature-color);}
+	.dr-banner {margin-top: 20px; padding: 22px; background: #fff8f2; border: 1px solid #ebc7ab; border-radius: 12px;}
+	.dr-banner h3 {margin: 0 0 10px; color: #a65d30; font-size: 19px;}
+	.dr-banner p {margin: 0 0 15px; color: #677b6e; font-size: 14px; line-height: 1.7;}
+	@media (max-width: 640px) {
+	    #intro .card-grid {grid-template-columns: 1fr;}
+	}
     @media (max-width: 640px) {
         .feature-art {width: 105px; height: 60px; margin-top: -4px;}
     }
@@ -184,6 +194,42 @@
         <symbol id="icon-book" viewBox="0 0 24 24">
             <path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1Zm0 0v14"/>
         </symbol>
+        <!-- DR 아이콘 -->
+		<symbol id="icon-dr" viewBox="0 0 24 24">
+		    <path d="M13 2L4 14H11L10 22L20 10H13L13 2Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+		</symbol>
+		<symbol id="icon-calculator" viewBox="0 0 24 24">
+		    <rect x="5" y="2" width="14" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+		    <rect x="8" y="5" width="8" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/>
+		    <path d="M8 12H10M14 12H16M8 15H10M14 15H16M8 18H10M14 18H16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+		</symbol>
+		<!-- DR 일러스트 -->
+		<symbol id="art-dr" viewBox="0 0 150 85">
+		    <circle cx="52" cy="42" r="31" fill="#fff0e5"/>
+		    <circle cx="52" cy="42" r="23" fill="#fff" stroke="currentColor" stroke-width="2"/>
+		    <path d="M52 27V42L63 49" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+		    <circle cx="52" cy="42" r="3" fill="currentColor"/>
+		    <rect x="91" y="20" width="37" height="49" rx="7" fill="#fff" stroke="currentColor" stroke-width="2"/>
+		    <path d="M109 28L99 45H109L105 59L121 40H111L109 28Z" fill="currentColor"/>
+		    <path d="M76 42H85M81 38L85 42L81 46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+		</symbol>
+		<symbol id="art-calculator" viewBox="0 0 150 85">
+		    <rect x="23" y="8" width="47" height="68" rx="6" fill="#edf1fa" stroke="currentColor" stroke-width="2"/>
+		    <rect x="30" y="15" width="33" height="15" rx="2" fill="#fff" stroke="currentColor" stroke-width="1.5"/>
+		    <g fill="#fff" stroke="currentColor" stroke-width="1.2">
+		        <rect x="30" y="37" width="8" height="8" rx="1"/>
+		        <rect x="42" y="37" width="8" height="8" rx="1"/>
+		        <rect x="54" y="37" width="8" height="8" rx="1"/>
+		        <rect x="30" y="49" width="8" height="8" rx="1"/>
+		        <rect x="42" y="49" width="8" height="8" rx="1"/>
+		        <rect x="54" y="49" width="8" height="8" rx="1"/>
+		        <rect x="30" y="61" width="20" height="8" rx="1"/>
+		        <rect x="54" y="61" width="8" height="8" rx="1"/>
+		    </g>
+		    <circle cx="106" cy="39" r="23" fill="#edf1fa" stroke="currentColor" stroke-width="2"/>
+		    <text x="106" y="46" text-anchor="middle" font-size="23" fill="currentColor">₩</text>
+		    <path d="M106 66V79M99 72L106 79L113 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+		</symbol>
         <!-- 충전소 검색 일러스트 -->
         <symbol id="art-map" viewBox="0 0 150 85">
             <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -337,7 +383,7 @@
                     <div class="intro-banner">
                         <p class="eyebrow">FIND YOUR CHARGE</p>
                         <h3>충전소를 찾는 시간은 줄이고,<br>전기차와 함께하는 일상은 더 편리하게.</h3>
-                        <p>EVI-ON은 전국의 전기차 충전소 정보를 한곳에서 확인할 수 있는 웹 서비스입니다. 충전소 위치와 충전기 상태, 차량과의 호환 여부 등 충전에 필요한 정보를 제공하여 이용자가 자신에게 적합한 충전소를 선택할 수 있도록 돕습니다.</p>
+                        <p>EVI-ON은 전국의 전기차 충전소 정보를 한곳에서 확인할 수 있는 웹 서비스입니다. 충전소 위치와 충전기 상태, 차량과의 호환 여부뿐만 아니라 수요반응(DR) 참여 정보를 제공하여 더욱 효율적이고 스마트한 충전 생활을 돕습니다.</p>
                     </div>
                     <h3 class="sub-heading">EVI-ON 주요 서비스</h3>
                     <div class="card-grid">
@@ -365,7 +411,21 @@
                             </div>
                             <p>충전 경험과 유용한 정보를 공유하며 전기차 생활을 이어갑니다.</p>
                         </article>
+                        <!-- 스마트 충전 및 DR -->
+						<article class="info-card feature-dr">
+						    <div class="feature-heading">
+						        <span class="icon-box"><svg><use href="#icon-dr"/></svg></span>
+						        <h3>스마트 충전 및 DR</h3>
+						    </div>
+						    <p>충전 시간 조절을 통해 효율적인 전력 사용에 참여하고 충전 혜택을 알아볼 수 있습니다.</p>
+						</article>
                     </div>
+                    <!-- DR 서비스 안내 -->
+					<div class="dr-banner">
+					    <h3>더 스마트한 충전 생활, DR</h3>
+					    <p>수요반응(DR)은 전력 수급 상황에 맞춰 전기 사용 시간이나 사용량을 조절하는 제도입니다. EVI-ON에서 전기차 충전을 통한 DR 참여 방법과 사업자별 혜택을 확인해 보세요.</p>
+					    <a class="about-link" th:href="@{/dr}">DR 참여 혜택 알아보기 <span>›</span></a>
+					</div>
                     <div class="about-action">
                         <p>EVI-ON에서 어떤 기능을 이용할 수 있을까요?</p>
                         <button type="button" class="about-link" data-go="features">주요 기능 살펴보기 <span>›</span></button>
@@ -445,6 +505,28 @@
                             <h3>전기차 정보 및 충전 활용팁</h3>
                             <p>전기차 이용과 충전 생활에 도움이 되는 정보를 살펴볼 수 있습니다.</p>
                         </article>
+                        <!-- DR 참여 및 혜택 안내 -->
+						<article class="info-card feature-dr">
+						    <div class="feature-top">
+						        <span class="icon-box"><svg><use href="#icon-dr"/></svg></span>
+						        <div class="feature-art">
+						            <svg viewBox="0 0 150 85"><use href="#art-dr"/></svg>
+						        </div>
+						    </div>
+						    <h3>DR 참여 및 혜택 안내</h3>
+						    <p>수요반응(DR) 제도와 참여 방법을 알아보고, 참여 사업자와 충전 혜택을 확인할 수 있습니다.</p>
+						</article>
+						<!-- 충전 혜택 계산기 -->
+						<article class="info-card feature-calculator">
+						    <div class="feature-top">
+						        <span class="icon-box"><svg><use href="#icon-calculator"/></svg></span>
+						        <div class="feature-art">
+						            <svg viewBox="0 0 150 85"><use href="#art-calculator"/></svg>
+						        </div>
+						    </div>
+						    <h3>충전 혜택 계산기</h3>
+						    <p>충전 단가와 충전량을 바탕으로 플러스 DR 참여에 따른 예상 충전 비용 절감액을 계산할 수 있습니다.</p>
+						</article>
                     </div>
                     <div class="about-action">
                         <p>처음 이용하시나요? 이용 순서를 확인해 보세요.</p>
@@ -524,8 +606,21 @@
                                 <svg viewBox="0 0 150 85" aria-hidden="true"><use href="#art-book"/></svg>
                             </div>
                         </li>
+                        <!-- 06 DR 참여 정보 확인 -->
+						<li class="step feature-dr">
+						    <div class="step-left">
+						        <span class="step-number">06</span>
+						        <div class="step-body">
+						            <h3>DR 참여 정보 확인하기</h3>
+						            <p>DR 참여 방법과 사업자별 충전 혜택을 확인하고, 충전 혜택 계산기를 활용해 예상 절감액을 알아보세요.</p>
+						        </div>
+						    </div>
+						    <div class="step-art">
+						        <svg viewBox="0 0 150 85"><use href="#art-dr"/></svg>
+						    </div>
+						</li>
                     </ol>
-                    <p class="notice">충전기 상태는 데이터 갱신 시점이나 현장 상황에 따라 실제 상태와 다를 수 있습니다. 차량 및 즐겨찾기 관리 등 개인화 기능은 로그인 후 이용할 수 있습니다.</p>
+                    <p class="notice">충전기 상태는 데이터 갱신 시점이나 현장 상황에 따라 실제 상태와 다를 수 있습니다. 차량 및 즐겨찾기 관리 등 개인화 기능은 로그인 후 이용할 수 있습니다. DR 참여 신청 및 실제 혜택 지급은 해당 사업자를 통해 진행됩니다.</p>
                     <div class="about-action">
                         <p>이제 EVI-ON에서 충전소를 찾아보세요.</p>
                         <a class="about-link" th:href="@{/}">메인 화면으로 <span>›</span></a>
