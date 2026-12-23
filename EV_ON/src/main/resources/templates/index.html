@@ -300,7 +300,7 @@ align-items:end;margin-bottom:17px;gap:20px}
 .backgroundcar .backgroundcar-intro h1{
 	position:static;font-size:clamp(33px,3.5vw,46px);line-height:1.09;margin:0 0 15px;letter-spacing:-2px}
 .backgroundcar .backgroundcar-intro .backgroundcar-desc{
-	position:static;white-space:nowrap;margin:0;font-size:15px;line-height:1.55;color:#344d3e}
+	position:static;white-space:nowrap;margin:0;font-size:15px;font-weight:580;line-height:1.55;color:#344d3e}
 .backgroundcar .backgroundcar-search{
 	position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);
 	width:min(912.6px,calc(100vw - 64px));height:67px;margin:0;max-width:none}
@@ -435,6 +435,28 @@ align-items:end;margin-bottom:17px;gap:20px}
 
 .ev-main:hover h4 {
     color: var(--green);
+}
+/* 메인 배너 텍스트 가독성 개선 */
+.backgroundcar .backgroundcar-intro::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: min(850px, 110vw);
+    height: 340px;
+
+    background: radial-gradient(
+        ellipse at center,
+        rgba(255, 255, 255, 0.90) 0%,
+        rgba(255, 255, 255, 0.75) 35%,
+        rgba(255, 255, 255, 0.40) 60%,
+        rgba(255, 255, 255, 0) 75%
+    );
+
+    pointer-events: none;
+    z-index: -1;
 }
 </style>
 <th:block th:replace="~{views/common/footer :: footerStyles}">
