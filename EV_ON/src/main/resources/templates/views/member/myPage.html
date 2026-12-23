@@ -410,15 +410,15 @@
 	        <div class="pwd-field">
 	            <label for="newPwd">새 비밀번호</label>
 	            <div class="pwd-input">
-	                <input type="password" id="newPwd" name="newPwd" placeholder="새 비밀번호를 입력해주세요" minlength="8" required>
+	                <input type="password" id="newPwd" name="newPwd" placeholder="영문, 숫자 포함 8자 이상" minlength="8" maxlength="72" required>
 	                <button type="button" class="pwd-toggle">보기</button>
 	            </div>
-	            <span id="newPwdResult" class="pwd-result">8자 이상 입력해주세요.</span>
+	            <span id="newPwdResult" class="pwd-result">영문과 숫자를 포함하여 8자 이상 입력해주세요.</span>
 	        </div>
 	        <div class="pwd-field">
 	            <label for="newPwdConfirm">새 비밀번호 확인</label>
 	            <div class="pwd-input">
-	                <input type="password" id="newPwdConfirm" placeholder="새 비밀번호를 다시 입력해주세요" required>
+	                <input type="password" id="newPwdConfirm" maxlength="72" placeholder="새 비밀번호를 다시 입력해주세요" required>
 	                <button type="button" class="pwd-toggle">보기</button>
 	            </div>
 	            <span id="newPwdConfirmResult" class="pwd-result"></span>
@@ -550,6 +550,7 @@
 
         	const newPwdResult = document.getElementById('newPwdResult');
         	const newPwdConfirmResult = document.getElementById('newPwdConfirmResult');
+        	const pwdRegex = /^(?=.*[a-zA-Z])(?=.*[0-9])[!-~]{8,72}$/;
 
         	document.getElementById('changePwdBtn').addEventListener('click', () => {
         	    changePwdModal.showModal();
@@ -568,7 +569,7 @@
 
         	    currentPwdResult.innerText = '';
 
-        	    newPwdResult.innerText = '8자 이상 입력해주세요.';
+        	    newPwdResult.innerText = '영문과 숫자를 포함하여 8자 이상 입력해주세요.';
         	    newPwdResult.style.color = '#788780';
 
         	    newPwdConfirmResult.innerText = '';
@@ -613,11 +614,8 @@
         	});
         	
         	newPwd.addEventListener('input', () => {
-        	    if(newPwd.value.length < 8){
-        	        newPwdResult.innerText = '비밀번호는 8자 이상 입력해주세요.';
-        	        newPwdResult.style.color = 'red';
-        	    }else if(/\s/.test(newPwd.value)){
-        	        newPwdResult.innerText = '비밀번호에 공백을 사용할 수 없습니다.';
+        	    if(!pwdRegex.test(newPwd.value)){
+        	        newPwdResult.innerText = '영문과 숫자를 포함하여 8자 이상 입력해주세요.';
         	        newPwdResult.style.color = 'red';
         	    }else if(newPwd.value == currentPwd.value){
         	        newPwdResult.innerText = '현재 비밀번호와 다른 비밀번호를 입력해주세요.';
@@ -647,15 +645,11 @@
         	        e.preventDefault();
         	        alert('현재 비밀번호가 일치하지 않습니다.');
         	        currentPwd.focus();
-        		} else if(newPwd.value.length < 8){
-        	        e.preventDefault();
-        	        alert('비밀번호는 8자 이상 입력해주세요.');
-        	        newPwd.focus();
-        	    } else if(/\s/.test(newPwd.value)){
-        	        e.preventDefault();
-        	        alert('비밀번호에 공백을 사용할 수 없습니다.');
-        	        newPwd.focus();
-        	    } else if(currentPwd.value == newPwd.value){
+        		}else if(!pwdRegex.test(newPwd.value)){
+        		    e.preventDefault();
+        		    alert('영문과 숫자를 포함하여 8자 이상 입력해주세요.');
+        		    newPwd.focus();
+        		}else if(currentPwd.value == newPwd.value){
         	        e.preventDefault();
         	        alert('현재 비밀번호와 다른 비밀번호를 입력해주세요.');
         	        newPwd.focus();

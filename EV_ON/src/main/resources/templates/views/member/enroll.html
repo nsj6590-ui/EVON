@@ -157,7 +157,7 @@
 	                        <label for="pwd" class="form-label">
 	                            비밀번호 <span class="required">*</span>
 	                        </label>
-	                        <input type="password" minlength="8" class="form-control" id="pwd" name="pwd" placeholder="비밀번호 입력" required>
+	                        <input type="password" minlength="8" class="form-control" id="pwd" name="pwd" placeholder="영문, 숫자 포함 8자 이상" required>
 	                        <span class="help" id="pwdLengthCheck"></span>
 	                    </div>
 	
@@ -349,6 +349,7 @@
 			const pwdLengthCheck = document.getElementById('pwdLengthCheck');
 			const pwd = document.getElementById('pwd');
 			const pwdConfirm = document.getElementById('pwdConfirm');
+			const pwdRegex = /^(?=.*[a-zA-Z])(?=.*[0-9])[!-~]{8,72}$/;
 			const pwdCheckResult = document.getElementById('pwdCheckResult');
 			const phone = document.getElementById('phone');
 			
@@ -390,13 +391,13 @@
 			});
 			
 			pwd.addEventListener('change', (e) => {
-				if(e.target.value.trim().length < e.target.minLength){
-					pwdLengthCheck.innerText = '비밀번호는 8자 이상 입력하셔야 합니다.';
-					pwdLengthCheck.style.color = 'red';
-				} else{
-					pwdLengthCheck.innerText = '';
-					pwdLengthCheck.style.color = '';
-				}
+			    if(!pwdRegex.test(e.target.value)){
+			        pwdLengthCheck.innerText = '영문과 숫자를 포함하여 8자 이상 입력해 주세요.';
+			        pwdLengthCheck.style.color = 'red';
+			    } else{
+			        pwdLengthCheck.innerText = '사용 가능한 비밀번호입니다.';
+			        pwdLengthCheck.style.color = 'green';
+			    }
 			});
 			
 			const checkPwd = () => {
@@ -600,9 +601,9 @@
 					e.preventDefault();
 					alert('아이디 중복 여부를 확인해 주세요.');
 					id.focus();
-				} else if(pwd.value.length < pwd.minLength){
+				} else if(!pwdRegex.test(pwd.value)){
 					e.preventDefault();
-					alert('비밀번호는 8자 이상 입력하셔야 합니다.');
+					alert('비밀번호는 영문과 숫자를 포함하여 8자 이상 입력해 주세요.');
 					pwd.focus();
 				} else if(pwd.value != pwdConfirm.value){
 					e.preventDefault();

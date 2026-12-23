@@ -157,16 +157,21 @@
         	.then(res => res.json())
         	.then(data => {
         		if(data === 1){
-        			const beforeURL = document.referrer;
-        		    if(beforeURL !== '' && new URL(beforeURL).origin === location.origin){
+        		    const beforeURL = document.referrer;
+        		    const excludePaths = [
+        		        '/member/login',
+        		        '/member/enroll',
+        		        '/member/findId',
+        		        '/member/findIdResult',
+        		        '/member/findPwd',
+        		        '/member/findPwdResult'
+        		    ];
+        		    if(beforeURL !== '' && new URL(beforeURL).origin === location.origin
+        		        && !excludePaths.includes(new URL(beforeURL).pathname)){
         		        location.replace(beforeURL);
         		    } else {
         		        location.replace('/');
         		    }
-        		} else {
-        			loginCheckResult.innerText = '아이디 또는 비밀번호가 올바르지 않습니다.';
-                    pwd.classList.add('input-error');
-                    pwd.focus();
         		}
         	})
         	.catch(err => console.log(err))

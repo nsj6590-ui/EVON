@@ -309,7 +309,7 @@ public class FetchController {
 	        return 0;
 	    }
 
-	    if(!pwd.matches("[!-~]{8,72}")) {
+	    if(!pwd.matches("^(?=.*[a-zA-Z])(?=.*[0-9])[!-~]{8,72}$")) {
 	        return 0;
 	    }
 
@@ -318,6 +318,13 @@ public class FetchController {
 	    }
 	    HashMap<String, String> map = new HashMap<>();
 	    map.put("id", id);
+	    Member m = mService.login(map);
+	    if(m == null){
+	        return 0;
+	    }
+	    if(bcrypt.matches(pwd, m.getPwd())){
+	        return -1;
+	    }
 	    map.put("email", verifiedEmail);
 	    map.put("pwd", bcrypt.encode(pwd));
 	    int result = mService.resetPwd(map);

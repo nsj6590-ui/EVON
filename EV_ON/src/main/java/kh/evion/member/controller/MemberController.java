@@ -34,6 +34,7 @@ public class MemberController {
 	private final MemberService mService;
 	private final BCryptPasswordEncoder bcrypt;
 	private final Cloudinary cloudinary;
+	private static final String PWD_REGEX = "^(?=.*[a-zA-Z])(?=.*[0-9])[!-~]{8,72}$";
 	
 	@GetMapping("/enroll")
 	public String enroll() {
@@ -45,6 +46,11 @@ public class MemberController {
 								RedirectAttributes ra, HttpSession session) {
 		if(!emailId.trim().equals("")) {
 			m.setEmail(emailId + "@" + emailDomain); 
+		}
+		
+		if(m.getPwd() == null || !m.getPwd().matches(PWD_REGEX)){
+		    ra.addFlashAttribute("msg", "비밀번호는 영문과 숫자를 포함하여 8자 이상 입력해 주세요.");
+		    return "redirect:/member/enroll";
 		}
 		
 		m.setPwd(bcrypt.encode(m.getPwd()));
@@ -308,10 +314,18 @@ public class MemberController {
 	@PostMapping("updatePassword")
 	public String updatePassword(@RequestParam HashMap<String, String> map, HttpSession session, RedirectAttributes ra) {
 		Member m = (Member)session.getAttribute("loginUser");
+		if(map.get("newPwd") == null || !map.get("newPwd").matches(PWD_REGEX)){
+		    ra.addFlashAttribute("msg", "비밀번호는 영문과 숫자를 포함하여 8자 이상 입력해 주세요.");
+		    return "redirect:/member/myPage";
+		}
 		String id = m.getId();
 		map.put("id", id);
 		Member login = mService.login(map);
 		if(m != null && bcrypt.matches(map.get("currentPwd"), login.getPwd())) {
+			if(bcrypt.matches(map.get("newPwd"), login.getPwd())){
+			    ra.addFlashAttribute("msg", "기존 비밀번호와 다른 비밀번호를 입력해 주세요.");
+			    return "redirect:/member/myPage";
+			}
 			map.put("newPwd", bcrypt.encode(map.get("newPwd")));
 			int result = mService.udpatePassword(map);
 			if(result > 0) {
