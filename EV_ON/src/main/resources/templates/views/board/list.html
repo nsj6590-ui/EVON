@@ -53,6 +53,8 @@
     .search-form {display: flex; align-items: center; border: 1px solid #cedfd4; border-radius: 9px; background: white; min-width: 0;}
     .search-form input { width: 160px; min-width: 0; padding: 10px; border: 0; border-radius: 9px; background: transparent; }
     .search-form button { padding: 10px; border: 0; background: white; color: #158249; border-radius: 9px; white-space: nowrap; }
+    .search-form input:focus {outline: none; box-shadow: none;}
+	.search-form:focus-within {border-color: #158249; box-shadow: 0 0 0 2px rgba(21, 130, 73, 0.15);}
     .board-info { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0; font-size: 12px; color: #53695d; }
     .sort-select {border: 1px solid #cedfd4; border-radius: 9px; padding: 6px 8px; background: white;}
 
@@ -499,7 +501,7 @@
     let searchKeyword = "";
     let selectedSort = "latest";
     let currentPage = 1;
-    const pageSize = 20;
+    const pageSize = 10;
     let previousScroll = 0;
     let previousFocus = null;
 
