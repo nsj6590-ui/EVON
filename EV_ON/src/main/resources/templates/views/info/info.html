@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EVI-ON | 전기차 정보</title>
     <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
+    <style th:replace="~{views/common/footer :: footerStyles}"></style>
     <style>
         body {margin: 0; background: #fbfdfb; color: #17271c; font: 15px/1.6 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column;}
         .info-wrap, .info-wrap * {box-sizing:border-box;}
@@ -93,6 +94,19 @@
                     <h1>전기차 정보</h1>
                     <p>전기차의 원리부터 배터리, 충전 기술까지 쉽게 알아보세요.</p>
                 </div>
+                
+                <svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+				    <symbol id="i-instagram" viewBox="0 0 24 24">
+				        <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/>
+				        <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/>
+				        <circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>
+				    </symbol>
+				
+				    <symbol id="i-youtube" viewBox="0 0 24 24">
+				        <rect x="2" y="5" width="20" height="14" rx="4" fill="currentColor"/>
+				        <path d="M10 8L16 12L10 16Z" fill="#fff"/>
+				    </symbol>
+				</svg>
 
                 <!-- 전기차, 배터리, 충전기 그림 -->
                 <svg xmlns="http://www.w3.org/2000/svg" class="info-hero-art" viewBox="0 0 340 146" fill="none" stroke="#28694e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="전기차와 배터리, 충전기의 연결을 보여 주는 삽화">
@@ -1605,6 +1619,7 @@
         <a class="info-back" href="#list">← 전기차 정보 목록</a>
     </article>
 </main>
+<footer th:replace="~{views/common/footer :: footer}"></footer>
 <script>
     function showPage() {
         var list = document.getElementById('infoList');
