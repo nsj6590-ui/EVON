@@ -2,6 +2,7 @@ package kh.evion.fetch.controller;
 
 import java.io.UnsupportedEncodingException;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -39,6 +40,8 @@ public class FetchController {
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final long EMAIL_SEND_INTERVAL = 60000L;
 	private static final int EMAIL_AUTH_MAX_FAIL = 5;
+	private static final long EMAIL_SEND_LIMIT_TIME = 300000L;
+	private static final int EMAIL_SEND_MAX_COUNT = 5;
 	
 	@Value("${spring.mail.username}")
 	private String mailUsername;
@@ -65,11 +68,22 @@ public class FetchController {
 		        return 0;
 		    }
 		}
-		String sendTimeKey = "emailSendTime_" + purpose;
+		String sendTimeKey = "emailSendTime_" + email.trim().toLowerCase(java.util.Locale.ROOT);
 		Long emailSendTime = (Long)session.getAttribute(sendTimeKey);
 	    if(emailSendTime != null && System.currentTimeMillis() - emailSendTime < EMAIL_SEND_INTERVAL) {
 	        return -1;
 	    }
+	    long now = System.currentTimeMillis();
+		@SuppressWarnings("unchecked")
+		List<Long> emailSendHistory =
+		         (List<Long>)session.getAttribute("emailSendHistory");
+		if(emailSendHistory == null){
+		     emailSendHistory = new ArrayList<>();
+		}
+		emailSendHistory.removeIf(time -> now - time >= EMAIL_SEND_LIMIT_TIME);
+		if(emailSendHistory.size() >= EMAIL_SEND_MAX_COUNT){
+		     return -2;
+		}
 		MimeMessage mimeMessage = mailSender.createMimeMessage();
 		String random = "";
 		for(int i = 0; i < 6; i++) {
@@ -152,8 +166,10 @@ public class FetchController {
 			e.printStackTrace();
 			return 0;
 		} 
-		
-		session.setAttribute(sendTimeKey, System.currentTimeMillis());
+		long sentTime = System.currentTimeMillis();
+		session.setAttribute(sendTimeKey, sentTime);
+		emailSendHistory.add(sentTime);
+		session.setAttribute("emailSendHistory", emailSendHistory);
 		session.removeAttribute("verifiedEmail");
 		session.removeAttribute("verifiedEmailTime");
 		session.removeAttribute("verifiedEmailPurpose");

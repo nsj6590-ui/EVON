@@ -147,7 +147,7 @@
 	                            아이디 <span class="required">*</span>
 	                        </label>
 	                        <div class="input-group">
-	                            <input type="text" minlength="8" maxlength="20" pattern="(?=.*[a-zA-Z])[a-zA-Z0-9]{8,20}" class="form-control" id="id" name="id" placeholder="영문 또는 영문+숫자 8~20자" required>
+	                            <input type="text" minlength="8" maxlength="20" pattern="(?=.*[a-zA-Z])[a-zA-Z0-9]{8,20}" class="form-control" id="id" name="id" placeholder="영문 또는 영문+숫자 8자" required>
 	                        </div>
 	                        <span class="help" id="idCheckResult">아이디 중복 여부를 확인해 주세요.</span>
 	                    </div>
@@ -500,8 +500,10 @@
 		                            $(emailConfirmDiv).slideDown();
 		                            startEmailTimer();
 		                        } else if(data === -1){
-		                        	alert('인증번호는 60초에 한 번만 발송할 수 있습니다.');
-		                        }else{
+		                            alert('동일한 이메일에는 60초에 한 번만 인증번호를 발송할 수 있습니다.');
+		                        } else if(data === -2){
+		                            alert('인증번호 발송 횟수를 초과했습니다. 잠시 후 다시 시도해 주세요.');
+		                        } else{
 		                            alert('인증번호 발송에 실패했습니다. 다시 시도해주세요.');
 		                        }
 		                    })
