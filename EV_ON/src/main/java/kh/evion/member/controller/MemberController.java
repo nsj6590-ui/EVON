@@ -34,6 +34,7 @@ public class MemberController {
 	private final MemberService mService;
 	private final BCryptPasswordEncoder bcrypt;
 	private final Cloudinary cloudinary;
+	private static final String ID_REGEX = "^(?=.*[a-zA-Z])[a-zA-Z0-9]{8,20}$";
 	private static final String PWD_REGEX = "^(?=.*[a-zA-Z])(?=.*[0-9])[!-~]{8,72}$";
 	
 	@GetMapping("/enroll")
@@ -46,6 +47,11 @@ public class MemberController {
 								RedirectAttributes ra, HttpSession session) {
 		if(!emailId.trim().equals("")) {
 			m.setEmail(emailId + "@" + emailDomain); 
+		}
+		
+		if(m.getId() == null || !m.getId().matches(ID_REGEX)){
+		    ra.addFlashAttribute("msg", "아이디는 영문 또는 영문과 숫자 조합으로 8~20자 입력해 주세요.");
+		    return "redirect:/member/enroll";
 		}
 		
 		if(m.getPwd() == null || !m.getPwd().matches(PWD_REGEX)){
