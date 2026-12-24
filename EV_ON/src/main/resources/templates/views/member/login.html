@@ -172,7 +172,11 @@
         		    } else {
         		        location.replace('/');
         		    }
-        		}
+        		} else{
+        	        loginCheckResult.innerText = '아이디 또는 비밀번호가 올바르지 않습니다.';
+        	        pwd.classList.add('input-error');
+        	        pwd.focus();
+        	    }
         	})
         	.catch(err => console.log(err))
         	.finally(() => {
