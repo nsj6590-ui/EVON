@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>EVI-ON | 활용 팁 매거진</title>
     <style th:replace="~{views/common/navbar :: navbarStyles}"></style>
+	<style th:replace="~{views/common/footer :: footerStyles}"></style>
     <style>
         /* 기본 스타일 */
         :root {--forest:#0a4329;--deep:#075b35;--green:#158249;--text:#17271c;--sub:#66776b;--line:#e3ede6;--pale:#f5faf6;}
@@ -102,7 +103,10 @@
 </head>
 
 <body>
-    <!-- 상단바 -->
+    <!-- 공통 SVG 아이콘 -->
+    <th:block th:replace="~{views/common/adminSymbol}"></th:block>
+
+    <!-- 공통 상단바 -->
     <header th:replace="~{views/common/navbar :: navbar}"></header>
 
     <main class="tips-wrap">
@@ -164,25 +168,8 @@
         </section>
     </main>
 
-    <footer class="tips-footer">
-        <div class="tips-wrap">
-            <div><strong>EVI-ON</strong>함께 만드는 편리한 전기차 충전 생활.</div>
-            <span>EVI-ON MAGAZINE · EV LIFE GUIDE</span>
-        </div>
-    </footer>
-
+    <footer th:replace="~{views/common/footer :: footer}"></footer>
     <script th:inline="none">
-        var nav = document.getElementById("nav");
-
-        if (nav) {
-            var navHtml = '<a class="nav-link" href="/">홈</a>' +
-                '<a class="nav-link" href="/map/mapview">충전소 찾기</a>' +
-                '<a class="nav-link active" href="/tips/list" aria-current="page">활용 팁</a>' +
-                '<a class="nav-link" href="/board/list">자유 게시판</a>';
-
-            nav.innerHTML = navHtml;
-        }
-
         // 게시글 데이터
         var articles = [
             {

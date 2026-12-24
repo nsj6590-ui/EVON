@@ -27,54 +27,41 @@ public class StationImportService {
 	// API 데이터 수신 및 XML 파싱
     public ArrayList<Station> parseStations() {
 
-    	 return parseStationPage(1, 50).stations();
+    return parseStationPage(1, 50).stations();
     }
-
-    // 페이지별 API 데이터 수신 및 XML 파싱
- // 1. 기존 API 호출 및 XML 파싱 메서드
-    public StationPage parseStationPage(
-            int pageNo, int numOfRows) {
-
+    public StationPage parseStationPage(int pageNo, int numOfRows) {
         String xmlData =
             stationAPIService.getChargerInfo(pageNo, numOfRows);
-
-        return parseStationPage(xmlData, pageNo, numOfRows);
+        	return parseStationPage(xmlData, pageNo, numOfRows);
     }
-
 
     // 2. 이미 수신한 XML을 파싱하는 메서드
     public StationPage parseStationPage(
             String xmlData,
             int pageNo,
             int numOfRows) {
-
-        ArrayList<Station> list = new ArrayList<>();
+    	ArrayList<Station> list = new ArrayList<>();
 
         try {
-
-            // 1. XML 파서 생성
+            // XML 파서 생성
             DocumentBuilderFactory factory =
-                    DocumentBuilderFactory.newInstance();
-
+            	DocumentBuilderFactory.newInstance();        
             // 외부 XML 보안 설정
             factory.setFeature(
                 "http://apache.org/xml/features/disallow-doctype-decl",
                 true
-            );
-
+            );            
             DocumentBuilder builder =
-                    factory.newDocumentBuilder();
-
+            	factory.newDocumentBuilder();
             //XML 문자열 파싱
             Document xmlDoc = builder.parse(
-                new InputSource(new StringReader(xmlData))
+            	new InputSource(new StringReader(xmlData))
             );
-
+            
             // API 정상 응답 여부 확인
             String resultCode = getTagValue(
                 xmlDoc.getDocumentElement(), "resultCode"
-            );
-
+            );            
             if (!"00".equals(resultCode)) {
                 throw new IllegalStateException(
                     "API 응답 오류: " + resultCode
@@ -82,38 +69,25 @@ public class StationImportService {
             }
             // 전체 충전기 데이터 개수 추출
             String totalCountText = getTagValue(
-                xmlDoc.getDocumentElement(), "totalCount"
-            );
-
+                xmlDoc.getDocumentElement(), "totalCount");
             int totalCount = Integer.parseInt(totalCountText);
-
             if (totalCount < 0) {
-                throw new IllegalStateException(
-                    "잘못된 전체 데이터 개수"
-                );
+                throw new IllegalStateException("잘못된 전체 데이터 개수");
             }
 
             System.out.println("전체 API 데이터: " + totalCount);
 
-            //모든 item 요소 선택
+            // 모든 item 요소 선택
             NodeList items =
                     xmlDoc.getElementsByTagName("item");
-         // 현재 페이지에서 예상되는 데이터 개수 계산
+            // 현재 페이지에서 예상되는 데이터 개수 계산
             long offset = (long) (pageNo - 1) * numOfRows;
-
             long remainingCount = totalCount - offset;
-
-            int expectedCount = (int) Math.max(
-                0,
-                Math.min(numOfRows, remainingCount)
-            );
-
+            int expectedCount = (int) Math.max(0,Math.min(numOfRows, remainingCount));
             // 실제 API 수신 데이터 개수
             int receivedCount = items.getLength();
-
             // 응답 데이터 개수 검사
             if (receivedCount != expectedCount) {
-
                 throw new IllegalStateException(
                     "API 응답 건수 불일치"
                     + " / 페이지: " + pageNo
@@ -122,16 +96,14 @@ public class StationImportService {
                 );
             }
             //반복문을 통한 데이터 추출
-            for (int i = 0; i < items.getLength(); i++) {
-            	
+            for (int i = 0; i < items.getLength(); i++) {       	
                 Element item = (Element) items.item(i);
-
+             // 충전소 상세정보 추출
                 String statId = getTagValue(item, "statId");
                 String statNm = getTagValue(item, "statNm");
                 String latText = getTagValue(item, "lat");
                 String lngText = getTagValue(item, "lng");
                 String zcode = getTagValue(item, "zcode");
-                // 충전소 상세정보 추출
                 String addr = getTagValue(item, "addr");
                 String addrDetail = getTagValue(item, "addrDetail");
                 String useTime = getTagValue(item, "useTime");
@@ -205,25 +177,20 @@ public class StationImportService {
                 // 목록에 객체 추가
                 list.add(station);
             }
-
-            //결과 확인
+            //**결과 확인**
             System.out.println(
                 "API 수신 건수: " + items.getLength()
             );
-
             System.out.println(
                 "객체 변환 건수: " + list.size()
             );
-
             System.out.println(
                 "제외된 건수: " +
                 (items.getLength() - list.size())
             );
             //return new StationPage(totalCount, list);를 try문 내부에 작성?
             return new StationPage(totalCount, list);
-
         } catch (Exception e) {
-
             throw new IllegalStateException(
                 "충전소 XML 처리 실패", e
             );
@@ -233,7 +200,6 @@ public class StationImportService {
     // XML 태그 내부 문자열 추출
     private String getTagValue(
             Element item, String tagName) {
-
         NodeList nodes =
                 item.getElementsByTagName(tagName);
 
@@ -265,7 +231,7 @@ public class StationImportService {
 
         return totalPages;
     }
- // 여러 페이지의 충전소 데이터 수집
+    // 여러 페이지의 충전소 데이터 수집
     public ArrayList<Station> fetchStationPages(
             int numOfRows, int maxPages) {
 
@@ -495,7 +461,7 @@ public class StationImportService {
             }
         }
     }
- // 재시도 횟수에 따른 대기 시간 조절
+    // 재시도 횟수에 따른 대기 시간 조절
     private void waitBeforeRetry(int retryCount) {
 
         long delay = 2000L * retryCount;
