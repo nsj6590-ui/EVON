@@ -504,6 +504,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	let regionTotal = 0;
 	let regionLevel = null;
 	let regionLayoutZoom = null;
+	let stationLayoutZoom = null;
 	let displayLevel = null;
 	// 시·도 명칭
 	const regionNames = {
@@ -557,6 +558,10 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	function isSelected(id) {
 		return id != null && (id === detailStationId || id === routeStationId);
 	}
+	// 집계 마커(10)보다 즐겨찾기 마커를 위에 표시
+	function stationMarkerZIndex(id) {
+		return isSelected(id) ? 200 : id === hoveredStationId ? 100 : favoriteRows.has(id) ? 50 : 0;
+	}
 	function updateMarkerHighlight(id) {
 		if (id == null) return;
 		const selected = isSelected(id);
@@ -565,7 +570,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			node.classList.toggle("emphasized", active);
 			node.classList.toggle("selected", selected);
 		}
-		markers.get(id)?.setZIndex(selected ? 200 : active ? 100 : 0);
+		markers.get(id)?.setZIndex(stationMarkerZIndex(id));
 	}
 	// 충전소명 및 충전기 대수 미리보기
 	function stationPreview(station) {
@@ -683,8 +688,19 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("favorite-toggle").setAttribute("aria-expanded", String(expanded));
 		byId("favorite-arrow").textContent = expanded ? "▴" : "▾";
 	}
+	// 조회 범위와 관계없이 즐겨찾기 마커 생성 및 변경 반영
 	function updateFavoriteMarker(id) {
+		if (!mapReady) return;
+		const favorite = favoriteRows.get(id);
+		if (favorite && !markers.has(id)) {
+			const coords = readCoordinates(favorite.lat, favorite.lng);
+			if (!coords) return;
+			const station = { ...favorite, statId: id, ...coords, pinnedOnly: true };
+			upsertStationMarker(station);
+			stationRows.set(id, station);
+		}
 		markers.get(id)?.setIcon(stationMarkerIcon(id));
+		releaseStation(id);
 	}
 	// 즐겨찾기 조회
 	async function loadFavorites() {
@@ -1019,11 +1035,32 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 	// 상세 선택 및 길찾기 해제
 	function releaseStation(id) {
 		if (id == null) return;
-		if (!isSelected(id) && stationRows.get(id)?.pinnedOnly) {
+		if (!isSelected(id) && !favoriteRows.has(id) && stationRows.get(id)?.pinnedOnly) {
 			if (hoveredStationId === id) clearStationHover();
 			removeStation(id);
 		} else {
 			updateMarkerHighlight(id);
+		}
+	}
+	// 충전소 및 즐겨찾기 마커 생성·갱신 공통 처리
+	function upsertStationMarker(s) {
+		let marker = markers.get(s.statId);
+		if (!marker) {
+			marker = new naver.maps.Marker({
+				map, position: new naver.maps.LatLng(s.lat, s.lng), title: s.statNm,
+				zIndex: stationMarkerZIndex(s.statId),
+				icon: stationMarkerIcon(s.statId)
+			});
+			markers.set(s.statId, marker);
+			naver.maps.Event.addListener(marker, "click", () => showDetail(s.statId));
+			naver.maps.Event.addListener(marker, "mouseover", () => showStationHover(s.statId));
+			naver.maps.Event.addListener(marker, "mouseout", () => clearStationHover(s.statId));
+		} else {
+			const previous = stationRows.get(s.statId);
+			if (!previous || previous.statNm !== s.statNm) marker.setTitle(s.statNm);
+			if (!previous || previous.lat !== s.lat || previous.lng !== s.lng) {
+				marker.setPosition(new naver.maps.LatLng(s.lat, s.lng));
+			}
 		}
 	}
 	// 충전소 마커 갱신
@@ -1035,26 +1072,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			if (!statId.trim() || nextRows.has(statId)) continue;
 			const coords = readCoordinates(station.lat, station.lng);
 			if (!coords) continue;
-			const s = { ...station, statId, ...coords };
-			nextRows.set(s.statId, s);
-			let marker = markers.get(s.statId);
-			if (!marker) {
-				marker = new naver.maps.Marker({
-					map, position: new naver.maps.LatLng(s.lat, s.lng), title: s.statNm,
-					zIndex: isSelected(s.statId) ? 200 : 0,
-					icon: stationMarkerIcon(s.statId)
-				});
-				markers.set(s.statId, marker);
-				naver.maps.Event.addListener(marker, "click", () => showDetail(s.statId));
-				naver.maps.Event.addListener(marker, "mouseover", () => showStationHover(s.statId));
-				naver.maps.Event.addListener(marker, "mouseout", () => clearStationHover(s.statId));
-			} else {
-				const previous = stationRows.get(s.statId);
-				if (!previous || previous.statNm !== s.statNm) marker.setTitle(s.statNm);
-				if (!previous || previous.lat !== s.lat || previous.lng !== s.lng) {
-					marker.setPosition(new naver.maps.LatLng(s.lat, s.lng));
-				}
-			}
+			nextRows.set(statId, { ...station, statId, ...coords });
 		}
 		// 집계 단계의 선택 충전소 및 경로 목적지 유지
 		const count = nextRows.size;
@@ -1064,15 +1082,84 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 				if (station && !nextRows.has(id)) nextRows.set(id, { ...station, pinnedOnly: true });
 			}
 		}
+		// 모든 축척에서 즐겨찾기 유지 (집계 및 일반 목록의 수에는 중복 반영하지 않음)
+		for (const [id, favorite] of favoriteRows) {
+			if (nextRows.has(id)) continue;
+			const station = stationRows.get(id) ?? favorite;
+			const coords = readCoordinates(station.lat, station.lng);
+			if (!coords) continue;
+			nextRows.set(id, { ...station, statId: id, ...coords, pinnedOnly: true });
+		}
+		for (const station of nextRows.values()) upsertStationMarker(station);
 		for (const id of markers.keys()) {
 			if (!nextRows.has(id)) removeStation(id);
 		}
 		stationRows = nextRows;
+		stationLayoutZoom = null;
+		layoutStationMarkers();
 		// 화면 밖 경로 도착점 유지
 		if (routeEndPin) routeEndPin.setMap(markers.has(routeStationId) ? null : map);
 		if (detailStationId !== null && !stationRows.has(detailStationId)) closeDetail();
 		syncSelectedPreview();
 		return count;
+	}
+	// 기본 충전소 마커(25px)의 절반 미만 겹침 허용: 최소 중심 간격 14px
+	function layoutStationMarkers() {
+		const zoom = map.getZoom();
+		if (stationLayoutZoom === zoom) return false;
+		const projection = map.getProjection(), gap = 14, cells = new Map();
+		const key = (x, y) => x + ":" + y;
+		function isFree(x, y) {
+			const cx = Math.floor(x / gap), cy = Math.floor(y / gap);
+			for (let i = -1; i <= 1; i++) {
+				for (let j = -1; j <= 1; j++) {
+					for (const p of cells.get(key(cx + i, cy + j)) || []) {
+						if ((x - p.x) ** 2 + (y - p.y) ** 2 < gap ** 2) return false;
+					}
+				}
+			}
+			return true;
+		}
+		// 가까운 빈 공간부터 탐색하고 동일 좌표의 탐색 결과 재사용
+		const offsets = [{ x: 0, y: 0 }], nextOffset = new Map();
+		let radius = 0;
+		function addRing() {
+			radius += gap / 2;
+			const samples = Math.max(8, Math.ceil(2 * Math.PI * radius / gap));
+			for (let i = 0; i < samples; i++) {
+				const angle = 2 * Math.PI * i / samples;
+				offsets.push({ x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
+			}
+		}
+		const ordered = [...stationRows.values()].map(station => {
+			const point = new naver.maps.LatLng(station.lat, station.lng);
+			return { station, point, origin: projection.fromCoordToOffset(point) };
+		}).sort((a, b) => Number(!!b.station.pinnedOnly) - Number(!!a.station.pinnedOnly)
+			|| a.origin.y - b.origin.y || a.origin.x - b.origin.x || a.station.statId.localeCompare(b.station.statId));
+		for (const { station, point, origin } of ordered) {
+			let x = origin.x, y = origin.y;
+			// 집계 단계에서 별도로 유지하는 즐겨찾기·선택 마커는 실제 좌표에 고정
+			if (!station.pinnedOnly) {
+				const originKey = key(x, y);
+				let index = nextOffset.get(originKey) ?? 0;
+				for (;; index++) {
+					if (index === offsets.length) addRing();
+					x = origin.x + offsets[index].x;
+					y = origin.y + offsets[index].y;
+					if (isFree(x, y)) break;
+				}
+				nextOffset.set(originKey, index + 1);
+			}
+			const cell = key(Math.floor(x / gap), Math.floor(y / gap));
+			if (!cells.has(cell)) cells.set(cell, []);
+			cells.get(cell).push({ x, y });
+			const marker = markers.get(station.statId);
+			const position = x === origin.x && y === origin.y ? point : projection.fromOffsetToCoord(new naver.maps.Point(x, y));
+			const current = marker.getPosition();
+			if (current.lat() !== position.lat() || current.lng() !== position.lng()) marker.setPosition(position);
+		}
+		stationLayoutZoom = zoom;
+		return true;
 	}
 	// 확대 수준별 표시 단계
 	function groupLevel(zoom) {
@@ -1629,6 +1716,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			naver.maps.Event.once(map, "init", () => {
 				if (window.evonMapAuthFailed) return;
 				mapReady = true;
+				// 즐겨찾기가 지도 초기화보다 먼저 조회된 경우에도 표시
+				for (const id of favoriteRows.keys()) updateFavoriteMarker(id);
 				// 지도 이동 후 마커 자동 갱신
 				let dragging = false;
 				displayLevel = groupLevel(map.getZoom());
@@ -1648,6 +1737,10 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 				naver.maps.Event.addListener(map, "bounds_changed", () => clearTimeout(autoRefreshTimer));
 				naver.maps.Event.addListener(map, "idle", () => {
 					layoutRegionMarkers();
+					if (layoutStationMarkers()) {
+						clearStationHover();
+						syncSelectedPreview();
+					}
 					autoRefresh();
 				});
 				note.hidden = true;
