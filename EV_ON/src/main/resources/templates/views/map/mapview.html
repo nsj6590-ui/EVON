@@ -354,6 +354,8 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		districtMaxZoom: 13,
 		metroDistrictMaxZoom: 14,
 		searchZoom: 16,
+		stationMarkerSize: 25,
+		stationMarkerGap: 14, // 기본 마커의 절반 미만 겹침 허용
 		districtMarkerSize: 63,
 		provinceMarkerSize: 67
 	};
@@ -688,19 +690,14 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		byId("favorite-toggle").setAttribute("aria-expanded", String(expanded));
 		byId("favorite-arrow").textContent = expanded ? "▴" : "▾";
 	}
-	// 조회 범위와 관계없이 즐겨찾기 마커 생성 및 변경 반영
-	function updateFavoriteMarker(id) {
+	// 즐겨찾기 변경도 기존 충전소 마커 갱신 경로를 사용
+	function syncFavoriteMarkers(ids = favoriteRows.keys()) {
 		if (!mapReady) return;
-		const favorite = favoriteRows.get(id);
-		if (favorite && !markers.has(id)) {
-			const coords = readCoordinates(favorite.lat, favorite.lng);
-			if (!coords) return;
-			const station = { ...favorite, statId: id, ...coords, pinnedOnly: true };
-			upsertStationMarker(station);
-			stationRows.set(id, station);
+		drawStations([...stationRows.values()].filter(s => !s.pinnedOnly), true);
+		for (const id of ids) {
+			markers.get(id)?.setIcon(stationMarkerIcon(id));
+			updateMarkerHighlight(id);
 		}
-		markers.get(id)?.setIcon(stationMarkerIcon(id));
-		releaseStation(id);
 	}
 	// 즐겨찾기 조회
 	async function loadFavorites() {
@@ -719,7 +716,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			}
 			favoriteRows = next;
 			favoritesLoaded = true;
-			for (const id of next.keys()) updateFavoriteMarker(id);
+			syncFavoriteMarkers();
 		} catch (error) {
 			favoriteLoadFailed = true;
 			console.error(error);
@@ -735,7 +732,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		favoriteRows.delete(id);
 		// 신규 즐겨찾기 우선 표시
 		if (isFavorite) favoriteRows = new Map([[id, station], ...favoriteRows]);
-		updateFavoriteMarker(id);
+		syncFavoriteMarkers([id]);
 		renderFavoriteList();
 	}
 	if (favoritePanel) {
@@ -1009,7 +1006,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		const emphasized = selected || id === hoveredStationId;
 		return {
 			content: `
-				<svg xmlns="http://www.w3.org/2000/svg" class="station-marker${emphasized ? " emphasized" : ""}${selected ? " selected" : ""}${favoriteRows.has(id) ? " favorite" : ""}" data-station-id="${encodeURIComponent(id)}" width="25" height="25" viewBox="0 0 40 40">
+				<svg xmlns="http://www.w3.org/2000/svg" class="station-marker${emphasized ? " emphasized" : ""}${selected ? " selected" : ""}${favoriteRows.has(id) ? " favorite" : ""}" data-station-id="${encodeURIComponent(id)}" width="${config.stationMarkerSize}" height="${config.stationMarkerSize}" viewBox="0 0 40 40">
 					<circle class="selection-ring" cx="20" cy="20" r="18.8" fill="none" stroke="#FFBF00" stroke-width="2.4"/>
 					<g class="normal-symbol">
 						<circle cx="20" cy="20" r="16" fill="#167447" stroke="white" stroke-width="2"/>
@@ -1020,7 +1017,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 						<path d="M20 7 L24 15.3 L33 16.5 L26.5 23 L28 32 L20 27.6 L12 32 L13.5 23 L7 16.5 L16 15.3 Z" fill="#FF9500"/>
 					</g>
 				</svg>`,
-			anchor: new naver.maps.Point(12.5, 12.5)
+			anchor: new naver.maps.Point(config.stationMarkerSize / 2, config.stationMarkerSize / 2)
 		};
 	}
 	// 개별 충전소 마커 제거
@@ -1031,6 +1028,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		marker.setMap(null);
 		markers.delete(id);
 		stationRows.delete(id);
+		stationLayoutZoom = null;
 	}
 	// 상세 선택 및 길찾기 해제
 	function releaseStation(id) {
@@ -1038,29 +1036,9 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		if (!isSelected(id) && !favoriteRows.has(id) && stationRows.get(id)?.pinnedOnly) {
 			if (hoveredStationId === id) clearStationHover();
 			removeStation(id);
+			layoutStationMarkers();
 		} else {
 			updateMarkerHighlight(id);
-		}
-	}
-	// 충전소 및 즐겨찾기 마커 생성·갱신 공통 처리
-	function upsertStationMarker(s) {
-		let marker = markers.get(s.statId);
-		if (!marker) {
-			marker = new naver.maps.Marker({
-				map, position: new naver.maps.LatLng(s.lat, s.lng), title: s.statNm,
-				zIndex: stationMarkerZIndex(s.statId),
-				icon: stationMarkerIcon(s.statId)
-			});
-			markers.set(s.statId, marker);
-			naver.maps.Event.addListener(marker, "click", () => showDetail(s.statId));
-			naver.maps.Event.addListener(marker, "mouseover", () => showStationHover(s.statId));
-			naver.maps.Event.addListener(marker, "mouseout", () => clearStationHover(s.statId));
-		} else {
-			const previous = stationRows.get(s.statId);
-			if (!previous || previous.statNm !== s.statNm) marker.setTitle(s.statNm);
-			if (!previous || previous.lat !== s.lat || previous.lng !== s.lng) {
-				marker.setPosition(new naver.maps.LatLng(s.lat, s.lng));
-			}
 		}
 	}
 	// 충전소 마커 갱신
@@ -1074,28 +1052,36 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			if (!coords) continue;
 			nextRows.set(statId, { ...station, statId, ...coords });
 		}
-		// 집계 단계의 선택 충전소 및 경로 목적지 유지
+		// 선택·경로 목적지 및 즐겨찾기 유지 (일반 목록과 집계 수에서 제외)
 		const count = nextRows.size;
-		if (keepSelection) {
-			for (const id of [detailStationId, routeStationId]) {
-				const station = stationRows.get(id);
-				if (station && !nextRows.has(id)) nextRows.set(id, { ...station, pinnedOnly: true });
-			}
-		}
-		// 모든 축척에서 즐겨찾기 유지 (집계 및 일반 목록의 수에는 중복 반영하지 않음)
-		for (const [id, favorite] of favoriteRows) {
+		const pinnedIds = keepSelection ? [detailStationId, routeStationId, ...favoriteRows.keys()] : favoriteRows.keys();
+		for (const id of pinnedIds) {
 			if (nextRows.has(id)) continue;
-			const station = stationRows.get(id) ?? favorite;
+			const station = stationRows.get(id) ?? favoriteRows.get(id);
+			if (!station) continue;
 			const coords = readCoordinates(station.lat, station.lng);
-			if (!coords) continue;
-			nextRows.set(id, { ...station, statId: id, ...coords, pinnedOnly: true });
+			if (coords) nextRows.set(id, { ...station, statId: id, ...coords, pinnedOnly: true });
 		}
-		for (const station of nextRows.values()) upsertStationMarker(station);
+		for (const s of nextRows.values()) {
+			const previous = stationRows.get(s.statId);
+			if (!previous || previous.lat !== s.lat || previous.lng !== s.lng || !!previous.pinnedOnly !== !!s.pinnedOnly) stationLayoutZoom = null;
+			let marker = markers.get(s.statId);
+			if (!marker) {
+				marker = new naver.maps.Marker({
+					map, position: new naver.maps.LatLng(s.lat, s.lng), title: s.statNm,
+					zIndex: stationMarkerZIndex(s.statId),
+					icon: stationMarkerIcon(s.statId)
+				});
+				markers.set(s.statId, marker);
+				naver.maps.Event.addListener(marker, "click", () => showDetail(s.statId));
+				naver.maps.Event.addListener(marker, "mouseover", () => showStationHover(s.statId));
+				naver.maps.Event.addListener(marker, "mouseout", () => clearStationHover(s.statId));
+			} else if (!previous || previous.statNm !== s.statNm) marker.setTitle(s.statNm);
+		}
 		for (const id of markers.keys()) {
 			if (!nextRows.has(id)) removeStation(id);
 		}
 		stationRows = nextRows;
-		stationLayoutZoom = null;
 		layoutStationMarkers();
 		// 화면 밖 경로 도착점 유지
 		if (routeEndPin) routeEndPin.setMap(markers.has(routeStationId) ? null : map);
@@ -1103,61 +1089,14 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		syncSelectedPreview();
 		return count;
 	}
-	// 기본 충전소 마커(25px)의 절반 미만 겹침 허용: 최소 중심 간격 14px
+	// 개별 충전소 마커 배치: 유지 전용 마커는 실제 좌표에 고정
 	function layoutStationMarkers() {
 		const zoom = map.getZoom();
 		if (stationLayoutZoom === zoom) return false;
-		const projection = map.getProjection(), gap = 14, cells = new Map();
-		const key = (x, y) => x + ":" + y;
-		function isFree(x, y) {
-			const cx = Math.floor(x / gap), cy = Math.floor(y / gap);
-			for (let i = -1; i <= 1; i++) {
-				for (let j = -1; j <= 1; j++) {
-					for (const p of cells.get(key(cx + i, cy + j)) || []) {
-						if ((x - p.x) ** 2 + (y - p.y) ** 2 < gap ** 2) return false;
-					}
-				}
-			}
-			return true;
-		}
-		// 가까운 빈 공간부터 탐색하고 동일 좌표의 탐색 결과 재사용
-		const offsets = [{ x: 0, y: 0 }], nextOffset = new Map();
-		let radius = 0;
-		function addRing() {
-			radius += gap / 2;
-			const samples = Math.max(8, Math.ceil(2 * Math.PI * radius / gap));
-			for (let i = 0; i < samples; i++) {
-				const angle = 2 * Math.PI * i / samples;
-				offsets.push({ x: radius * Math.cos(angle), y: radius * Math.sin(angle) });
-			}
-		}
-		const ordered = [...stationRows.values()].map(station => {
-			const point = new naver.maps.LatLng(station.lat, station.lng);
-			return { station, point, origin: projection.fromCoordToOffset(point) };
-		}).sort((a, b) => Number(!!b.station.pinnedOnly) - Number(!!a.station.pinnedOnly)
-			|| a.origin.y - b.origin.y || a.origin.x - b.origin.x || a.station.statId.localeCompare(b.station.statId));
-		for (const { station, point, origin } of ordered) {
-			let x = origin.x, y = origin.y;
-			// 집계 단계에서 별도로 유지하는 즐겨찾기·선택 마커는 실제 좌표에 고정
-			if (!station.pinnedOnly) {
-				const originKey = key(x, y);
-				let index = nextOffset.get(originKey) ?? 0;
-				for (;; index++) {
-					if (index === offsets.length) addRing();
-					x = origin.x + offsets[index].x;
-					y = origin.y + offsets[index].y;
-					if (isFree(x, y)) break;
-				}
-				nextOffset.set(originKey, index + 1);
-			}
-			const cell = key(Math.floor(x / gap), Math.floor(y / gap));
-			if (!cells.has(cell)) cells.set(cell, []);
-			cells.get(cell).push({ x, y });
-			const marker = markers.get(station.statId);
-			const position = x === origin.x && y === origin.y ? point : projection.fromOffsetToCoord(new naver.maps.Point(x, y));
-			const current = marker.getPosition();
-			if (current.lat() !== position.lat() || current.lng() !== position.lng()) marker.setPosition(position);
-		}
+		layoutMarkers([...stationRows.values()].map(s => ({
+			marker: markers.get(s.statId), point: new naver.maps.LatLng(s.lat, s.lng),
+			id: s.statId, size: config.stationMarkerGap, fixed: !!s.pinnedOnly
+		})), config.stationMarkerGap);
 		stationLayoutZoom = zoom;
 		return true;
 	}
@@ -1215,55 +1154,70 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 		}
 		layoutRegionMarkers();
 	}
-	// 가까운 지역의 상대 방향을 유지하면서 빈 공간 탐색 (테두리 1px 겹침 허용)
+	// 지역 마커 배치: 실제 크기에서 테두리 1px 겹침 허용
 	function layoutRegionMarkers() {
-		if (!regionMarkers.length) return;
 		const zoom = map.getZoom();
-		if (regionLayoutZoom === zoom) return;
-		const projection = map.getProjection();
-		const gap = Math.max(config.districtMarkerSize, config.provinceMarkerSize) - 1;
-		const step = 6, range = 120, cells = new Map(), placed = [];
+		if (!regionMarkers.length || regionLayoutZoom === zoom) return;
+		layoutMarkers(regionMarkers.map(r => ({
+			marker: r.marker, point: r.point, id: String(r.row.zcode) + ":" + String(r.row.zscode ?? ""), size: r.size - 1
+		})), Math.max(config.districtMarkerSize, config.provinceMarkerSize) - 1, true);
+		regionLayoutZoom = zoom;
+	}
+	// 화면 좌표의 최소 중심 간격을 기준으로 마커 배치 (지역은 상대 방향도 유지)
+	function layoutMarkers(entries, gap, directional = false) {
+		if (!entries.length) return;
+		const projection = map.getProjection(), cells = new Map(), placed = [];
+		const step = directional ? 6 : gap / 2, range = directional ? 120 : Infinity;
 		const key = (x, y) => x + ":" + y;
 		function isFree(x, y, size) {
 			const cx = Math.floor(x / gap), cy = Math.floor(y / gap);
 			for (let i = -1; i <= 1; i++) {
 				for (let j = -1; j <= 1; j++) {
 					for (const p of cells.get(key(cx + i, cy + j)) || []) {
-						if ((x - p.x) ** 2 + (y - p.y) ** 2 < ((size + p.size) / 2 - 1) ** 2) return false;
+						if ((x - p.x) ** 2 + (y - p.y) ** 2 < ((size + p.size) / 2) ** 2) return false;
 					}
 				}
 			}
 			return true;
 		}
-		const ordered = regionMarkers.map(entry => ({ ...entry, origin: projection.fromCoordToOffset(entry.point) }))
-			.sort((a, b) => a.origin.y - b.origin.y || a.origin.x - b.origin.x
-				|| String(a.row.zcode).localeCompare(String(b.row.zcode))
-				|| String(a.row.zscode ?? "").localeCompare(String(b.row.zscode ?? "")));
-		let bottom = -Infinity;
-		for (const { marker, point, origin, size } of ordered) {
-			// 가까운 지역의 주된 남북·동서 방향이 역전되지 않도록 후보 범위 제한
+		const ordered = entries.map(e => ({ ...e, origin: projection.fromCoordToOffset(e.point) }))
+			.sort((a, b) => Number(!!b.fixed) - Number(!!a.fixed) || a.origin.y - b.origin.y || a.origin.x - b.origin.x || a.id.localeCompare(b.id));
+		// 원형 탐색 후보를 재사용하여 동일 좌표에 집중된 개별 마커 처리 비용 절감
+		const offsets = [{ x: 0, y: 0, r: 0 }], nextOffset = new Map();
+		let radius = 0, bottom = -Infinity;
+		function addRing() {
+			radius += radius < range ? step : 24;
+			const samples = Math.max(8, Math.ceil(2 * Math.PI * radius / (directional ? (radius <= range ? step : 24) : gap)));
+			for (let i = 0; i < samples; i++) {
+				const angle = 2 * Math.PI * i / samples;
+				offsets.push({ x: radius * Math.cos(angle), y: radius * Math.sin(angle), r: radius });
+			}
+		}
+		for (const { marker, point, origin, size, fixed } of ordered) {
 			let left = -Infinity, right = Infinity, top = -Infinity;
-			for (const p of placed) {
+			if (directional) for (const p of placed) {
 				const dx = origin.x - p.origin.x, dy = origin.y - p.origin.y;
-				if (Math.hypot(dx, dy) > size + p.size - 2 || (!dx && !dy)) continue;
+				if (Math.hypot(dx, dy) > size + p.size || (!dx && !dy)) continue;
 				if (dy >= Math.abs(dx)) top = Math.max(top, p.y + 1);
 				else if (dx > 0) left = Math.max(left, p.x + 1);
 				else right = Math.min(right, p.x - 1);
 			}
-			// 동서 제약이 서로 충돌하면 남북 방향과 최소 간격을 우선
 			if (left > right) { left = -Infinity; right = Infinity; }
 			const clampX = x => Math.max(left, Math.min(right, x));
 			const ox = clampX(origin.x), oy = Math.max(top, origin.y);
 			let x = ox, y = oy;
-			if (!isFree(x, y, size)) {
+			if (!fixed && !isFree(x, y, size)) {
 				y = Math.max(oy, bottom + gap + 1); // 아래쪽 끝은 항상 빈 공간
-				search: for (let r = step; r < y - oy; r += r < range ? step : 24) {
-					const samples = Math.max(8, Math.ceil(2 * Math.PI * r / (r <= range ? step : 24)));
-					for (let i = 0; i < samples; i++) {
-						const angle = 2 * Math.PI * i / samples;
-						const nx = clampX(ox + r * Math.cos(angle)), ny = Math.max(top, oy + r * Math.sin(angle));
-						if (isFree(nx, ny, size)) { x = nx; y = ny; break search; }
-					}
+				const originKey = key(ox, oy);
+				for (let i = directional ? 1 : nextOffset.get(originKey) ?? 1; ; i++) {
+					if (i === offsets.length) addRing();
+					const offset = offsets[i];
+					if (directional && offset.r >= y - oy) break;
+					const nx = clampX(ox + offset.x), ny = Math.max(top, oy + offset.y);
+					if (!isFree(nx, ny, size)) continue;
+					x = nx; y = ny;
+					if (!directional) nextOffset.set(originKey, i + 1);
+					break;
 				}
 			}
 			const cell = key(Math.floor(x / gap), Math.floor(y / gap));
@@ -1272,10 +1226,10 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 			cells.get(cell).push(position);
 			placed.push(position);
 			bottom = Math.max(bottom, y);
-			marker.setPosition(x === origin.x && y === origin.y ? point
-				: projection.fromOffsetToCoord(new naver.maps.Point(x, y)));
+			const target = x === origin.x && y === origin.y ? point : projection.fromOffsetToCoord(new naver.maps.Point(x, y));
+			const current = marker.getPosition();
+			if (current.lat() !== target.lat() || current.lng() !== target.lng()) marker.setPosition(target);
 		}
-		regionLayoutZoom = zoom;
 	}
 	// 집계 단계 전환 및 이전 요청 무효화
 	function syncDisplayLevel() {
@@ -1717,7 +1671,7 @@ input[type=search] { min-width: 0; flex: 1; border: 1px solid #aec3b6; border-ra
 				if (window.evonMapAuthFailed) return;
 				mapReady = true;
 				// 즐겨찾기가 지도 초기화보다 먼저 조회된 경우에도 표시
-				for (const id of favoriteRows.keys()) updateFavoriteMarker(id);
+				if (favoriteRows.size) syncFavoriteMarkers();
 				// 지도 이동 후 마커 자동 갱신
 				let dragging = false;
 				displayLevel = groupLevel(map.getZoom());
